@@ -2,12 +2,15 @@
 
 import React, { useRef } from "react";
 import { useLanguage } from "./LanguageContext";
+import type { LandingSectionHeaderData } from "@/lib/landing-section-defaults";
+import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
 interface TestimonialItem {
     quoteEn: string;
     quoteId: string;
     authorName: string;
     authorCompany: string;
+    avatarUrl?: string | null;
     stars?: number;
 }
 
@@ -86,9 +89,55 @@ const BRAND_LOGOS = [
     { src: "/assets/logos/brand-zoom.png", alt: "Zoom" },
 ];
 
-export function ClientsTestimonialsSection() {
+export interface DbClientItem {
+    id?: string;
+    name: string;
+    logoUrl: string;
+}
+
+export interface DbTestimonialItem {
+    id?: string;
+    quote: string;
+    quoteEn?: string;
+    quoteId?: string;
+    author: string;
+    role: string;
+    company: string;
+    avatarUrl?: string | null;
+    rating?: number;
+    client?: { id: string; name: string; logoUrl: string } | null;
+}
+
+export function ClientsTestimonialsSection({
+    clients,
+    testimonials,
+    header,
+    typographyPresets = [],
+}: {
+    clients?: DbClientItem[];
+    testimonials?: DbTestimonialItem[];
+    header?: LandingSectionHeaderData;
+    typographyPresets?: TypographyPresetItem[];
+} = {}) {
     const { t } = useLanguage();
     const trackRef = useRef<HTMLDivElement>(null);
+
+    const logos =
+        clients && clients.length > 0
+            ? clients.map((c) => ({ src: c.logoUrl, alt: c.name }))
+            : BRAND_LOGOS;
+
+    const testimonialList: TestimonialItem[] =
+        testimonials && testimonials.length > 0
+            ? testimonials.map((item) => ({
+                  quoteEn: item.quoteEn || item.quote,
+                  quoteId: item.quoteId || item.quoteEn || item.quote,
+                  authorName: item.author,
+                  authorCompany: item.client?.name || item.company || item.role,
+                  avatarUrl: item.avatarUrl,
+                  stars: Math.min(5, Math.max(1, item.rating ?? 5)),
+              }))
+            : DEFAULT_TESTIMONIALS;
 
     return (
         <section
@@ -102,26 +151,28 @@ export function ClientsTestimonialsSection() {
                 <div className="brand-marquee-track">
                     {/* Set 1 */}
                     <div className="brand-marquee-group" aria-hidden="true">
-                        {[...BRAND_LOGOS, ...BRAND_LOGOS].map((b, i) => (
-                            <img
-                                key={`set1-${i}`}
-                                src={b.src}
-                                alt={b.alt}
-                                className="brand-logo-img"
-                                loading="lazy"
-                            />
+                        {[...logos, ...logos].map((b, i) => (
+                            <span className="brand-logo-chip" key={`set1-${i}`}>
+                                <img
+                                    src={b.src}
+                                    alt={b.alt}
+                                    className="brand-logo-img"
+                                    loading="lazy"
+                                />
+                            </span>
                         ))}
                     </div>
                     {/* Set 2 */}
                     <div className="brand-marquee-group" aria-hidden="true">
-                        {[...BRAND_LOGOS, ...BRAND_LOGOS].map((b, i) => (
-                            <img
-                                key={`set2-${i}`}
-                                src={b.src}
-                                alt={b.alt}
-                                className="brand-logo-img"
-                                loading="lazy"
-                            />
+                        {[...logos, ...logos].map((b, i) => (
+                            <span className="brand-logo-chip" key={`set2-${i}`}>
+                                <img
+                                    src={b.src}
+                                    alt={b.alt}
+                                    className="brand-logo-img"
+                                    loading="lazy"
+                                />
+                            </span>
                         ))}
                     </div>
                 </div>
@@ -130,11 +181,16 @@ export function ClientsTestimonialsSection() {
             {/* Centered Yellow-Ruled Header */}
             <div className="testimonial-heading-bar">
                 <span className="testimonial-rule" aria-hidden="true"></span>
-                <h2 className="testimonial-title">{t("Testimonials", "Testimoni Klien")}</h2>
+                <h2
+                    className="testimonial-title"
+                    style={resolveTypographyStyle(header?.titleFontId || "2xl", typographyPresets)}
+                >
+                    {t(header?.titleEn || "Testimonials", header?.titleId || "Testimoni Klien")}
+                </h2>
                 <span className="testimonial-rule" aria-hidden="true"></span>
             </div>
 
-            {/* Horizontal Testimonial Cards Carousel */}
+            {/* Horizontal Testimonial Cards Marquee (Reverse Direction) */}
             <div className="testimonial-track-wrap">
                 <div
                     className="testimonial-track"
@@ -143,27 +199,47 @@ export function ClientsTestimonialsSection() {
                     role="region"
                     aria-label="Client testimonials carousel"
                 >
-                    {DEFAULT_TESTIMONIALS.map((item, idx) => (
-                        <article key={idx} className="t-testimonial-card">
-                            <div className="t-card-silhouette" aria-hidden="true">
-                                <svg viewBox="0 0 180 240" fill="currentColor" preserveAspectRatio="xMidYMax meet">
-                                    <path d="M90 22c-22 0-37 16-37 39 0 12 4 23 11 31-16 8-34 23-41 47l-15 101h164l-15-101c-7-24-25-39-41-47 7-8 11-19 11-31 0-23-15-39-37-39z" />
-                                </svg>
-                            </div>
-                            <div className="t-card-body">
-                                <div className="t-quote-mark" aria-hidden="true">
-                                    &ldquo;
-                                </div>
-                                <p className="t-quote-text">{t(item.quoteEn, item.quoteId)}</p>
-                                <div className="t-author-block">
-                                    <div className="t-author-name">{item.authorName}</div>
-                                    <div className="t-author-company">{item.authorCompany}</div>
-                                    <div className="t-stars" aria-label="5 out of 5 stars">
-                                        ★★★★★
-                                    </div>
-                                </div>
-                            </div>
-                        </article>
+                    {[0, 1].map((groupIdx) => (
+                        <div
+                            key={`t-group-${groupIdx}`}
+                            className="testimonial-marquee-group"
+                            aria-hidden={groupIdx === 1 ? "true" : undefined}
+                        >
+                            {testimonialList.map((item, idx) => {
+                                const starCount = item.stars ?? 5;
+                                return (
+                                    <article key={`${groupIdx}-${idx}`} className="t-testimonial-card">
+                                        <div className="t-card-silhouette" aria-hidden="true">
+                                            {item.avatarUrl ? (
+                                                <img
+                                                    src={item.avatarUrl}
+                                                    alt={item.authorName}
+                                                    className="w-full h-full object-cover rounded-xl"
+                                                    loading="lazy"
+                                                />
+                                            ) : (
+                                                <svg viewBox="0 0 180 240" fill="currentColor" preserveAspectRatio="xMidYMax meet">
+                                                    <path d="M90 22c-22 0-37 16-37 39 0 12 4 23 11 31-16 8-34 23-41 47l-15 101h164l-15-101c-7-24-25-39-41-47 7-8 11-19 11-31 0-23-15-39-37-39z" />
+                                                </svg>
+                                            )}
+                                        </div>
+                                        <div className="t-card-body">
+                                            <div className="t-quote-mark" aria-hidden="true">
+                                                &ldquo;
+                                            </div>
+                                            <p className="t-quote-text">{t(item.quoteEn, item.quoteId)}</p>
+                                            <div className="t-author-block">
+                                                <div className="t-author-name">{item.authorName}</div>
+                                                <div className="t-author-company">{item.authorCompany}</div>
+                                                <div className="t-stars" aria-label={`${starCount} out of 5 stars`}>
+                                                    {"★".repeat(starCount)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
                     ))}
                 </div>
             </div>

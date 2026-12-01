@@ -1,0 +1,515 @@
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  AlertCircle,
+  Box,
+  CheckCircle2,
+  FolderOpen,
+  ImagePlus,
+  Loader2,
+  MonitorPlay,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+} from "lucide-react";
+import {
+  createMockupPreset,
+  deleteMockupPreset,
+  updateMockupPreset,
+} from "@/app/actions/mockups";
+import { uploadImage } from "@/app/actions/upload";
+import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
+import {
+  DEFAULT_2D_CORNERS,
+  parseMockupCorners,
+  type MockupCornerPoint,
+  type MockupPresetItem,
+} from "@/lib/mockup-defaults";
+import { Billboard2dMockupPreview } from "@/components/public/mockups/Billboard2dMockupPreview";
+import { Truck3dMockupPreview } from "@/components/public/mockups/Truck3dMockupPreview";
+
+const tId = (en: string, id: string) => id || en;
+
+const CORNER_LABELS = ["TL (Kiri Atas)", "TR (Kanan Atas)", "BR (Kanan Bawah)", "BL (Kiri Bawah)"];
+
+function parseTruckConfig(configJson?: string | null): { defaultCabColor: string; defaultSpeed: number } {
+  if (!configJson) return { defaultCabColor: "#111827", defaultSpeed: 35 };
+  try {
+    const parsed = JSON.parse(configJson);
+    return {
+      defaultCabColor: typeof parsed?.defaultCabColor === "string" ? parsed.defaultCabColor : "#111827",
+      defaultSpeed: typeof parsed?.defaultSpeed === "number" ? parsed.defaultSpeed : 35,
+    };
+  } catch {
+    return { defaultCabColor: "#111827", defaultSpeed: 35 };
+  }
+}
+
+export function MockupPresetManager({
+  initialPresets,
+}: {
+  initialPresets: MockupPresetItem[];
+}) {
+  const [presets, setPresets] = useState<MockupPresetItem[]>(initialPresets);
+  const [selectedId, setSelectedId] = useState<string>(initialPresets[0]?.id ?? "");
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; message: string } | null>(null);
+  const [draggingCorner, setDraggingCorner] = useState<number | null>(null);
+  const calibratorRef = useRef<HTMLDivElement | null>(null);
+
+  const active = presets.find((p) => p.id === selectedId) ?? presets[0] ?? null;
+
+  const updateActive = (patch: Partial<MockupPresetItem>) => {
+    if (!active) return;
+    setPresets((prev) =>
+      prev.map((item) => (item.id === active.id ? { ...item, ...patch } : item))
+    );
+  };
+
+  const corners = parseMockupCorners(active?.cornersJson);
+  const truckConfig = parseTruckConfig(active?.configJson);
+
+  const handleCornerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (draggingCorner === null || !calibratorRef.current || !active) return;
+    const rect = calibratorRef.current.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    const nextCorners: MockupCornerPoint[] = corners.map((pt, idx) =>
+      idx === draggingCorner
+        ? { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) }
+        : pt
+    );
+    updateActive({ cornersJson: JSON.stringify(nextCorners) });
+  };
+
+  const handleSave = async () => {
+    if (!active) return;
+    setSaving(true);
+    setFeedback(null);
+    const res = await updateMockupPreset(active.id, {
+      name: active.name,
+      slug: active.slug,
+      engineType: active.engineType,
+      backgroundImageUrl: active.backgroundImageUrl,
+      cornersJson: active.cornersJson,
+      ledScanlines: active.ledScanlines,
+      configJson: active.configJson,
+      isActive: active.isActive,
+      order: active.order,
+    });
+    setSaving(false);
+    if (res.success && res.data) {
+      setPresets((prev) => prev.map((p) => (p.id === active.id ? res.data! : p)));
+      setFeedback({ type: "ok", message: `Template "${res.data.name}" berhasil disimpan.` });
+    } else {
+      setFeedback({ type: "err", message: res.error || "Gagal menyimpan template." });
+    }
+  };
+
+  const handleCreate = async () => {
+    setSaving(true);
+    setFeedback(null);
+    const nextOrder = presets.length;
+    const res = await createMockupPreset({
+      name: `Mockup Template ${nextOrder + 1}`,
+      slug: `mockup-template-${Date.now()}`,
+      engineType: "2d_perspective",
+      backgroundImageUrl: "/assets/mockups/billboard.jpg",
+      cornersJson: JSON.stringify(DEFAULT_2D_CORNERS),
+      ledScanlines: true,
+      isActive: true,
+      order: nextOrder,
+    });
+    setSaving(false);
+    if (res.success && res.data) {
+      setPresets((prev) => [...prev, res.data!]);
+      setSelectedId(res.data.id);
+      setFeedback({ type: "ok", message: `Template baru "${res.data.name}" dibuat.` });
+    } else {
+      setFeedback({ type: "err", message: res.error || "Gagal membuat template." });
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!active) return;
+    if (!confirm(`Hapus template "${active.name}"? Produk yang memakainya akan kembali ke media statis.`)) {
+      return;
+    }
+    setSaving(true);
+    const res = await deleteMockupPreset(active.id);
+    setSaving(false);
+    if (res.success) {
+      const remaining = presets.filter((p) => p.id !== active.id);
+      setPresets(remaining);
+      setSelectedId(remaining[0]?.id ?? "");
+      setFeedback({ type: "ok", message: "Template dihapus." });
+    } else {
+      setFeedback({ type: "err", message: res.error || "Gagal menghapus template." });
+    }
+  };
+
+  const handleUploadBg = async (file: File) => {
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const url = await uploadImage(formData);
+      if (url) {
+        updateActive({ backgroundImageUrl: url });
+      }
+    } catch (error) {
+      setFeedback({
+        type: "err",
+        message: error instanceof Error ? error.message : "Gagal upload gambar.",
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 pb-16">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-zinc-900/70 p-6">
+        <div>
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand mb-1">
+            <MonitorPlay className="w-3.5 h-3.5" /> Master Data Live Mockup
+          </div>
+          <h1 className="text-2xl font-bold text-white">Mockup Templates</h1>
+          <p className="text-sm text-gray-400 mt-1">
+            Kelola template preview interaktif (2D Perspective &amp; 3D Mobile LED) untuk dipilih pada Product Section 4.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCreate}
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-black hover:bg-brand/90 transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+          Tambah Template Mockup
+        </button>
+      </div>
+
+      {feedback && (
+        <div
+          className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm ${
+            feedback.type === "ok"
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+              : "border-red-500/30 bg-red-500/10 text-red-300"
+          }`}
+        >
+          {feedback.type === "ok" ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{feedback.message}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left: Template List */}
+        <div className="lg:col-span-4 space-y-2.5">
+          {presets.map((preset) => {
+            const isSelected = active?.id === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setSelectedId(preset.id)}
+                className={`w-full text-left rounded-xl border p-4 transition-all ${
+                  isSelected
+                    ? "border-[#00b2be] bg-[#00b2be]/10"
+                    : "border-white/10 bg-zinc-900/60 hover:border-white/25"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-sm text-white truncate">{preset.name}</span>
+                  <span
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      preset.engineType === "3d_truck"
+                        ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                        : "bg-brand/20 text-brand border border-brand/30"
+                    }`}
+                  >
+                    {preset.engineType === "3d_truck" ? "3D" : "2D"}
+                  </span>
+                </div>
+                <div className="mt-1 flex items-center justify-between text-xs text-gray-400">
+                  <span className="font-mono truncate">{preset.slug}</span>
+                  <span className={preset.isActive ? "text-emerald-400" : "text-gray-500"}>
+                    {preset.isActive ? "Aktif" : "Nonaktif"}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right: Active Editor */}
+        {active && (
+          <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2">
+                {active.engineType === "3d_truck" ? (
+                  <Box className="w-5 h-5 text-purple-400" />
+                ) : (
+                  <MonitorPlay className="w-5 h-5 text-brand" />
+                )}
+                <h2 className="text-lg font-bold text-white">{active.name}</h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#00b2be] px-4 py-2 text-xs font-bold text-white hover:bg-[#00b2be]/90 disabled:opacity-60"
+                >
+                  {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                  Simpan Template
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={saving}
+                  className="rounded-xl border border-red-500/30 bg-red-500/10 p-2 text-red-400 hover:bg-red-500/20"
+                  title="Hapus Template"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">Nama Template</label>
+                <input
+                  type="text"
+                  value={active.name}
+                  onChange={(e) => updateActive({ name: e.target.value })}
+                  className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">Slug</label>
+                <input
+                  type="text"
+                  value={active.slug}
+                  onChange={(e) => updateActive({ slug: e.target.value })}
+                  className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">Engine Type</label>
+                <select
+                  value={active.engineType}
+                  onChange={(e) => updateActive({ engineType: e.target.value })}
+                  className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
+                >
+                  <option value="2d_perspective">2D Perspective Billboard / LED</option>
+                  <option value="3d_truck">3D Procedural Mobile LED Truck (Three.js)</option>
+                </select>
+              </div>
+              <div className="flex items-end gap-4">
+                <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={active.isActive}
+                    onChange={(e) => updateActive({ isActive: e.target.checked })}
+                    className="accent-brand"
+                  />
+                  Aktif
+                </label>
+                <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={active.ledScanlines}
+                    onChange={(e) => updateActive({ ledScanlines: e.target.checked })}
+                    className="accent-brand"
+                  />
+                  LED Scanlines
+                </label>
+              </div>
+            </div>
+
+            {active.engineType === "2d_perspective" ? (
+              <div className="space-y-4 border-t border-white/10 pt-4">
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">Background Foto Media</label>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      type="text"
+                      value={active.backgroundImageUrl ?? ""}
+                      onChange={(e) => updateActive({ backgroundImageUrl: e.target.value })}
+                      placeholder="/assets/mockups/billboard.jpg"
+                      className="flex-1 min-w-[220px] rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white font-mono"
+                    />
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white hover:bg-white/10">
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      {uploading ? "Mengunggah..." : "Upload"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => e.target.files?.[0] && handleUploadBg(e.target.files[0])}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setMediaOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#00b2be]/40 bg-[#00b2be]/15 px-3 py-2 text-xs font-semibold text-[#00b2be] hover:bg-[#00b2be] hover:text-white"
+                    >
+                      <FolderOpen className="w-3.5 h-3.5" />
+                      Media Library
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-brand">
+                      Interactive 4-Corner Calibrator (Geser 4 Titik Sudut Layar)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateActive({ cornersJson: JSON.stringify(DEFAULT_2D_CORNERS) })}
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-gray-300 hover:bg-white/5"
+                    >
+                      <RotateCcw className="w-3 h-3" /> Reset Sudut
+                    </button>
+                  </div>
+
+                  <div
+                    ref={calibratorRef}
+                    onPointerMove={handleCornerPointerMove}
+                    onPointerUp={() => setDraggingCorner(null)}
+                    onPointerLeave={() => setDraggingCorner(null)}
+                    className="relative w-full overflow-hidden rounded-xl border border-white/15 bg-black select-none touch-none"
+                  >
+                    <img
+                      src={active.backgroundImageUrl || "/assets/mockups/billboard.jpg"}
+                      alt={active.name}
+                      className="block w-full h-auto pointer-events-none"
+                    />
+                    <svg
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      className="absolute inset-0 w-full h-full pointer-events-none"
+                    >
+                      <polygon
+                        points={corners.map((p) => `${p.x},${p.y}`).join(" ")}
+                        fill="rgba(0, 178, 190, 0.28)"
+                        stroke="#00b2be"
+                        strokeWidth="0.6"
+                      />
+                    </svg>
+                    {corners.map((pt, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onPointerDown={(e) => {
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          setDraggingCorner(idx);
+                        }}
+                        style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
+                        title={CORNER_LABELS[idx]}
+                        className="absolute -translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#fccd03] border-2 border-black shadow-lg cursor-grab active:cursor-grabbing flex items-center justify-center text-[9px] font-black text-black"
+                      >
+                        {idx + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-emerald-400">
+                    Live Preview (2D Perspective)
+                  </span>
+                  <Billboard2dMockupPreview
+                    backgroundImageUrl={active.backgroundImageUrl}
+                    cornersJson={active.cornersJson}
+                    ledScanlines={active.ledScanlines}
+                    productName={active.name}
+                    t={tId}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4 border-t border-white/10 pt-4">
+                <p className="text-xs text-gray-400">
+                  Engine ini menggunakan simulasi 3D Three.js prosedural (0 KB file eksternal). Pengunjung dapat mengupload gambar/video ke 3 sisi layar truk secara langsung di browser.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Default Warna Kabin Truk</label>
+                    <input
+                      type="color"
+                      value={truckConfig.defaultCabColor}
+                      onChange={(e) =>
+                        updateActive({
+                          configJson: JSON.stringify({
+                            ...truckConfig,
+                            defaultCabColor: e.target.value,
+                          }),
+                        })
+                      }
+                      className="h-10 w-24 rounded-lg border border-white/10 bg-black/40 p-1"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">
+                      Default Kecepatan ({truckConfig.defaultSpeed} km/h)
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={90}
+                      value={truckConfig.defaultSpeed}
+                      onChange={(e) =>
+                        updateActive({
+                          configJson: JSON.stringify({
+                            ...truckConfig,
+                            defaultSpeed: Number(e.target.value),
+                          }),
+                        })
+                      }
+                      className="w-full accent-[#00b2be]"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-purple-400">
+                    Live Preview (3D Interactive Three.js)
+                  </span>
+                  <Truck3dMockupPreview
+                    key={active.id}
+                    configJson={active.configJson}
+                    ledScanlines={active.ledScanlines}
+                    productName={active.name}
+                    t={tId}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <MediaPickerModal
+        isOpen={mediaOpen}
+        onClose={() => setMediaOpen(false)}
+        onSelect={(url) => {
+          updateActive({ backgroundImageUrl: url });
+          setMediaOpen(false);
+        }}
+        title="Pilih Background Mockup"
+      />
+    </div>
+  );
+}

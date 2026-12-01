@@ -53,35 +53,66 @@ const DEFAULT_METRICS: MetricItem[] = [
     },
 ];
 
-export function HeroStatsBar({ items }: { items?: MetricItem[] }) {
-    const { locale } = useLanguage();
+export function HeroStatsBar({ items, forcedLang }: { items?: MetricItem[]; forcedLang?: "en" | "id" }) {
+    const { locale: contextLocale } = useLanguage();
+    const locale = forcedLang ?? contextLocale;
+    const isPreviewMode = Boolean(forcedLang);
     const data = (items && items.length > 0) ? items : DEFAULT_METRICS;
     const [counts, setCounts] = useState<number[]>(data.map(() => 0));
-    const [started, setStarted] = useState(false);
+    const [runId, setRunId] = useState(0);
     const barRef = useRef<HTMLDivElement>(null);
+    const wasIntersectingRef = useRef(false);
 
     useEffect(() => {
+        if (isPreviewMode) return;
         const el = barRef.current;
         if (!el) return;
 
+        let cleanupIntroListener: (() => void) | undefined;
+        let introTimer: ReturnType<typeof setTimeout> | undefined;
+
+        const triggerCount = () => {
+            if (document.documentElement.classList.contains("mi-intro")) {
+                cleanupIntroListener?.();
+                const onIntroDone = () => {
+                    introTimer = setTimeout(() => setRunId((n) => n + 1), 250);
+                };
+                document.addEventListener("ming:intro-done", onIntroDone, { once: true });
+                cleanupIntroListener = () => {
+                    document.removeEventListener("ming:intro-done", onIntroDone);
+                    if (introTimer) clearTimeout(introTimer);
+                };
+            } else {
+                setRunId((n) => n + 1);
+            }
+        };
+
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (entry.isIntersecting && !started) {
-                    setStarted(true);
+                if (entry.isIntersecting && !wasIntersectingRef.current) {
+                    wasIntersectingRef.current = true;
+                    triggerCount();
+                } else if (!entry.isIntersecting && wasIntersectingRef.current) {
+                    wasIntersectingRef.current = false;
+                    setCounts(data.map(() => 0));
                 }
             },
             { threshold: 0.2 }
         );
 
         observer.observe(el);
-        return () => observer.disconnect();
-    }, [started]);
+        return () => {
+            observer.disconnect();
+            cleanupIntroListener?.();
+        };
+    }, [isPreviewMode, data.length]);
 
     useEffect(() => {
-        if (!started) return;
+        if (runId === 0) return;
 
-        const duration = 1800;
+        const duration = 2800;
         const startTime = performance.now();
+        let rafId = 0;
 
         const updateCounters = (currentTime: number) => {
             const elapsed = currentTime - startTime;
@@ -93,12 +124,13 @@ export function HeroStatsBar({ items }: { items?: MetricItem[] }) {
             setCounts(nextCounts);
 
             if (progress < 1) {
-                requestAnimationFrame(updateCounters);
+                rafId = requestAnimationFrame(updateCounters);
             }
         };
 
-        requestAnimationFrame(updateCounters);
-    }, [started, data]);
+        rafId = requestAnimationFrame(updateCounters);
+        return () => cancelAnimationFrame(rafId);
+    }, [runId, data]);
 
     const formatNum = (num: number, useComma: boolean) => {
         if (!useComma) return num.toString();
@@ -109,7 +141,8 @@ export function HeroStatsBar({ items }: { items?: MetricItem[] }) {
         <div ref={barRef} className="stats-bar hero-stats-bar" aria-label="MING Statistics and Track Record">
             <div className="stats-container">
                 {data.map((item, idx) => {
-                    const displayNum = started ? formatNum(counts[idx], item.formatComma) : formatNum(item.targetNumber, item.formatComma);
+                    const currentVal = !isPreviewMode && runId > 0 && counts[idx] !== undefined ? counts[idx] : item.targetNumber;
+                    const displayNum = formatNum(currentVal, item.formatComma);
                     const label = locale === "id" ? item.labelId : item.labelEn;
                     const highlight = locale === "id" ? item.highlightId : item.highlightEn;
 

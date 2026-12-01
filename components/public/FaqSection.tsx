@@ -189,19 +189,36 @@ const FAQ_DATA: FaqCategory[] = [
     },
 ];
 
-export function FaqSection() {
+import type { FaqCategoryInput } from "@/lib/solution-types";
+
+export function FaqSection({ categories }: { categories?: FaqCategoryInput[] } = {}) {
     const { t } = useLanguage();
-    const [activeCat, setActiveCat] = useState("about");
-    const [openCards, setOpenCards] = useState<Record<string, boolean>>({
-        "about-1": true,
-        "prod-1": true,
-        "loc-1": true,
-        "price-1": true,
-        "tech-1": true,
-        "rep-1": true,
+    const faqList: FaqCategory[] =
+        categories && categories.length > 0
+            ? categories.map((cat) => ({
+                  key: cat.key,
+                  labelEn: cat.labelEn,
+                  labelId: cat.labelId,
+                  items: cat.items.map((item, idx) => ({
+                      id: item.id ?? `${cat.key}-${idx}`,
+                      qEn: item.questionEn,
+                      qId: item.questionId,
+                      aEn: item.answerEn,
+                      aId: item.answerId,
+                  })),
+              }))
+            : FAQ_DATA;
+
+    const [activeCat, setActiveCat] = useState(faqList[0]?.key ?? "about");
+    const [openCards, setOpenCards] = useState<Record<string, boolean>>(() => {
+        const initial: Record<string, boolean> = {};
+        faqList.forEach((cat) => {
+            if (cat.items[0]) initial[cat.items[0].id] = true;
+        });
+        return initial;
     });
 
-    const activeGroup = FAQ_DATA.find((c) => c.key === activeCat) || FAQ_DATA[0];
+    const activeGroup = faqList.find((c) => c.key === activeCat) || faqList[0];
 
     const toggleCard = (id: string) => {
         setOpenCards((prev) => ({
@@ -217,7 +234,7 @@ export function FaqSection() {
 
                 {/* Category Filter Tabs */}
                 <div className="faq-category-pills" role="tablist" aria-label="FAQ Categories">
-                    {FAQ_DATA.map((cat) => (
+                    {faqList.map((cat) => (
                         <button
                             key={cat.key}
                             className={`faq-pill ${activeCat === cat.key ? "active" : ""}`}

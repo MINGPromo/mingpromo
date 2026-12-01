@@ -19,6 +19,8 @@ export type SolutionOverviewInput = {
   ctaSecondaryButtonLabelEn: string; ctaSecondaryButtonLabelId: string; ctaSecondaryButtonHref: string;
   ctaReassuranceEn: string; ctaReassuranceId: string;
   seoTitleEn: string; seoTitleId: string; seoDescriptionEn: string; seoDescriptionId: string;
+  heroTitleFontId?: string | null; heroDescFontId?: string | null; introTitleFontId?: string | null;
+  ctaTitleFontId?: string | null; ctaDescFontId?: string | null;
 };
 
 export async function saveSolutionOverview(input: SolutionOverviewInput) {
@@ -39,6 +41,11 @@ export async function saveSolutionOverview(input: SolutionOverviewInput) {
       ctaTitleEn: input.ctaTitleEn.trim(), ctaTitleId: input.ctaTitleId.trim(), ctaEmphasisEn: input.ctaEmphasisEn.trim(), ctaEmphasisId: input.ctaEmphasisId.trim(), ctaDescriptionEn: input.ctaDescriptionEn.trim(), ctaDescriptionId: input.ctaDescriptionId.trim(), ctaButtonLabelEn: input.ctaButtonLabelEn.trim(), ctaButtonLabelId: input.ctaButtonLabelId.trim(), ctaButtonHref: input.ctaButtonHref.trim(),
       ctaSecondaryButtonLabelEn: input.ctaSecondaryButtonLabelEn.trim(), ctaSecondaryButtonLabelId: input.ctaSecondaryButtonLabelId.trim(), ctaSecondaryButtonHref: input.ctaSecondaryButtonHref.trim(), ctaReassuranceEn: input.ctaReassuranceEn.trim(), ctaReassuranceId: input.ctaReassuranceId.trim(),
       seoTitleEn: input.seoTitleEn.trim(), seoTitleId: input.seoTitleId.trim(), seoDescriptionEn: input.seoDescriptionEn.trim(), seoDescriptionId: input.seoDescriptionId.trim(),
+      heroTitleFontId: input.heroTitleFontId?.trim() || null,
+      heroDescFontId: input.heroDescFontId?.trim() || null,
+      introTitleFontId: input.introTitleFontId?.trim() || null,
+      ctaTitleFontId: input.ctaTitleFontId?.trim() || null,
+      ctaDescFontId: input.ctaDescFontId?.trim() || null,
     };
     const overview = await prisma.solutionOverview.upsert({ where: { id: "default" }, update: data, create: { id: "default", ...data } });
     revalidatePath("/solutions");

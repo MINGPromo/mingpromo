@@ -18,14 +18,14 @@ export function SectionNavDots() {
 
     useEffect(() => {
         const handleScroll = () => {
-            const scrollPos = window.scrollY + window.innerHeight * 0.4;
+            const triggerY = window.innerHeight * 0.45;
             const elements = SECTIONS.map((s) => document.getElementById(s.id));
 
             for (let i = elements.length - 1; i >= 0; i--) {
                 const el = elements[i];
                 if (el) {
-                    const top = el.offsetTop;
-                    if (scrollPos >= top) {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top <= triggerY) {
                         setActiveIndex(i);
                         break;
                     }
@@ -38,11 +38,12 @@ export function SectionNavDots() {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    const scrollToSection = (id: string) => {
+    const scrollToSection = (id: string, idx: number) => {
         const el = document.getElementById(id);
-        if (el) {
-            el.scrollIntoView({ behavior: "smooth" });
-        }
+        if (!el) return;
+        setActiveIndex(idx);
+        const targetTop = el.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: targetTop, behavior: "smooth" });
     };
 
     return (
@@ -55,7 +56,7 @@ export function SectionNavDots() {
                     data-index={idx}
                     aria-label={`Go to ${s.title}`}
                     title={s.title}
-                    onClick={() => scrollToSection(s.id)}
+                    onClick={() => scrollToSection(s.id, idx)}
                 />
             ))}
         </nav>

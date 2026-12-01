@@ -67,10 +67,35 @@ const INSIGHTS: InsightItem[] = [
     },
 ];
 
-export function InsightEditorialSection() {
+import Link from "next/link";
+
+export interface DbInsightPost {
+    id: string;
+    title: string;
+    slug: string;
+    excerpt?: string | null;
+    coverImage?: string | null;
+}
+
+export function InsightEditorialSection({ posts }: { posts?: DbInsightPost[] } = {}) {
     const { locale, t } = useLanguage();
+    const list: Array<InsightItem & { href: string }> =
+        posts && posts.length > 0
+            ? posts.map((post, idx) => ({
+                  id: idx + 1,
+                  titleEn: post.title.toUpperCase(),
+                  titleId: post.title.toUpperCase(),
+                  headlineEn: post.title,
+                  headlineId: post.title,
+                  descEn: post.excerpt || "Read our latest industry insights and OOH campaign strategies.",
+                  descId: post.excerpt || "Baca wawasan industri dan strategi kampanye OOH terbaru kami.",
+                  img: post.coverImage || "/assets/media/insight/insight-featured.webp",
+                  href: `/blog/${post.slug}`,
+              }))
+            : INSIGHTS.map((item) => ({ ...item, href: "/blog" }));
+
     const [selectedId, setSelectedId] = useState(1);
-    const selected = INSIGHTS.find((i) => i.id === selectedId) || INSIGHTS[0];
+    const selected = list.find((i) => i.id === selectedId) || list[0];
 
     return (
         <section className="snap-section insight-page-wrapper" id="insight" aria-label="Our Insight Section">
@@ -98,10 +123,10 @@ export function InsightEditorialSection() {
                             <h3 className="insight-featured-title" id="insightFeaturedTitle">
                                 {locale === "id" ? selected.titleId : selected.titleEn}
                             </h3>
-                            <a href="#contact" className="insight-pill-featured">
+                            <Link href={selected.href} className="insight-pill-featured">
                                 <span>{t("Read More", "Baca")}</span>
                                 <span className="pill-arrow" aria-hidden="true">&rarr;</span>
-                            </a>
+                            </Link>
                         </div>
                     </article>
 
@@ -110,14 +135,14 @@ export function InsightEditorialSection() {
                         <div className="insight-scroll-track">
                             <div
                                 className="insight-scroll-thumb"
-                                style={{ top: `${((selectedId - 1) / (INSIGHTS.length - 1)) * 80}%` }}
+                                style={{ top: `${list.length > 1 ? ((selectedId - 1) / (list.length - 1)) * 80 : 0}%` }}
                             ></div>
                         </div>
                     </div>
 
                     {/* Right Column List */}
                     <div className="insight-list" id="insightList" role="region" aria-label="Editorial insight articles">
-                        {INSIGHTS.map((item) => {
+                        {list.map((item) => {
                             const isSel = item.id === selectedId;
                             return (
                                 <article
@@ -137,10 +162,10 @@ export function InsightEditorialSection() {
                                         <p className="insight-item-desc">
                                             {locale === "id" ? item.descId : item.descEn}
                                         </p>
-                                        <span className="insight-pill-outline">
+                                        <Link href={item.href} className="insight-pill-outline">
                                             <span>{t("Read More", "Selengkapnya")}</span>
                                             <span className="pill-arrow" aria-hidden="true">&rarr;</span>
-                                        </span>
+                                        </Link>
                                     </div>
                                 </article>
                             );

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { LandingEditor } from "@/components/dashboard/landing-editor";
+import { getTypographyPresets } from "@/lib/typography";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,24 @@ export default async function LandingDashboardPage() {
 
     const layers = await prisma.connectionLayer.findMany({
         orderBy: { order: "asc" },
+        include: { solutionPage: { select: { slug: true, published: true } } },
     });
+
+    const solutions = await prisma.solutionPage.findMany({
+        orderBy: [{ order: "asc" }, { badgeText: "asc" }],
+        select: { id: true, slug: true, badgeText: true, published: true },
+    });
+
+    const [milestones, quizQuestions, contactCta, sectionHeaders, typographyPresets] = await Promise.all([
+        prisma.landingMilestone.findMany({ orderBy: { order: "asc" } }),
+        prisma.landingQuizQuestion.findMany({
+            orderBy: { order: "asc" },
+            include: { options: { orderBy: { order: "asc" } } },
+        }),
+        prisma.landingContactCta.findUnique({ where: { id: "default" } }),
+        prisma.landingSectionHeader.findMany(),
+        getTypographyPresets(),
+    ]);
 
     return (
         <LandingEditor
@@ -26,6 +44,12 @@ export default async function LandingDashboardPage() {
             initialMetrics={metrics}
             initialTickers={tickers}
             initialLayers={layers}
+            initialMilestones={milestones}
+            initialQuiz={quizQuestions}
+            initialContactCta={contactCta}
+            initialSectionHeaders={sectionHeaders}
+            solutions={solutions}
+            typographyPresets={typographyPresets}
         />
     );
 }

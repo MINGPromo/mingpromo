@@ -3,8 +3,30 @@
 import React from "react";
 import { useLanguage } from "./LanguageContext";
 
-export function ContactCtaSection() {
-    const { t } = useLanguage();
+export interface ContactCtaData {
+    titleEn?: string | null;
+    titleId?: string | null;
+    emphasisEn?: string | null;
+    emphasisId?: string | null;
+    descEn?: string | null;
+    descId?: string | null;
+    buttonLabelEn?: string | null;
+    buttonLabelId?: string | null;
+    buttonHref?: string | null;
+}
+
+export function ContactCtaSection({
+    data,
+    forcedLang,
+}: {
+    data?: ContactCtaData | null;
+    forcedLang?: "en" | "id";
+}) {
+    const { t: contextT } = useLanguage();
+    const t = (en: string, id: string) => {
+        if (forcedLang) return forcedLang === "id" && id ? id : en;
+        return contextT(en, id);
+    };
 
     return (
         <section
@@ -15,20 +37,22 @@ export function ContactCtaSection() {
         >
             <div className="cta-inner">
                 <h2 className="cta-headline">
-                    <span>{t("Your city,", "Kota Anda,")}</span>
+                    <span>{t(data?.titleEn || "Your city,", data?.titleId || "Kota Anda,")}</span>
                     <br />
-                    <i>{t("our stage.", "panggung kami.")}</i>
+                    <i>{t(data?.emphasisEn || "our stage.", data?.emphasisId || "panggung kami.")}</i>
                 </h2>
                 <p className="cta-desc">
                     <span>
                         {t(
-                            "Tell us about your brand and campaign goals – our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
-                            "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
+                            data?.descEn ||
+                                "Tell us about your brand and campaign goals – our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
+                            data?.descId ||
+                                "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
                         )}
                     </span>
                 </p>
-                <a className="cta-btn" id="ctaProposalBtn" href="#solution-finder">
-                    <span>{t("Request a Proposal >", "Minta Proposal >")}</span>
+                <a className="cta-btn" id="ctaProposalBtn" href={data?.buttonHref || "#solution-finder"}>
+                    <span>{t(data?.buttonLabelEn || "Request a Proposal >", data?.buttonLabelId || "Minta Proposal >")}</span>
                 </a>
             </div>
         </section>

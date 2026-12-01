@@ -2,6 +2,11 @@
 
 import React, { useState } from "react";
 import { useLanguage } from "./LanguageContext";
+import {
+    defaultLandingSectionHeaders,
+    type LandingSectionHeaderData,
+} from "@/lib/landing-section-defaults";
+import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
 export interface LayerItem {
     id?: string;
@@ -16,24 +21,6 @@ export interface LayerItem {
 }
 
 const DEFAULT_LAYERS: LayerItem[] = [
-    {
-        tabKey: "the-brain",
-        badgeText: "THE BRAIN",
-        titleEn: "OOH Measurement",
-        titleId: "Pengukuran OOH",
-        descEn: "Measure and optimize your campaigns with verified audience data.",
-        descId: "Ukur dan optimalkan kampanye Anda dengan data audiens terverifikasi.",
-        imageUrl: "/assets/media/eco-the-brain.webp",
-    },
-    {
-        tabKey: "the-movement",
-        badgeText: "THE MOVEMENT",
-        titleEn: "Mobile Ads",
-        titleId: "Iklan Bergerak",
-        descEn: "Dynamic mobile media taking your brand directly to prime audience paths.",
-        descId: "Media bergerak dinamis yang membawa brand Anda langsung ke jalur audiens utama.",
-        imageUrl: "/assets/media/eco-the-movement.webp",
-    },
     {
         tabKey: "the-inside",
         badgeText: "THE INSIDE",
@@ -53,6 +40,15 @@ const DEFAULT_LAYERS: LayerItem[] = [
         imageUrl: "/assets/media/eco-the-roadside.webp",
     },
     {
+        tabKey: "the-movement",
+        badgeText: "THE MOVEMENT",
+        titleEn: "Mobile Ads",
+        titleId: "Iklan Bergerak",
+        descEn: "Dynamic mobile media taking your brand directly to prime audience paths.",
+        descId: "Media bergerak dinamis yang membawa brand Anda langsung ke jalur audiens utama.",
+        imageUrl: "/assets/media/eco-the-movement.webp",
+    },
+    {
         tabKey: "the-experience",
         badgeText: "THE EXPERIENCE",
         titleEn: "Experiential & Activation",
@@ -61,10 +57,35 @@ const DEFAULT_LAYERS: LayerItem[] = [
         descId: "Interaksi langsung yang mengubah persepsi brand konsumen secara nyata.",
         imageUrl: "/assets/media/eco-the-experience.webp",
     },
+    {
+        tabKey: "the-brain",
+        badgeText: "THE BRAIN",
+        titleEn: "OOH Measurement",
+        titleId: "Pengukuran OOH",
+        descEn: "Measure and optimize your campaigns with verified audience data.",
+        descId: "Ukur dan optimalkan kampanye Anda dengan data audiens terverifikasi.",
+        imageUrl: "/assets/media/eco-the-brain.webp",
+    },
 ];
 
-export function ConnectionLayers({ items }: { items?: LayerItem[] }) {
-    const { locale, t } = useLanguage();
+export function ConnectionLayers({
+    items,
+    header,
+    forcedLang,
+    typographyPresets = [],
+}: {
+    items?: LayerItem[];
+    header?: LandingSectionHeaderData | null;
+    forcedLang?: "en" | "id";
+    typographyPresets?: TypographyPresetItem[];
+}) {
+    const h = header ?? defaultLandingSectionHeaders.layers;
+    const { locale: contextLocale, t: contextT } = useLanguage();
+    const locale = forcedLang ?? contextLocale;
+    const t = (en: string, id: string) => {
+        if (forcedLang) return forcedLang === "id" && id ? id : en;
+        return contextT(en, id);
+    };
     const data = (items && items.length > 0) ? items : DEFAULT_LAYERS;
     const [activeKey, setActiveKey] = useState<string>("the-brain");
 
@@ -102,17 +123,25 @@ export function ConnectionLayers({ items }: { items?: LayerItem[] }) {
                 <div className="eco-top-info" aria-label="Ecosystem Overview">
                     <div className="eco-title-row">
                         <span className="yellow-bullet" aria-hidden="true"></span>
-                        <h2 className="eco-main-title">
-                            {t("Five Connection Layers", "Lima Lapisan Koneksi")}
+                        <h2 className="eco-main-title" style={resolveTypographyStyle(h.titleFontId || "2xl", typographyPresets)}>
+                            {t(
+                                h.titleEn || "Five Connection Layers",
+                                h.titleId || "Lima Lapisan Koneksi"
+                            )}
                         </h2>
                     </div>
-                    <p className="eco-main-subtitle">
-                        {t("Different Spaces. Different Possibilities.", "Ruang Berbeda. Peluang Berbeda.")}
-                    </p>
-                    <p className="eco-main-desc">
+                    <p className="eco-main-subtitle" style={resolveTypographyStyle(h.subtitleFontId || "xl", typographyPresets)}>
                         {t(
-                            "Advertising can take many forms. Here's how we bring it into the places people go, the journeys they take, and the moments they share.",
-                            "Periklanan hadir dalam berbagai bentuk. Begini cara kami menghadirkan pesan brand ke ruang yang dikunjungi, perjalanan yang ditempuh, dan momen yang dibagikan konsumen."
+                            h.subtitleEn || "Different Spaces. Different Possibilities.",
+                            h.subtitleId || "Ruang Berbeda. Peluang Berbeda."
+                        )}
+                    </p>
+                    <p className="eco-main-desc" style={resolveTypographyStyle(h.descFontId || "lg", typographyPresets)}>
+                        {t(
+                            h.descEn ||
+                                "Advertising can take many forms. Here's how we bring it into the places people go, the journeys they take, and the moments they share.",
+                            h.descId ||
+                                "Periklanan hadir dalam berbagai bentuk. Begini cara kami menghadirkan pesan brand ke ruang yang dikunjungi, perjalanan yang ditempuh, dan momen yang dibagikan konsumen."
                         )}
                     </p>
                 </div>
@@ -133,7 +162,12 @@ export function ConnectionLayers({ items }: { items?: LayerItem[] }) {
                                     className={`eco-item-card ${isMatch ? "active is-featured" : ""}`}
                                     onMouseEnter={() => setActiveKey(item.tabKey)}
                                     onFocus={() => setActiveKey(item.tabKey)}
-                                    style={{ background: "none", border: "none", textAlign: "left", cursor: "pointer", textDecoration: "none" }}
+                                    style={{
+                                        cursor: "pointer",
+                                        textDecoration: "none",
+                                        backdropFilter: "blur(24px) saturate(180%)",
+                                        WebkitBackdropFilter: "blur(24px) saturate(180%)",
+                                    }}
                                 >
                                     <span className="eco-pill-title">{item.badgeText}</span>
                                     <span className="eco-sublabel">{title}</span>

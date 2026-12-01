@@ -18,17 +18,21 @@ model User {
 }
 
 model Post {
-  id         String   @id @default(cuid())
-  title      String
-  slug       String   @unique
-  content    String
-  excerpt    String?
-  coverImage String?
-  published  Boolean  @default(false)
-  authorId   String
-  author     User     @relation(fields: [authorId], references: [id])
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id               String                   @id @default(cuid())
+  title            String
+  slug             String                   @unique
+  content          String
+  excerpt          String?
+  coverImage       String?
+  seoTitle         String?
+  seoDescription   String?
+  published        Boolean                  @default(false)
+  authorId         String
+  author           User                     @relation(fields: [authorId], references: [id])
+  solutionPageId   String?
+  solutionPage     SolutionPage?            @relation(fields: [solutionPageId], references: [id], onDelete: SetNull)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
   solutionInsights SolutionProductInsight[]
 }
 
@@ -44,23 +48,35 @@ model Service {
 }
 
 model Testimonial {
-  id        String   @id @default(cuid())
-  quote     String
-  author    String
-  role      String
-  company   String
-  order     Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(cuid())
+  quote         String
+  quoteEn       String   @default("")
+  quoteId       String   @default("")
+  author        String
+  role          String   @default("")
+  company       String   @default("")
+  avatarUrl     String?
+  rating        Int      @default(5)
+  clientId      String?
+  client        Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  isActive      Boolean  @default(true)
+  showOnLanding Boolean  @default(true)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model Client {
-  id        String   @id @default(cuid())
-  name      String
-  logoUrl   String
-  order     Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String        @id @default(cuid())
+  name          String
+  industry      String?
+  logoUrl       String
+  isActive      Boolean       @default(true)
+  showOnLanding Boolean       @default(true)
+  order         Int           @default(0)
+  testimonials  Testimonial[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 }
 
 model Setting {
@@ -81,6 +97,12 @@ model LandingHero {
   headlineId String   @default("Menghubungkan Brand dengan Audiens Sejak 1999.")
   leadEn     String   @default("The consumer journey is never confined to a single location. MING is here to bridge every touchpoint, ensuring your brand remains relevant, visible, and connected every step of the way.")
   leadId     String   @default("Perjalanan konsumen tidak pernah terbatas pada satu lokasi. MING hadir menjembatani setiap titik temu, memastikan brand Anda tetap relevan, terlihat, dan terhubung di setiap langkah.")
+  seoTitleEn       String @default("MING Promotion | OOH & DOOH Media Solutions Indonesia")
+  seoTitleId       String @default("MING Promotion | Solusi Media OOH & DOOH Indonesia")
+  seoDescriptionEn String @default("PT Mitra Inovasi Gemilang - Leading Out-of-Home (OOH) advertising company in Indonesia. Videotron, Mobile LED, Billboard, Mall Media, and Experiential Activations.")
+  seoDescriptionId String @default("PT Mitra Inovasi Gemilang - Perusahaan periklanan Out-of-Home (OOH) terkemuka di Indonesia. Videotron, Mobile LED, Billboard, Media Mall, dan Aktivasi Brand.")
+  headlineFontId   String?
+  leadFontId       String?
   updatedAt  DateTime @updatedAt
 }
 
@@ -174,6 +196,12 @@ model SolutionPage {
   seoTitleId            String
   seoDescriptionEn      String
   seoDescriptionId      String
+  heroTitleFontId       String?
+  heroDescFontId        String?
+  introTitleFontId      String?
+  introBodyFontId       String?
+  ctaTitleFontId        String?
+  ctaDescFontId         String?
   published             Boolean               @default(false)
   templateVariant       String                @default("standard")
   order                 Int                   @default(0)
@@ -181,6 +209,7 @@ model SolutionPage {
   filters               SolutionFilter[]
   products              SolutionProduct[]
   faqCategories         FaqCategory[]
+  posts                 Post[]
   connectionLayer       ConnectionLayer?
   createdAt             DateTime              @default(now())
   updatedAt             DateTime              @updatedAt
@@ -274,6 +303,16 @@ model SolutionProduct {
   ctaButtonLabelEn String?
   ctaButtonLabelId String?
   ctaButtonHref String?
+  seoTitleEn String?
+  seoTitleId String?
+  seoDescriptionEn String?
+  seoDescriptionId String?
+  heroTitleFontId String?
+  detailTitleFontId String?
+  detailDescFontId String?
+  detailBodyFontId String?
+  mockupPresetId String?
+  mockupPreset   MockupPreset? @relation(fields: [mockupPresetId], references: [id], onDelete: SetNull)
   gallery        SolutionProductGallery[]
   features       SolutionProductFeature[]
   locations      SolutionProductLocation[]
@@ -331,6 +370,11 @@ model SolutionOverview {
   seoTitleId String
   seoDescriptionEn String
   seoDescriptionId String
+  heroTitleFontId String?
+  heroDescFontId String?
+  introTitleFontId String?
+  ctaTitleFontId String?
+  ctaDescFontId String?
   updatedAt DateTime @updatedAt
 }
 
@@ -369,18 +413,79 @@ model SolutionProductLocation {
 }
 
 model SolutionProductCaseStudy {
-  id String @id @default(cuid())
-  productId String
-  product SolutionProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
-  clientName String
-  titleEn String
-  titleId String
-  descriptionEn String
-  descriptionId String
-  imageUrl String
-  href String @default("/#contact")
-  order Int @default(0)
-  isActive Boolean @default(true)
+  id                     String          @id @default(cuid())
+  productId              String
+  product                SolutionProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  slug                   String?
+  clientName             String
+  titleEn                String
+  titleId                String
+  descriptionEn          String
+  descriptionId          String
+  imageUrl               String
+  href                   String          @default("/#contact")
+  location               String          @default("Jakarta")
+  period                 String          @default("4 Weeks")
+  heroTitleEn            String?
+  heroTitleId            String?
+  heroEmphasisEn         String?
+  heroEmphasisId         String?
+  heroPrimaryCtaLabelEn  String?
+  heroPrimaryCtaLabelId  String?
+  heroPrimaryCtaHref     String?
+  heroSecondaryCtaLabelEn String?
+  heroSecondaryCtaLabelId String?
+  heroSecondaryCtaHref   String?
+  storyTitleEn           String?
+  storyTitleId           String?
+  storyLeadEn            String?
+  storyLeadId            String?
+  challengeTitleEn       String?
+  challengeTitleId       String?
+  challengeBodyEn        String?
+  challengeBodyId        String?
+  solutionTitleEn        String?
+  solutionTitleId        String?
+  solutionBodyEn         String?
+  solutionBodyId         String?
+  executionTitleEn       String?
+  executionTitleId       String?
+  executionDescEn        String?
+  executionDescId        String?
+  executionImage1        String?
+  executionImage2        String?
+  executionCaptionEn     String?
+  executionCaptionId     String?
+  outcomesTitleEn        String?
+  outcomesTitleId        String?
+  outcomesDescEn         String?
+  outcomesDescId         String?
+  metric1Value           String?
+  metric1LabelEn         String?
+  metric1LabelId         String?
+  metric2Value           String?
+  metric2LabelEn         String?
+  metric2LabelId         String?
+  metric3Value           String?
+  metric3LabelEn         String?
+  metric3LabelId         String?
+  lockTitleEn            String?
+  lockTitleId            String?
+  lockDescEn             String?
+  lockDescId             String?
+  lockCtaLabelEn         String?
+  lockCtaLabelId         String?
+  lockCtaHref            String?
+  outcomesFootnoteEn     String?
+  outcomesFootnoteId     String?
+  seoTitleEn             String?
+  seoTitleId             String?
+  seoDescriptionEn       String?
+  seoDescriptionId       String?
+  order                  Int             @default(0)
+  isActive               Boolean         @default(true)
+
+  @@unique([productId, slug])
 }
 
 model SolutionProductInsight {
@@ -422,4 +527,196 @@ model FaqItem {
   isActive   Boolean     @default(true)
 
   @@index([categoryId])
+}
+
+model InsightOverview {
+  id                 String   @id @default("default")
+  heroTitleEn        String   @default("INSIGHT.")
+  heroTitleId        String   @default("INSIGHT.")
+  heroDescriptionEn  String   @default("Explore outdoor advertising strategies, media innovations, and campaign insights across Indonesia's urban landscape.")
+  heroDescriptionId  String   @default("Jelajahi strategi iklan luar ruang, inovasi media, dan wawasan kampanye di lanskap perkotaan Indonesia.")
+  heroImage          String   @default("/assets/media/eco-the-roadside.webp")
+  sectionTitleEn     String   @default("INSIGHT")
+  sectionTitleId     String   @default("INSIGHT")
+  internalLinkTextEn String   @default("OOH . ADVERTISING . MOBILE LED . (INTERNAL LINK TO RELEVANT CATEGORY)")
+  internalLinkTextId String   @default("OOH . ADVERTISING . MOBILE LED . (TAUTAN INTERNAL KE KATEGORI TERKAIT)")
+  filterConfigJson   String   @default("[]")
+  ctaTitleEn         String   @default("Your city,")
+  ctaTitleId         String   @default("Kota Anda,")
+  ctaEmphasisEn      String   @default("our stage.")
+  ctaEmphasisId      String   @default("panggung kami.")
+  ctaDescriptionEn   String   @default("Tell us about your brand and campaign goals - our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.")
+  ctaDescriptionId   String   @default("Beri tahu kami tentang brand dan tujuan kampanye Anda - tim kami akan menyusun kombinasi terbaik OOH, DOOH, dan iklan mobile untuk mencapainya.")
+  ctaButtonLabelEn   String   @default("Request a Proposal >")
+  ctaButtonLabelId   String   @default("Minta Proposal >")
+  ctaButtonHref      String   @default("/#contact")
+  seoTitleEn         String   @default("Insight & Articles | MING Media Promotion")
+  seoTitleId         String   @default("Insight & Artikel | MING Media Promotion")
+  seoDescriptionEn   String   @default("Explore OOH, DOOH, Mobile LED, and experiential marketing insights from MING Media Promotion.")
+  seoDescriptionId   String   @default("Jelajahi wawasan OOH, DOOH, Mobile LED, dan pemasaran eksperiensial dari MING Media Promotion.")
+  updatedAt          DateTime @updatedAt
+}
+
+model LandingMilestone {
+  id         String  @id @default(cuid())
+  year       String
+  nameEn     String
+  nameId     String
+  descEn     String
+  descId     String
+  imageUrl   String
+  pos        String  @default("pos-below")
+  isEndpoint Boolean @default(false)
+  order      Int     @default(0)
+}
+
+model LandingQuizQuestion {
+  id      String              @id @default(cuid())
+  titleEn String
+  titleId String
+  subEn   String
+  subId   String
+  order   Int                 @default(0)
+  options LandingQuizOption[]
+}
+
+model LandingQuizOption {
+  id         String              @id @default(cuid())
+  questionId String
+  question   LandingQuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  val        String
+  labelEn    String
+  labelId    String
+  subEn      String
+  subId      String
+  order      Int                 @default(0)
+
+  @@index([questionId])
+}
+
+model LandingContactCta {
+  id            String   @id @default("default")
+  titleEn       String   @default("Your city,")
+  titleId       String   @default("Kota Anda,")
+  emphasisEn    String   @default("our stage.")
+  emphasisId    String   @default("panggung kami.")
+  descEn        String   @default("Tell us about your brand and campaign goals – our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.")
+  descId        String   @default("Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya.")
+  buttonLabelEn String   @default("Request a Proposal >")
+  buttonLabelId String   @default("Minta Proposal >")
+  buttonHref    String   @default("#solution-finder")
+  updatedAt     DateTime @updatedAt
+}
+
+model ContactPageConfig {
+  id                String   @id @default("default")
+  heroTitleEn       String   @default("Big ideas start")
+  heroTitleId       String   @default("Ide besar dimulai")
+  heroEmphasisEn    String   @default("with a Hello.")
+  heroEmphasisId    String   @default("dari Sapaan.")
+  heroDescriptionEn String   @default("Planning an OOH, DOOH or brand experience campaign? Tell us what you have in mind. We'll help you find a place to start.")
+  heroDescriptionId String   @default("Merencanakan kampanye OOH, DOOH, atau brand experience? Ceritakan rencana Anda. Kami bantu menemukan titik awalnya.")
+  heroImage         String   @default("/assets/media/eco-the-roadside.webp")
+  heroCtaLabelEn    String   @default("Tell Us About Your Campaign")
+  heroCtaLabelId    String   @default("Ceritakan Kampanye Anda")
+  connectEyebrowEn  String   @default("LET'S CONNECT")
+  connectEyebrowId  String   @default("MARI TERHUBUNG")
+  connectTitleEn    String   @default("Let's make something")
+  connectTitleId    String   @default("Mari wujudkan sesuatu")
+  connectEmphasisEn String   @default("happen.")
+  connectEmphasisId String   @default("bersama.")
+  connectDescEn     String   @default("Whether you already have a campaign brief or are still exploring possibilities, we'd love to hear from you. Share a few details and our team can take it from there.")
+  connectDescId     String   @default("Baik Anda sudah memiliki brief kampanye maupun masih mengeksplorasi peluang, kami siap mendengarkan. Bagikan beberapa detail dan tim kami akan menindaklanjutinya.")
+  stepsJson         String   @default("[]")
+  formTitleEn       String   @default("Start a conversation.")
+  formTitleId       String   @default("Mulai percakapan.")
+  areaOptions       String   @default("JAKARTA, BANDUNG, SURABAYA, MEDAN, BALI, NATIONWIDE")
+  submitLabelEn     String   @default("Send My Inquiry")
+  submitLabelId     String   @default("Kirim Pertanyaan Saya")
+  highlightsJson    String   @default("[]")
+  seoTitleEn        String   @default("Contact Us | MING Media Promotion")
+  seoTitleId        String   @default("Hubungi Kami | MING Media Promotion")
+  seoDescriptionEn  String   @default("Connect with MING Media Promotion to plan your OOH, DOOH, Mobile LED, and experiential campaigns across Indonesia.")
+  seoDescriptionId  String   @default("Hubungi MING Media Promotion untuk merencanakan kampanye OOH, DOOH, Mobile LED, dan eksperiensial di seluruh Indonesia.")
+  updatedAt         DateTime @updatedAt
+}
+
+model ContactInquiry {
+  id            String   @id @default(cuid())
+  email         String
+  name          String
+  whatsapp      String
+  company       String
+  interests     String
+  preferredArea String
+  campaignNeeds String
+  status        String   @default("NEW")
+  createdAt     DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model LandingSectionHeader {
+  id             String  @id // "layers" | "milestones" | "quiz"
+  eyebrowEn      String  @default("")
+  eyebrowId      String  @default("")
+  titleEn        String  @default("")
+  titleId        String  @default("")
+  subtitleEn     String  @default("")
+  subtitleId     String  @default("")
+  descEn         String  @default("")
+  descId         String  @default("")
+  eyebrowFontId  String?
+  titleFontId    String?
+  subtitleFontId String?
+  descFontId     String?
+}
+
+model TypographyPreset {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  sizePx       Int
+  mobileSizePx Int?
+  fontFamily   String   @default("sans") // "sans" | "display" | "serif" | "mono"
+  fontWeight   Int      @default(400)
+  lineHeight   String   @default("1.4")
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model MockupPreset {
+  id                 String            @id @default(cuid())
+  name               String
+  slug               String            @unique
+  engineType         String            @default("2d_perspective") // "2d_perspective" | "3d_truck"
+  backgroundImageUrl String?
+  cornersJson        String?
+  ledScanlines       Boolean           @default(true)
+  configJson         String?
+  isActive           Boolean           @default(true)
+  order              Int               @default(0)
+  products           SolutionProduct[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+model OurClientPageConfig {
+  id                String   @id @default("default")
+  heroTitleEn       String   @default("OUR CLIENT.")
+  heroTitleId       String   @default("KLIEN KAMI.")
+  heroDescriptionEn String   @default("Trusted by leading Indonesian and global brands to deliver high-impact OOH, DOOH, and mobile LED campaigns across the archipelago.")
+  heroDescriptionId String   @default("Dipercaya oleh berbagai brand terkemuka Indonesia dan global untuk menghadirkan kampanye OOH, DOOH, dan Mobile LED berdampak tinggi.")
+  heroImage         String   @default("/assets/media/eco-the-roadside.webp")
+  clientsPillEn     String   @default("Our Clients")
+  clientsPillId     String   @default("Klien Kami")
+  clientsDescEn     String   @default("From national retail leaders to fast-growing digital startups, explore the brands partnering with MING Promotion.")
+  clientsDescId     String   @default("Dari pemimpin ritel nasional hingga startup digital yang berkembang pesat, jelajahi brand yang bermitra bersama MING Promotion.")
+  seoTitleEn        String   @default("Our Clients | MING Media Promotion")
+  seoTitleId        String   @default("Klien Kami | MING Media Promotion")
+  seoDescriptionEn  String   @default("Discover the brands, testimonials, and OOH campaign showcases powered by MING Media Promotion across Indonesia.")
+  seoDescriptionId  String   @default("Lihat daftar klien, testimoni, dan portofolio kampanye OOH bersama MING Media Promotion di seluruh Indonesia.")
+  updatedAt         DateTime @updatedAt
 }

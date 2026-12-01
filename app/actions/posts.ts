@@ -12,6 +12,10 @@ export async function createPost(formData: FormData) {
     const excerpt = formData.get("excerpt") as string;
     const coverImage = formData.get("coverImage") as string;
     const authorId = formData.get("authorId") as string;
+    const solutionPageId = ((formData.get("solutionPageId") as string) || "").trim() || null;
+    const seoTitle = ((formData.get("seoTitle") as string) || "").trim() || null;
+    const seoDescription = ((formData.get("seoDescription") as string) || "").trim() || null;
+    const published = formData.has("published") ? formData.get("published") === "true" : true;
 
     await prisma.post.create({
         data: {
@@ -21,11 +25,15 @@ export async function createPost(formData: FormData) {
             excerpt,
             coverImage,
             authorId,
-            published: true, // Default to published for simplicity now
+            solutionPageId,
+            seoTitle,
+            seoDescription,
+            published,
         },
     });
 
     revalidatePath("/dashboard/blog");
+    revalidatePath("/blog");
 }
 
 export async function updatePost(id: string, formData: FormData) {
@@ -35,6 +43,12 @@ export async function updatePost(id: string, formData: FormData) {
     const content = formData.get("content") as string;
     const excerpt = formData.get("excerpt") as string;
     const coverImage = formData.get("coverImage") as string;
+    const solutionPageId = ((formData.get("solutionPageId") as string) || "").trim() || null;
+    const seoTitle = ((formData.get("seoTitle") as string) || "").trim() || null;
+    const seoDescription = ((formData.get("seoDescription") as string) || "").trim() || null;
+    const publishedUpdate = formData.has("published")
+        ? { published: formData.get("published") === "true" }
+        : {};
 
     await prisma.post.update({
         where: { id },
@@ -44,10 +58,16 @@ export async function updatePost(id: string, formData: FormData) {
             content,
             excerpt,
             coverImage,
+            solutionPageId,
+            seoTitle,
+            seoDescription,
+            ...publishedUpdate,
         },
     });
 
     revalidatePath("/dashboard/blog");
+    revalidatePath("/blog");
+    if (slug) revalidatePath(`/blog/${slug}`);
 }
 
 export async function deletePost(id: string) {
@@ -57,4 +77,5 @@ export async function deletePost(id: string) {
     });
 
     revalidatePath("/dashboard/blog");
+    revalidatePath("/blog");
 }

@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { FaqCategoryInput, SolutionProductInput } from "@/lib/solution-types";
+import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
+import { Billboard2dMockupPreview } from "@/components/public/mockups/Billboard2dMockupPreview";
+import { Truck3dMockupPreview } from "@/components/public/mockups/Truck3dMockupPreview";
 
 type Translate = (english: string, indonesian: string) => string;
 
@@ -13,6 +16,7 @@ interface MovementProductDetailViewProps {
   solutionBadge: string;
   solutionSlug: string;
   solutionFaqCategories: FaqCategoryInput[];
+  typographyPresets?: TypographyPresetItem[];
   t: Translate;
   onSelectProduct: (slug: string) => void;
   onBackToSolution: () => void;
@@ -24,6 +28,7 @@ export function MovementProductDetailView({
   solutionBadge,
   solutionSlug,
   solutionFaqCategories,
+  typographyPresets = [],
   t,
   onSelectProduct,
   onBackToSolution,
@@ -31,6 +36,19 @@ export function MovementProductDetailView({
   const gallery = useMemo(() => product.gallery ?? [], [product.gallery]);
   const features = useMemo(() => product.features ?? [], [product.features]);
   const worksGridRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+
+  const updateWorksScrollState = () => {
+    const el = worksGridRef.current;
+    if (!el) return;
+    setCanScrollPrev(el.scrollLeft > 4);
+    setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateWorksScrollState();
+  }, [product.caseStudies, product.slug]);
 
   const [activeImage, setActiveImage] = useState(
     gallery[0]?.imageUrl || product.detailHeroImage || product.imageUrl
@@ -75,15 +93,15 @@ export function MovementProductDetailView({
   );
   const detailDescription = t(
     product.detailDescriptionEn ||
-      "HIGH-DEFINITION MOVING DIGITAL BILLBOARDS TARGETING HIGH-DENSITY TRAFFIC CORRIDORS",
+    "HIGH-DEFINITION MOVING DIGITAL BILLBOARDS TARGETING HIGH-DENSITY TRAFFIC CORRIDORS",
     product.detailDescriptionId ||
-      "BILLBOARD DIGITAL BERGERAK DEFINISI TINGGI MENYASAR KORIDOR LALU LINTAS PADAT"
+    "BILLBOARD DIGITAL BERGERAK DEFINISI TINGGI MENYASAR KORIDOR LALU LINTAS PADAT"
   );
   const detailBody = t(
     product.detailBodyEn ||
-      "A fixed billboard waits for people to pass by. Mobile LED goes to them: office districts at rush hour, shopping areas on weekends, campuses, tourist spots and event entrances. The result is more impressions in the places that matter, with a video format that holds attention far better than a static poster.",
+    "A fixed billboard waits for people to pass by. Mobile LED goes to them: office districts at rush hour, shopping areas on weekends, campuses, tourist spots and event entrances. The result is more impressions in the places that matter, with a video format that holds attention far better than a static poster.",
     product.detailBodyId ||
-      "Billboard statis menunggu orang melewatinya. Mobile LED mendatangi mereka: kawasan perkantoran saat jam sibuk, area belanja di akhir pekan, kampus, lokasi wisata, dan pintu masuk event. Hasilnya adalah lebih banyak impresi di tempat yang penting, dengan format video yang lebih menarik daripada poster statis."
+    "Billboard statis menunggu orang melewatinya. Mobile LED mendatangi mereka: kawasan perkantoran saat jam sibuk, area belanja di akhir pekan, kampus, lokasi wisata, dan pintu masuk event. Hasilnya adalah lebih banyak impresi di tempat yang penting, dengan format video yang lebih menarik daripada poster statis."
   );
 
   const cityTags = useMemo(() => {
@@ -114,9 +132,9 @@ export function MovementProductDetailView({
   );
   const showcaseMetaDesc = t(
     product.showcaseMetaDescEn ||
-      "Bright enough for daylight, sharp enough to read from a distance, and operated by a trained crew on a set route. This is what will carry your brand.",
+    "Bright enough for daylight, sharp enough to read from a distance, and operated by a trained crew on a set route. This is what will carry your brand.",
     product.showcaseMetaDescId ||
-      "Cukup terang untuk siang hari, cukup tajam untuk dibaca dari kejauhan, dan dioperasikan oleh kru terlatih di rute yang telah ditentukan. Inilah yang akan membawa brand Anda."
+    "Cukup terang untuk siang hari, cukup tajam untuk dibaca dari kejauhan, dan dioperasikan oleh kru terlatih di rute yang telah ditentukan. Inilah yang akan membawa brand Anda."
   );
 
   return (
@@ -132,6 +150,8 @@ export function MovementProductDetailView({
           <nav className="hero-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">{t("Home", "Beranda")}</Link>
             <span>/</span>
+            <Link href="/our-solution">{t("Our Solution", "Solusi Kami")}</Link>
+            <span>/</span>
             <button type="button" onClick={onBackToSolution}>
               {solutionBadge}
             </button>
@@ -139,14 +159,14 @@ export function MovementProductDetailView({
             <span className="active">{productName}</span>
           </nav>
 
-          <div className="hero-badge">{solutionBadge}</div>
+          <div className="hero-badge" style={resolveTypographyStyle("xs", typographyPresets)}>{solutionBadge}</div>
 
-          <h1 className="hero-title">
+          <h1 className="hero-title" style={resolveTypographyStyle(product.heroTitleFontId || "3xl", typographyPresets)}>
             <span className="highlight-yellow">{firstWord}</span>
             {restWords ? ` ${restWords}` : ""}
           </h1>
 
-          <p className="hero-subtitle">{detailDescription}</p>
+          <p className="hero-subtitle" style={resolveTypographyStyle(product.detailDescFontId || "lg", typographyPresets)}>{detailDescription}</p>
 
           <div className="hero-cta-group">
             <a
@@ -195,8 +215,8 @@ export function MovementProductDetailView({
       {/* SECTION 2: GALLERY & METRO COVERAGE TABS */}
       <section className="moled-gallery-section" id="gallery">
         <div className="section-head">
-          <h2 className="section-h2">{detailTitle}</h2>
-          <p className="section-desc">{detailBody}</p>
+          <h2 className="section-h2" style={resolveTypographyStyle(product.detailTitleFontId || "2xl", typographyPresets)}>{detailTitle}</h2>
+          <p className="section-desc" style={resolveTypographyStyle(product.detailBodyFontId || "md", typographyPresets)}>{detailBody}</p>
         </div>
 
         <div className="gallery-grid">
@@ -272,9 +292,9 @@ export function MovementProductDetailView({
                 {activeFeature
                   ? t(activeFeature.bodyEn, activeFeature.bodyId)
                   : t(
-                      "Best for sales, grand openings and seasonal promos. We route around your outlet, nearby malls and residential areas, with your offer, location and call-to-action clear on screen.",
-                      "Cocok untuk penjualan, grand opening, dan promo musiman. Kami mengatur rute di sekitar outlet, mall terdekat, dan area pemukiman."
-                    )}
+                    "Best for sales, grand openings and seasonal promos. We route around your outlet, nearby malls and residential areas, with your offer, location and call-to-action clear on screen.",
+                    "Cocok untuk penjualan, grand opening, dan promo musiman. Kami mengatur rute di sekitar outlet, mall terdekat, dan area pemukiman."
+                  )}
               </p>
               <div className="city-tags-row">
                 {cityTags.map((tag) => (
@@ -294,9 +314,9 @@ export function MovementProductDetailView({
           <p className="value-bar-text">
             {t(
               product.valueBarTextEn ||
-                "Not sure which setup fits your goal and budget? Tell us your target cities and dates. We'll recommend the most efficient route plan.",
+              "Not sure which setup fits your goal and budget? Tell us your target cities and dates. We'll recommend the most efficient route plan.",
               product.valueBarTextId ||
-                "Belum yakin setup mana yang sesuai dengan tujuan dan budget Anda? Sampaikan kota dan tanggal target Anda. Kami akan merekomendasikan rute yang paling efisien."
+              "Belum yakin setup mana yang sesuai dengan tujuan dan budget Anda? Sampaikan kota dan tanggal target Anda. Kami akan merekomendasikan rute yang paling efisien."
             )}
           </p>
           <a
@@ -314,11 +334,28 @@ export function MovementProductDetailView({
       {/* SECTION 4: 3D ROTATE ANIMATION / INTERACTIVE SHOWCASE */}
       <section className="moled-interactive-section">
         <div className="interactive-inner">
-          <h2 className="interactive-h2">{showcaseTitle}</h2>
-          <p className="interactive-sub">{showcaseDescription}</p>
+          <h2 className="interactive-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>{showcaseTitle}</h2>
+          <p className="interactive-sub" style={resolveTypographyStyle("lg", typographyPresets)}>{showcaseDescription}</p>
 
           <div className="interactive-stage">
-            {product.showcaseMediaType === "video" ? (
+            {product.mockupPreset?.isActive ? (
+              product.mockupPreset.engineType === "3d_truck" ? (
+                <Truck3dMockupPreview
+                  configJson={product.mockupPreset.configJson}
+                  ledScanlines={product.mockupPreset.ledScanlines}
+                  productName={t(product.nameEn, product.nameId)}
+                  t={t}
+                />
+              ) : (
+                <Billboard2dMockupPreview
+                  backgroundImageUrl={product.mockupPreset.backgroundImageUrl}
+                  cornersJson={product.mockupPreset.cornersJson}
+                  ledScanlines={product.mockupPreset.ledScanlines}
+                  productName={t(product.nameEn, product.nameId)}
+                  t={t}
+                />
+              )
+            ) : product.showcaseMediaType === "video" ? (
               <video
                 src={showcaseMedia}
                 controls
@@ -337,8 +374,8 @@ export function MovementProductDetailView({
             )}
           </div>
 
-          <h3 className="interactive-meta-title">{showcaseMetaTitle}</h3>
-          <p className="interactive-meta-desc">{showcaseMetaDesc}</p>
+          <h3 className="interactive-meta-title" style={resolveTypographyStyle("xl", typographyPresets)}>{showcaseMetaTitle}</h3>
+          <p className="interactive-meta-desc" style={resolveTypographyStyle("sm", typographyPresets)}>{showcaseMetaDesc}</p>
         </div>
       </section>
 
@@ -346,57 +383,77 @@ export function MovementProductDetailView({
       <section className="moled-works-section" id="works">
         <div className="works-header-row">
           <div className="section-head" style={{ marginBottom: 0 }}>
-            <h2 className="section-h2">
+            <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
               {t(
                 product.worksTitleEn || "Real Campaigns. Moving Brand Stories.",
                 product.worksTitleId || "Kampanye Nyata. Cerita Brand yang Bergerak."
               )}
             </h2>
-            <p className="section-desc">
+            <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
               {t(
                 product.worksDescriptionEn ||
-                  `See how brands use MING Promotion's ${product.nameEn} advertising to bring their messages closer to audiences. From city-wide awareness campaigns to multi-city roadshows, explore how moving digital screens connect brands with people across Indonesia.`,
+                `See how brands use MING Promotion's ${product.nameEn} advertising to bring their messages closer to audiences. From city-wide awareness campaigns to multi-city roadshows, explore how moving digital screens connect brands with people across Indonesia.`,
                 product.worksDescriptionId ||
-                  `Lihat bagaimana brand menggunakan iklan ${product.nameId} MING Promotion untuk membawa pesan lebih dekat ke audiens. Dari kampanye awareness seluruh kota hingga roadshow multi-kota.`
+                `Lihat bagaimana brand menggunakan iklan ${product.nameId} MING Promotion untuk membawa pesan lebih dekat ke audiens. Dari kampanye awareness seluruh kota hingga roadshow multi-kota.`
               )}
             </p>
           </div>
-          <button
-            type="button"
-            className="works-nav-btn"
-            aria-label="Next featured work"
-            onClick={() =>
-              worksGridRef.current?.scrollBy({ left: 340, behavior: "smooth" })
-            }
-          >
-            →
-          </button>
+          <div className="works-nav-group">
+            <button
+              type="button"
+              className="works-nav-btn"
+              aria-label="Previous featured work"
+              disabled={!canScrollPrev}
+              onClick={() =>
+                worksGridRef.current?.scrollBy({ left: -380, behavior: "smooth" })
+              }
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              className="works-nav-btn"
+              aria-label="Next featured work"
+              disabled={!canScrollNext}
+              onClick={() =>
+                worksGridRef.current?.scrollBy({ left: 380, behavior: "smooth" })
+              }
+            >
+              →
+            </button>
+          </div>
         </div>
 
-        <div className="works-grid" ref={worksGridRef}>
+        <div className="works-grid" ref={worksGridRef} onScroll={updateWorksScrollState}>
           {product.caseStudies && product.caseStudies.length > 0 ? (
-            product.caseStudies.map((study) => (
-              <a
-                href={study.href || "#contact"}
-                className="work-card"
-                key={study.id ?? study.titleEn}
-              >
-                <div className="work-card-media">
-                  <Image
-                    src={study.imageUrl || heroImage}
-                    alt={study.clientName}
-                    fill
-                    sizes="(max-width: 860px) 100vw, 48vw"
-                  />
-                </div>
-                <div className="work-card-body">
-                  <h3 className="work-card-title">{t(study.titleEn, study.titleId)}</h3>
-                  <p className="work-card-desc">
-                    {t(study.descriptionEn, study.descriptionId)}
-                  </p>
-                </div>
-              </a>
-            ))
+            product.caseStudies.map((study) => {
+              const targetHref =
+                study.slug && product.slug
+                  ? `/solutions/${solutionSlug}/${encodeURIComponent(product.slug)}/${encodeURIComponent(study.slug)}`
+                  : study.href || "#contact";
+              return (
+                <Link
+                  href={targetHref}
+                  className="work-card"
+                  key={study.id ?? study.titleEn}
+                >
+                  <div className="work-card-media">
+                    <Image
+                      src={study.imageUrl || heroImage}
+                      alt={study.clientName}
+                      fill
+                      sizes="(max-width: 860px) 100vw, 48vw"
+                    />
+                  </div>
+                  <div className="work-card-body">
+                    <h3 className="work-card-title">{t(study.titleEn, study.titleId)}</h3>
+                    <p className="work-card-desc">
+                      {t(study.descriptionEn, study.descriptionId)}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })
           ) : (
             <>
               <div className="work-card">
@@ -445,13 +502,13 @@ export function MovementProductDetailView({
       {/* SECTION 6: GUIDES & INSIGHTS */}
       <section className="moled-guides-section" id="guides">
         <div className="section-head">
-          <h2 className="section-h2">
+          <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
             {t(
               product.guidesTitleEn || `${product.nameEn} Guides & Insights`,
               product.guidesTitleId || `Panduan & Insight ${product.nameId}`
             )}
           </h2>
-          <p className="section-desc">
+          <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
             {t(
               product.guidesDescriptionEn || "Read for detail insight",
               product.guidesDescriptionId || "Baca insight selengkapnya"
@@ -474,8 +531,8 @@ export function MovementProductDetailView({
                       />
                     </div>
                     <div className="guide-card-body">
-                      <h3>{insight.post.title}</h3>
-                      <p>
+                      <h3 style={resolveTypographyStyle("xl", typographyPresets)}>{insight.post.title}</h3>
+                      <p style={resolveTypographyStyle("sm", typographyPresets)}>
                         {insight.post.excerpt ||
                           t(
                             "Explore route strategy, creative best practices, and measurable results.",
@@ -501,8 +558,8 @@ export function MovementProductDetailView({
                   />
                 </div>
                 <div className="guide-card-body">
-                  <h3>{t("Planning high-impact campaigns", "Merencanakan kampanye berdampak tinggi")}</h3>
-                  <p>
+                  <h3 style={resolveTypographyStyle("xl", typographyPresets)}>{t("Planning high-impact campaigns", "Merencanakan kampanye berdampak tinggi")}</h3>
+                  <p style={resolveTypographyStyle("sm", typographyPresets)}>
                     {t(
                       "Connect published blog posts in CMS to customize this insight card.",
                       "Hubungkan artikel blog terbitan di CMS untuk menyesuaikan kartu insight ini."
@@ -527,7 +584,7 @@ export function MovementProductDetailView({
       {/* SECTION 7: MODULAR FAQ ACCORDION */}
       {activeFaq && (
         <section className="solution-faq" id="faq">
-          <h2>{t("Frequently Asked Questions", "Pertanyaan yang Sering Diajukan")}</h2>
+          <h2 style={resolveTypographyStyle("2xl", typographyPresets)}>{t("Frequently Asked Questions", "Pertanyaan yang Sering Diajukan")}</h2>
           <div
             className="solution-faq-pills"
             role="tablist"
@@ -585,26 +642,23 @@ export function MovementProductDetailView({
       <section className="moled-final-cta" id="contact" data-nav-theme="dark">
         <div className="split-card-container">
           <div className="split-card-cta">
-            <div className="split-cta-badge">
-              {t(product.ctaBadgeEn || "CAMPAIGN EXECUTION", product.ctaBadgeId || "EKSEKUSI KAMPANYE")}
-            </div>
-            <h2 className="split-cta-h2">
+            <h2 className="split-cta-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
               {t(product.ctaTitleEn || "Your city,", product.ctaTitleId || "Kota Anda,")}
               <br />
               <em>{t(product.ctaEmphasisEn || "our stage.", product.ctaEmphasisId || "panggung kami.")}</em>
             </h2>
-            <p className="split-cta-desc">
+            <p className="split-cta-desc" style={resolveTypographyStyle("lg", typographyPresets)}>
               {t(
                 product.ctaDescriptionEn ||
-                  "Tell us about your brand and campaign goals - our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
+                "Tell us about your brand and campaign goals – our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
                 product.ctaDescriptionId ||
-                  "Ceritakan brand dan tujuan kampanye Anda - tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
+                "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
               )}
             </p>
             <a href={product.ctaButtonHref || "/#contact"} className="btn-split-wa">
               {t(
-                product.ctaButtonLabelEn || "Request a Proposal",
-                product.ctaButtonLabelId || "Minta Proposal"
+                product.ctaButtonLabelEn || "Request a Proposal >",
+                product.ctaButtonLabelId || "Minta Proposal >"
               )}
             </a>
           </div>

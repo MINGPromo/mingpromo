@@ -75,13 +75,7 @@ export function FaqManager({ initialCategories, solutions, products }: FaqManage
   const [solutionFilter, setSolutionFilter] = useState<string>(defaultSolutionParam || "ALL");
   const [productFilter, setProductFilter] = useState<string>(defaultProductParam || "ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>(() => {
-    // Expand the first two by default
-    const map: Record<string, boolean> = {};
-    if (initialCategories[0]) map[initialCategories[0].id] = true;
-    if (initialCategories[1]) map[initialCategories[1].id] = true;
-    return map;
-  });
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
   // Modal State: Category
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);

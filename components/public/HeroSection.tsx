@@ -4,6 +4,7 @@ import React from "react";
 import { useLanguage } from "./LanguageContext";
 import { HeroStatsBar, MetricItem } from "./HeroStatsBar";
 import { HeroTickerRibbon, TickerItem } from "./HeroTickerRibbon";
+import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
 export interface HeroData {
     headlineEn?: string | null;
@@ -12,16 +13,28 @@ export interface HeroData {
     leadId?: string | null;
     tagline?: string | null;
     heroImage?: string | null;
+    seoTitleEn?: string | null;
+    seoTitleId?: string | null;
+    seoDescriptionEn?: string | null;
+    seoDescriptionId?: string | null;
+    headlineFontId?: string | null;
+    leadFontId?: string | null;
 }
 
 interface HeroSectionProps {
     heroData?: HeroData | null;
     metrics?: MetricItem[];
     tickers?: TickerItem[];
+    forcedLang?: "en" | "id";
+    typographyPresets?: TypographyPresetItem[];
 }
 
-export function HeroSection({ heroData, metrics, tickers }: HeroSectionProps) {
-    const { t } = useLanguage();
+export function HeroSection({ heroData, metrics, tickers, forcedLang, typographyPresets = [] }: HeroSectionProps) {
+    const { t: contextT } = useLanguage();
+    const t = (en: string, id: string) => {
+        if (forcedLang) return forcedLang === "id" && id ? id : en;
+        return contextT(en, id);
+    };
 
     const headline = t(
         heroData?.headlineEn || "Connecting Brands with Audiences Since 1999.",
@@ -72,13 +85,13 @@ export function HeroSection({ heroData, metrics, tickers }: HeroSectionProps) {
 
                         {/* BOTTOM INTRO TEXT & VALUE PROPOSITION */}
                         <div className="hero-summary-block">
-                            <h1 className="hero-headline">{headline}</h1>
-                            <p className="hero-description">{description}</p>
+                            <h1 className="hero-headline" style={resolveTypographyStyle(heroData?.headlineFontId || "3xl", typographyPresets)}>{headline}</h1>
+                            <p className="hero-description" style={resolveTypographyStyle(heroData?.leadFontId || "lg", typographyPresets)}>{description}</p>
                         </div>
                     </div>
 
                     {/* STATS BAR (4-COLUMN METRIC GRID) */}
-                    <HeroStatsBar items={metrics} />
+                    <HeroStatsBar items={metrics} forcedLang={forcedLang} />
                 </div>
             </main>
 

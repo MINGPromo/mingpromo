@@ -110,6 +110,12 @@ function scalarPageData(input: SolutionPageInput, slug: string) {
     seoTitleId: input.seoTitleId.trim(),
     seoDescriptionEn: input.seoDescriptionEn.trim(),
     seoDescriptionId: input.seoDescriptionId.trim(),
+    heroTitleFontId: input.heroTitleFontId?.trim() || null,
+    heroDescFontId: input.heroDescFontId?.trim() || null,
+    introTitleFontId: input.introTitleFontId?.trim() || null,
+    introBodyFontId: input.introBodyFontId?.trim() || null,
+    ctaTitleFontId: input.ctaTitleFontId?.trim() || null,
+    ctaDescFontId: input.ctaDescFontId?.trim() || null,
     published: Boolean(input.published),
     order: Number(input.order) || 0,
     templateVariant: input.templateVariant === "inventory" || input.templateVariant === "showcase" ? input.templateVariant : "standard",
@@ -167,7 +173,7 @@ async function syncProducts(tx: Prisma.TransactionClient, pageId: string, items:
       isActive: Boolean(item.isActive),
       order,
       slug: item.slug?.trim() || null,
-      templateVariant: item.templateVariant?.trim() || "standard",
+      templateVariant: item.templateVariant?.trim() || "movement",
       detailTitleEn: item.detailTitleEn?.trim() || null,
       detailTitleId: item.detailTitleId?.trim() || null,
       detailDescriptionEn: item.detailDescriptionEn?.trim() || null,
@@ -216,6 +222,15 @@ async function syncProducts(tx: Prisma.TransactionClient, pageId: string, items:
       ctaButtonLabelEn: item.ctaButtonLabelEn?.trim() || null,
       ctaButtonLabelId: item.ctaButtonLabelId?.trim() || null,
       ctaButtonHref: item.ctaButtonHref?.trim() || null,
+      seoTitleEn: item.seoTitleEn?.trim() || null,
+      seoTitleId: item.seoTitleId?.trim() || null,
+      seoDescriptionEn: item.seoDescriptionEn?.trim() || null,
+      seoDescriptionId: item.seoDescriptionId?.trim() || null,
+      heroTitleFontId: item.heroTitleFontId?.trim() || null,
+      detailTitleFontId: item.detailTitleFontId?.trim() || null,
+      detailDescFontId: item.detailDescFontId?.trim() || null,
+      detailBodyFontId: item.detailBodyFontId?.trim() || null,
+      mockupPresetId: item.mockupPresetId?.trim() || null,
     };
     const existing = item.id ? await tx.solutionProduct.findFirst({ where: { id: item.id, solutionPageId: pageId }, select: { id: true } }) : null;
     const product = existing
@@ -227,7 +242,10 @@ async function syncProducts(tx: Prisma.TransactionClient, pageId: string, items:
     await tx.solutionProductGallery.deleteMany({ where: { productId: product.id } });
     await tx.solutionProductFeature.deleteMany({ where: { productId: product.id } });
     await tx.solutionProductLocation.deleteMany({ where: { productId: product.id } });
-    await tx.solutionProductCaseStudy.deleteMany({ where: { productId: product.id } });
+    const retainedCaseStudies = (item.caseStudies ?? []).flatMap((cs) => (cs.id ? [cs.id] : []));
+    await tx.solutionProductCaseStudy.deleteMany({
+      where: { productId: product.id, ...(retainedCaseStudies.length ? { id: { notIn: retainedCaseStudies } } : {}) },
+    });
     await tx.solutionProductInsight.deleteMany({ where: { productId: product.id } });
     for (const [childOrder, gallery] of (item.gallery ?? []).entries()) {
       if (!gallery.imageUrl.trim()) continue;
@@ -243,7 +261,26 @@ async function syncProducts(tx: Prisma.TransactionClient, pageId: string, items:
     }
     for (const [childOrder, caseStudy] of (item.caseStudies ?? []).entries()) {
       if (!caseStudy.titleEn.trim() && !caseStudy.titleId.trim()) continue;
-      await tx.solutionProductCaseStudy.create({ data: { productId: product.id, clientName: caseStudy.clientName.trim(), titleEn: caseStudy.titleEn.trim(), titleId: caseStudy.titleId.trim(), descriptionEn: caseStudy.descriptionEn.trim(), descriptionId: caseStudy.descriptionId.trim(), imageUrl: caseStudy.imageUrl.trim(), href: caseStudy.href.trim() || "/#contact", order: childOrder, isActive: Boolean(caseStudy.isActive) } });
+      const csData = {
+        clientName: caseStudy.clientName.trim(),
+        titleEn: caseStudy.titleEn.trim(),
+        titleId: caseStudy.titleId.trim(),
+        descriptionEn: caseStudy.descriptionEn.trim(),
+        descriptionId: caseStudy.descriptionId.trim(),
+        imageUrl: caseStudy.imageUrl.trim(),
+        href: caseStudy.href.trim() || "/#contact",
+        slug: caseStudy.slug?.trim() || null,
+        order: childOrder,
+        isActive: Boolean(caseStudy.isActive),
+      };
+      const existingCs = caseStudy.id
+        ? await tx.solutionProductCaseStudy.findFirst({ where: { id: caseStudy.id, productId: product.id }, select: { id: true } })
+        : null;
+      if (existingCs) {
+        await tx.solutionProductCaseStudy.update({ where: { id: existingCs.id }, data: csData });
+      } else {
+        await tx.solutionProductCaseStudy.create({ data: { ...csData, productId: product.id } });
+      }
     }
     for (const [childOrder, insight] of (item.insights ?? []).entries()) {
       if (!insight.postId) continue;

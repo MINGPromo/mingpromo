@@ -335,3 +335,41 @@ site-footer {
     text-align: center;
   }
 }
+
+@media (max-width: 540px) {
+  .footer-address,
+  .footer-newsletter,
+  .newsletter-form {
+    max-width: 100%;
+  }
+
+  .footer-nav-grid,
+  .footer-right-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+
+  .footer-nav-grid > :first-child,
+  .footer-right-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .footer-col h4,
+  .footer-nav-col h4 {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .footer-solution-title,
+  .solution-nav-title,
+  .footer-link,
+  .footer-nav-link {
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  .footer-solution-sub,
+  .solution-nav-sub {
+    font-size: 11px;
+  }
+}

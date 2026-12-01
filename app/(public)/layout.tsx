@@ -6,6 +6,25 @@ import "@/styles/intro.css";
 import "@/styles/pages/landing-hero.css";
 import "@/styles/pages/solution-page.css";
 import { LanguageProvider } from "@/components/public/LanguageContext";
+import { CinematicIntro } from "@/components/public/CinematicIntro";
+
+const INTRO_PREPAINT_SCRIPT = `
+(function() {
+  try {
+    var p = window.location.pathname || "";
+    if (p.indexOf("/dashboard") === 0 || p.indexOf("/login") === 0) return;
+    var q = new URLSearchParams(window.location.search);
+    var h = window.location.hash;
+    var force = q.has("replay-intro") || q.has("intro");
+    var hasTarget = Boolean(h) && h !== "#" && h !== "#hero" && h !== "#top";
+    var hasSec = q.has("sec") || q.has("section");
+    var reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var seen = sessionStorage.getItem("ming_intro_session_seen") === "true";
+    if ((seen && !force) || q.has("no-intro") || hasTarget || hasSec || reduced) return;
+    document.documentElement.classList.add("mi-intro");
+  } catch (e) {}
+})();
+`;
 
 export default function PublicLayout({
     children,
@@ -14,6 +33,8 @@ export default function PublicLayout({
 }) {
     return (
         <LanguageProvider>
+            <script dangerouslySetInnerHTML={{ __html: INTRO_PREPAINT_SCRIPT }} />
+            <CinematicIntro />
             {children}
         </LanguageProvider>
     );

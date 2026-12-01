@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
     Save,
     ExternalLink,
@@ -14,14 +14,38 @@ import {
     ScrollText,
     Layers,
     Loader2,
+    Image as ImageIcon,
+    Eye,
+    EyeOff,
+    Monitor,
+    Smartphone,
 } from "lucide-react";
+import "@/styles/pages/landing-hero.css";
+import "@/styles/pages/solution-page.css";
+import { HeroSection } from "@/components/public/HeroSection";
+import { ConnectionLayers } from "@/components/public/ConnectionLayers";
+import { MilestonesSection, type MilestoneNode } from "@/components/public/MilestonesSection";
+import { SolutionFinderSection, type QuizQuestionItem } from "@/components/public/SolutionFinderSection";
+import { ContactCtaSection, type ContactCtaData } from "@/components/public/ContactCtaSection";
 import {
     updateLandingHero,
     updateSiteMetrics,
     updateMarqueeTickers,
     updateConnectionLayers,
+    updateLandingMilestones,
+    updateLandingQuiz,
+    updateLandingContactCta,
+    updateLandingSectionHeaders,
 } from "@/app/actions/landing";
+import {
+    defaultLandingSectionHeaders,
+    type LandingSectionHeaderData,
+} from "@/lib/landing-section-defaults";
 import { uploadImage } from "@/app/actions/upload";
+import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
+import { CollapsibleSection, SectionBulkControls } from "@/components/dashboard/collapsible-section";
+import { FontPresetSelect } from "@/components/dashboard/font-preset-select";
+import type { TypographyPresetItem } from "@/lib/typography-defaults";
 
 interface LandingHeroProps {
     id: string;
@@ -31,6 +55,12 @@ interface LandingHeroProps {
     headlineId: string;
     leadEn: string;
     leadId: string;
+    seoTitleEn?: string;
+    seoTitleId?: string;
+    seoDescriptionEn?: string;
+    seoDescriptionId?: string;
+    headlineFontId?: string | null;
+    leadFontId?: string | null;
 }
 
 interface SiteMetricProps {
@@ -64,6 +94,14 @@ interface ConnectionLayerProps {
     descId: string;
     imageUrl: string;
     order: number;
+    solutionPageId?: string | null;
+}
+
+interface SolutionOption {
+    id: string;
+    slug: string;
+    badgeText: string;
+    published: boolean;
 }
 
 interface LandingEditorProps {
@@ -71,6 +109,12 @@ interface LandingEditorProps {
     initialMetrics: SiteMetricProps[];
     initialTickers: MarqueeTickerProps[];
     initialLayers: ConnectionLayerProps[];
+    initialMilestones?: MilestoneNode[];
+    initialQuiz?: QuizQuestionItem[];
+    initialContactCta?: ContactCtaData | null;
+    initialSectionHeaders?: LandingSectionHeaderData[];
+    solutions?: SolutionOption[];
+    typographyPresets?: TypographyPresetItem[];
 }
 
 export function LandingEditor({
@@ -78,8 +122,43 @@ export function LandingEditor({
     initialMetrics,
     initialTickers,
     initialLayers,
+    initialMilestones = [],
+    initialQuiz = [],
+    initialContactCta = null,
+    initialSectionHeaders = [],
+    solutions = [],
+    typographyPresets = [],
 }: LandingEditorProps) {
-    const [activeTab, setActiveTab] = useState<"hero" | "metrics" | "tickers" | "layers">("hero");
+    const [mediaPickerTarget, setMediaPickerTarget] = useState<{ type: "hero" } | { type: "layer"; index: number } | { type: "milestone"; index: number } | null>(null);
+    const [livePreviewOpen, setLivePreviewOpen] = useState(true);
+    const [previewLocale, setPreviewLocale] = useState<"en" | "id">("en");
+    const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
+    const [previewScale, setPreviewScale] = useState<number>(0.6);
+    const [activeSection, setActiveSection] = useState<{ selector: string; label: string }>({
+        selector: "#hero",
+        label: "1. Hero Section",
+    });
+    const [openSections, setOpenSections] = useState<Record<number, boolean>>({});
+    const toggleSection = (num: number) =>
+        setOpenSections((prev) => ({ ...prev, [num]: !prev[num] }));
+    const expandAll = () =>
+        setOpenSections({ 1: true, 2: true, 3: true, 4: true, 5: true });
+    const collapseAll = () => setOpenSections({});
+    const focusSection = (selector: string, label: string) =>
+        setActiveSection((prev) => (prev.selector === selector ? prev : { selector, label }));
+    const previewScrollRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!livePreviewOpen || !previewScrollRef.current) return;
+        const container = previewScrollRef.current;
+        const target = container.querySelector(activeSection.selector);
+        if (target instanceof HTMLElement) {
+            const containerRect = container.getBoundingClientRect();
+            const targetRect = target.getBoundingClientRect();
+            const nextTop = container.scrollTop + (targetRect.top - containerRect.top) - 12;
+            container.scrollTo({ top: Math.max(0, nextTop), behavior: "smooth" });
+        }
+    }, [activeSection.selector, livePreviewOpen]);
 
     // Form States
     const [hero, setHero] = useState<LandingHeroProps>(
@@ -126,6 +205,44 @@ export function LandingEditor({
               ]
     );
 
+    const [milestones, setMilestones] = useState<MilestoneNode[]>(initialMilestones);
+    const [quizQuestions, setQuizQuestions] = useState<QuizQuestionItem[]>(initialQuiz);
+    const [contactCta, setContactCta] = useState<ContactCtaData>({
+        titleEn: initialContactCta?.titleEn || "Your city,",
+        titleId: initialContactCta?.titleId || "Kota Anda,",
+        emphasisEn: initialContactCta?.emphasisEn || "our stage.",
+        emphasisId: initialContactCta?.emphasisId || "panggung kami.",
+        descEn:
+            initialContactCta?.descEn ||
+            "Tell us about your brand and campaign goals – our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
+        descId:
+            initialContactCta?.descId ||
+            "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya.",
+        buttonLabelEn: initialContactCta?.buttonLabelEn || "Request a Proposal >",
+        buttonLabelId: initialContactCta?.buttonLabelId || "Minta Proposal >",
+        buttonHref: initialContactCta?.buttonHref || "#solution-finder",
+    });
+
+    const initialHeaderById = new Map(initialSectionHeaders.map((h) => [h.id, h]));
+    const [sectionHeaders, setSectionHeaders] = useState<
+        Record<"layers" | "milestones" | "quiz" | "testimonials", LandingSectionHeaderData>
+    >({
+        layers: initialHeaderById.get("layers") ?? defaultLandingSectionHeaders.layers,
+        milestones: initialHeaderById.get("milestones") ?? defaultLandingSectionHeaders.milestones,
+        quiz: initialHeaderById.get("quiz") ?? defaultLandingSectionHeaders.quiz,
+        testimonials: initialHeaderById.get("testimonials") ?? defaultLandingSectionHeaders.testimonials,
+    });
+    const updateSectionHeader = (
+        key: "layers" | "milestones" | "quiz" | "testimonials",
+        field: keyof LandingSectionHeaderData,
+        value: string
+    ) => {
+        setSectionHeaders((prev) => ({
+            ...prev,
+            [key]: { ...prev[key], [field]: value },
+        }));
+    };
+
     const [saving, setSaving] = useState(false);
     const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
     const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
@@ -144,6 +261,12 @@ export function LandingEditor({
                 headlineId: hero.headlineId,
                 leadEn: hero.leadEn,
                 leadId: hero.leadId,
+                seoTitleEn: hero.seoTitleEn,
+                seoTitleId: hero.seoTitleId,
+                seoDescriptionEn: hero.seoDescriptionEn,
+                seoDescriptionId: hero.seoDescriptionId,
+                headlineFontId: hero.headlineFontId ?? null,
+                leadFontId: hero.leadFontId ?? null,
             });
 
             if (!resHero.success) throw new Error(resHero.error || "Gagal menyimpan Hero");
@@ -159,6 +282,37 @@ export function LandingEditor({
             // 4. Update Layers
             const resLayers = await updateConnectionLayers(layers);
             if (!resLayers.success) throw new Error("Gagal menyimpan connection layers");
+
+            // 5. Update Milestones
+            const resMilestones = await updateLandingMilestones(milestones);
+            if (!resMilestones.success) throw new Error("Gagal menyimpan milestones");
+
+            // 6. Update Quiz
+            const resQuiz = await updateLandingQuiz(quizQuestions);
+            if (!resQuiz.success) throw new Error("Gagal menyimpan Find Your Best Quiz");
+
+            // 7. Update Contact CTA
+            const resCta = await updateLandingContactCta({
+                titleEn: contactCta.titleEn || "",
+                titleId: contactCta.titleId || "",
+                emphasisEn: contactCta.emphasisEn || "",
+                emphasisId: contactCta.emphasisId || "",
+                descEn: contactCta.descEn || "",
+                descId: contactCta.descId || "",
+                buttonLabelEn: contactCta.buttonLabelEn || "",
+                buttonLabelId: contactCta.buttonLabelId || "",
+                buttonHref: contactCta.buttonHref || "#solution-finder",
+            });
+            if (!resCta.success) throw new Error("Gagal menyimpan Contact CTA");
+
+            // 8. Update Section Headers
+            const resHeaders = await updateLandingSectionHeaders([
+                sectionHeaders.layers,
+                sectionHeaders.milestones,
+                sectionHeaders.quiz,
+                sectionHeaders.testimonials,
+            ]);
+            if (!resHeaders.success) throw new Error("Gagal menyimpan header section");
 
             setFeedback({
                 type: "success",
@@ -267,7 +421,20 @@ export function LandingEditor({
                     </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={() => setLivePreviewOpen((prev) => !prev)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                            livePreviewOpen
+                                ? "border-[#00b2be] bg-[#00b2be]/15 text-[#00b2be]"
+                                : "border-white/15 bg-white/5 text-gray-300 hover:text-white"
+                        }`}
+                    >
+                        {livePreviewOpen ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        <span>{livePreviewOpen ? "Tutup Live Preview" : "Live Preview"}</span>
+                    </button>
+
                     <button
                         type="button"
                         onClick={() => handleSaveAll(true)}
@@ -317,43 +484,32 @@ export function LandingEditor({
                 </div>
             )}
 
-            {/* Tabs Navigation */}
-            <div className="flex border-b border-white/10 gap-2 overflow-x-auto pb-1">
-                {[
-                    { key: "hero", label: "Tab 1: Hero & Tagline", icon: Sparkles },
-                    { key: "metrics", label: "Tab 2: 4 Angka Metrik", icon: BarChart3 },
-                    { key: "tickers", label: "Tab 3: Running Ticker", icon: ScrollText },
-                    { key: "layers", label: "Tab 4: Five Connection Layers", icon: Layers },
-                ].map((tab) => {
-                    const isActive = activeTab === tab.key;
-                    const Icon = tab.icon;
-                    return (
-                        <button
-                            key={tab.key}
-                            type="button"
-                            onClick={() => setActiveTab(tab.key as any)}
-                            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
-                                isActive
-                                    ? "border-brand text-brand bg-brand/5 rounded-t-lg"
-                                    : "border-transparent text-gray-400 hover:text-white hover:bg-white/5 rounded-t-lg"
-                            }`}
-                        >
-                            <Icon className="w-4 h-4" />
-                            <span>{tab.label}</span>
-                        </button>
-                    );
-                })}
-            </div>
-
-            {/* Tab 1: Hero & Tagline */}
-            {activeTab === "hero" && (
-                <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6 space-y-6">
-                    <div>
-                        <h2 className="text-lg font-semibold text-white">Konten Teks Hero Utama</h2>
-                        <p className="text-xs text-gray-400 mt-0.5">
-                            Bagian pembuka di layar pertama website. Isi kolom Bahasa Indonesia dan Bahasa Inggris berdampingan.
-                        </p>
-                    </div>
+            <div
+                className={
+                    livePreviewOpen
+                        ? "grid gap-6 xl:grid-cols-[minmax(440px,0.9fr)_minmax(0,1.1fr)] items-start"
+                        : "space-y-6"
+                }
+            >
+            <div className="space-y-4 min-w-0">
+            <SectionBulkControls
+                onExpandAll={expandAll}
+                onCollapseAll={collapseAll}
+                activeLabel={activeSection.label}
+            />
+            {/* Section 1: Hero Section */}
+            <CollapsibleSection
+                number={1}
+                title="Hero Section"
+                description="Konten teks hero, visual 3D, 4 angka statistik pencapaian, dan running ticker pita bawah."
+                isOpen={Boolean(openSections[1])}
+                isActive={activeSection.selector === "#hero"}
+                onToggle={() => toggleSection(1)}
+                onFocusSection={() => focusSection("#hero", "1. Hero Section")}
+            >
+                <div className="text-xs font-bold uppercase tracking-wider text-[#00b2be]">
+                    1A. Konten Teks &amp; Visual 3D Hero
+                </div>
 
                     <div className="space-y-4">
                         <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-3">
@@ -378,20 +534,30 @@ export function LandingEditor({
                                         placeholder="/uploads/landing-hero-visual.webp atau URL gambar"
                                         className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white text-xs font-mono focus:border-brand focus:outline-none"
                                     />
-                                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-medium text-white transition-all hover:bg-white/15">
-                                        <Upload className="h-3.5 w-3.5" />
-                                        <span>{uploadingHeroImage ? "Mengunggah..." : "Upload Visual Hero"}</span>
-                                        <input
-                                            type="file"
-                                            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
-                                            className="hidden"
-                                            disabled={uploadingHeroImage}
-                                            onChange={(e) => {
-                                                const file = e.target.files?.[0];
-                                                if (file) handleHeroImageUpload(file);
-                                            }}
-                                        />
-                                    </label>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-medium text-white transition-all hover:bg-white/15">
+                                            <Upload className="h-3.5 w-3.5" />
+                                            <span>{uploadingHeroImage ? "Mengunggah..." : "Upload Visual Hero"}</span>
+                                            <input
+                                                type="file"
+                                                accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                                                className="hidden"
+                                                disabled={uploadingHeroImage}
+                                                onChange={(e) => {
+                                                    const file = e.target.files?.[0];
+                                                    if (file) handleHeroImageUpload(file);
+                                                }}
+                                            />
+                                        </label>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMediaPickerTarget({ type: "hero" })}
+                                            className="inline-flex items-center gap-2 rounded-lg border border-[#00b2be]/40 bg-[#00b2be]/15 px-3 py-2 text-xs font-semibold text-[#00b2be] transition-all hover:bg-[#00b2be] hover:text-white"
+                                        >
+                                            <ImageIcon className="h-3.5 w-3.5" />
+                                            <span>Pilih dari Media Library</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -469,19 +635,95 @@ export function LandingEditor({
                                 />
                             </div>
                         </div>
-                    </div>
-                </div>
-            )}
 
-            {/* Tab 2: 4 Angka Metrik */}
-            {activeTab === "metrics" && (
-                <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6 space-y-6">
-                    <div>
-                        <h2 className="text-lg font-semibold text-white">4 Angka Statistik Pencapaian</h2>
-                        <p className="text-xs text-gray-400 mt-0.5">
-                            Angka-angka ini akan beranimasi menghitung naik saat pengunjung membuka halaman hero.
-                        </p>
+                        {/* Font Presets for Hero */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <FontPresetSelect
+                                label="Font Judul Utama (Headline)"
+                                value={hero.headlineFontId}
+                                defaultCode="3xl"
+                                presets={typographyPresets}
+                                onChange={(val) => setHero({ ...hero, headlineFontId: val })}
+                            />
+                            <FontPresetSelect
+                                label="Font Deskripsi Ringkas (Lead)"
+                                value={hero.leadFontId}
+                                defaultCode="lg"
+                                presets={typographyPresets}
+                                onChange={(val) => setHero({ ...hero, leadFontId: val })}
+                            />
+                        </div>
+
+                        {/* SEO Meta Title & Meta Description for Landing Page */}
+                        <div className="border-t border-white/10 pt-4 space-y-3">
+                            <div className="text-xs font-bold uppercase tracking-wider text-gray-300">
+                                SEO Meta Tags (Halaman Utama /)
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-semibold text-brand uppercase tracking-wider mb-1.5">
+                                        SEO Meta Title (ID)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={hero.seoTitleId || ""}
+                                        onChange={(e) => setHero({ ...hero, seoTitleId: e.target.value })}
+                                        className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:border-brand focus:outline-none"
+                                        placeholder="MING Media Promotion — Inside Out Of Home"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1.5">
+                                        SEO Meta Title (EN)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={hero.seoTitleEn || ""}
+                                        onChange={(e) => setHero({ ...hero, seoTitleEn: e.target.value })}
+                                        className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:border-brand focus:outline-none"
+                                        placeholder="MING Media Promotion — Inside Out Of Home"
+                                    />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-semibold text-brand uppercase tracking-wider mb-1.5">
+                                        SEO Meta Description (ID)
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        value={hero.seoDescriptionId || ""}
+                                        onChange={(e) => setHero({ ...hero, seoDescriptionId: e.target.value })}
+                                        className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none"
+                                        placeholder="Ekosistem media luar ruang (OOH), DOOH, transit..."
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1.5">
+                                        SEO Meta Description (EN)
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        value={hero.seoDescriptionEn || ""}
+                                        onChange={(e) => setHero({ ...hero, seoDescriptionEn: e.target.value })}
+                                        className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none"
+                                        placeholder="Indonesia's integrated OOH, DOOH, transit..."
+                                    />
+                                </div>
+                            </div>
+                        </div>
                     </div>
+
+                    {/* 1B. 4 Angka Metrik */}
+                    <div className="border-t border-white/10 pt-5 space-y-4">
+                        <div>
+                            <div className="text-xs font-bold uppercase tracking-wider text-[#00b2be]">
+                                1B. 4 Angka Statistik Pencapaian
+                            </div>
+                            <p className="text-xs text-gray-400 mt-0.5">
+                                Angka-angka ini akan beranimasi menghitung naik saat pengunjung membuka halaman hero.
+                            </p>
+                        </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {metrics.map((m, idx) => (
@@ -575,29 +817,28 @@ export function LandingEditor({
                             </div>
                         ))}
                     </div>
-                </div>
-            )}
-
-            {/* Tab 3: Running Ticker */}
-            {activeTab === "tickers" && (
-                <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6 space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-lg font-semibold text-white">Running Ticker Pita Bawah</h2>
-                            <p className="text-xs text-gray-400 mt-0.5">
-                                Teks berjalan tanpa henti di bawah hero yang menampilkan inventaris dan impresi live.
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={addTickerRow}
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 text-brand text-xs font-semibold rounded-lg border border-brand/30 transition-all self-start sm:self-auto"
-                        >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>Tambah Item</span>
-                        </button>
                     </div>
 
+                    {/* 1C. Running Ticker */}
+                    <div className="border-t border-white/10 pt-5 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <div className="text-xs font-bold uppercase tracking-wider text-[#00b2be]">
+                                    1C. Running Ticker Pita Bawah
+                                </div>
+                                <p className="text-xs text-gray-400 mt-0.5">
+                                    Teks berjalan tanpa henti di bawah hero yang menampilkan inventaris dan impresi live.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={addTickerRow}
+                                className="flex items-center gap-1.5 px-3 py-1.5 bg-brand/10 hover:bg-brand/20 text-brand text-xs font-semibold rounded-lg border border-brand/30 transition-all"
+                            >
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>Tambah Item</span>
+                            </button>
+                        </div>
                     <div className="space-y-3">
                         {tickers.map((t, idx) => (
                             <div
@@ -641,17 +882,70 @@ export function LandingEditor({
                             </div>
                         ))}
                     </div>
-                </div>
-            )}
+                    </div>
+            </CollapsibleSection>
 
-            {/* Tab 4: Five Connection Layers */}
-            {activeTab === "layers" && (
-                <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6 space-y-6">
-                    <div>
-                        <h2 className="text-lg font-semibold text-white">Five Connection Layers (Section 2)</h2>
-                        <p className="text-xs text-gray-400 mt-0.5">
-                            Kelola 5 pilar ekosistem MING, teks penjelasan, dan gambar latar belakang interaktif.
-                        </p>
+            {/* Section 2: Five Connection Layers */}
+            <CollapsibleSection
+                number={2}
+                title="Five Connection Layers"
+                description="Kelola header section, 5 pilar ekosistem MING, dan gambar latar belakang."
+                isOpen={Boolean(openSections[2])}
+                isActive={activeSection.selector === "#solutions"}
+                onToggle={() => toggleSection(2)}
+                onFocusSection={() => focusSection("#solutions", "2. Five Connection Layers")}
+            >
+                    <div className="bg-black/30 border border-white/10 rounded-xl p-4 space-y-3">
+                        <div className="text-xs font-bold text-[#00b2be]">Header Section (Five Connection Layers)</div>
+                        <div className="grid gap-3 md:grid-cols-2">
+                            <input
+                                type="text"
+                                value={sectionHeaders.layers.titleEn}
+                                onChange={(e) => updateSectionHeader("layers", "titleEn", e.target.value)}
+                                placeholder="Title (EN)"
+                                className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                            />
+                            <input
+                                type="text"
+                                value={sectionHeaders.layers.titleId}
+                                onChange={(e) => updateSectionHeader("layers", "titleId", e.target.value)}
+                                placeholder="Title (ID)"
+                                className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                            />
+                            <input
+                                type="text"
+                                value={sectionHeaders.layers.subtitleEn}
+                                onChange={(e) => updateSectionHeader("layers", "subtitleEn", e.target.value)}
+                                placeholder="Subtitle (EN)"
+                                className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                            />
+                            <input
+                                type="text"
+                                value={sectionHeaders.layers.subtitleId}
+                                onChange={(e) => updateSectionHeader("layers", "subtitleId", e.target.value)}
+                                placeholder="Subtitle (ID)"
+                                className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                            />
+                            <textarea
+                                rows={2}
+                                value={sectionHeaders.layers.descEn}
+                                onChange={(e) => updateSectionHeader("layers", "descEn", e.target.value)}
+                                placeholder="Description (EN)"
+                                className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                            />
+                            <textarea
+                                rows={2}
+                                value={sectionHeaders.layers.descId}
+                                onChange={(e) => updateSectionHeader("layers", "descId", e.target.value)}
+                                placeholder="Description (ID)"
+                                className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                            />
+                        </div>
+                        <div className="grid gap-3 md:grid-cols-3 pt-1">
+                            <FontPresetSelect label="Font Title" value={sectionHeaders.layers.titleFontId} defaultCode="2xl" presets={typographyPresets} onChange={(val) => updateSectionHeader("layers", "titleFontId", val)} />
+                            <FontPresetSelect label="Font Subtitle" value={sectionHeaders.layers.subtitleFontId} defaultCode="xl" presets={typographyPresets} onChange={(val) => updateSectionHeader("layers", "subtitleFontId", val)} />
+                            <FontPresetSelect label="Font Description" value={sectionHeaders.layers.descFontId} defaultCode="lg" presets={typographyPresets} onChange={(val) => updateSectionHeader("layers", "descFontId", val)} />
+                        </div>
                     </div>
 
                     <div className="space-y-6">
@@ -664,7 +958,28 @@ export function LandingEditor({
                                         </span>
                                         <span className="font-bold text-white text-sm">{l.badgeText}</span>
                                     </div>
-                                    <span className="text-xs text-gray-500 font-mono">key: {l.tabKey}</span>
+                                    <div className="flex items-center gap-3">
+                                        <label className="flex items-center gap-2 text-xs text-gray-400">
+                                            <span>Link Solution:</span>
+                                            <select
+                                                value={l.solutionPageId || ""}
+                                                onChange={(e) => {
+                                                    const next = [...layers];
+                                                    next[idx] = { ...next[idx], solutionPageId: e.target.value || null };
+                                                    setLayers(next);
+                                                }}
+                                                className="rounded-lg border border-white/10 bg-black/60 px-2.5 py-1 text-xs text-white focus:border-brand focus:outline-none"
+                                            >
+                                                <option value="">-- Tidak terhubung --</option>
+                                                {solutions.map((sol) => (
+                                                    <option key={sol.id} value={sol.id}>
+                                                        {sol.badgeText} (/solutions/{sol.slug})
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                        <span className="text-xs text-gray-500 font-mono">key: {l.tabKey}</span>
+                                    </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -742,7 +1057,7 @@ export function LandingEditor({
                                                 className="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs font-mono focus:border-brand focus:outline-none"
                                             />
 
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/15 text-white text-xs font-medium rounded-lg border border-white/15 transition-all">
                                                     <Upload className="w-3.5 h-3.5" />
                                                     <span>
@@ -759,6 +1074,14 @@ export function LandingEditor({
                                                         }}
                                                     />
                                                 </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setMediaPickerTarget({ type: "layer", index: idx })}
+                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#00b2be]/40 bg-[#00b2be]/15 px-3 py-1.5 text-xs font-semibold text-[#00b2be] transition-all hover:bg-[#00b2be] hover:text-white"
+                                                >
+                                                    <ImageIcon className="w-3.5 h-3.5" />
+                                                    <span>Media Library</span>
+                                                </button>
                                                 <span className="text-[11px] text-gray-500">
                                                     (Otomatis dikonversi ke WebP tajam &amp; ringan)
                                                 </span>
@@ -769,8 +1092,675 @@ export function LandingEditor({
                             </div>
                         ))}
                     </div>
+                </CollapsibleSection>
+
+            {/* Section 3: Journey & Milestones */}
+            <CollapsibleSection
+                number={3}
+                title="Journey & Milestones"
+                description="Linimasa perjalanan MING Promotion dari 1999 hingga saat ini."
+                isOpen={Boolean(openSections[3])}
+                isActive={activeSection.selector === "#milestones"}
+                onToggle={() => toggleSection(3)}
+                onFocusSection={() => focusSection("#milestones", "3. Journey & Milestones")}
+                headerExtra={
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setMilestones((prev) => [
+                                ...prev,
+                                {
+                                    year: "2027",
+                                    nameEn: "New Milestone",
+                                    nameId: "Pencapaian Baru",
+                                    descEn: "Describe the milestone.",
+                                    descId: "Jelaskan pencapaian.",
+                                    imageUrl: "/assets/media/milestones/mobile-led.webp",
+                                    pos: prev.length % 2 === 0 ? "pos-below" : "pos-above",
+                                    isEndpoint: false,
+                                },
+                            ])
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-brand/30 bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand/20"
+                    >
+                        <Plus className="w-3.5 h-3.5" /> Tambah Tahun
+                    </button>
+                }
+            >
+
+                <div className="bg-black/30 border border-white/10 rounded-xl p-4 space-y-3">
+                    <div className="text-xs font-bold text-[#00b2be]">Header Section (Eyebrow, Title, Description)</div>
+                    <div className="grid gap-3 md:grid-cols-2">
+                        <input
+                            type="text"
+                            value={sectionHeaders.milestones.eyebrowEn}
+                            onChange={(e) => updateSectionHeader("milestones", "eyebrowEn", e.target.value)}
+                            placeholder="Eyebrow (EN)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.milestones.eyebrowId}
+                            onChange={(e) => updateSectionHeader("milestones", "eyebrowId", e.target.value)}
+                            placeholder="Eyebrow (ID)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.milestones.titleEn}
+                            onChange={(e) => updateSectionHeader("milestones", "titleEn", e.target.value)}
+                            placeholder="Title (EN)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.milestones.titleId}
+                            onChange={(e) => updateSectionHeader("milestones", "titleId", e.target.value)}
+                            placeholder="Title (ID)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <textarea
+                            rows={2}
+                            value={sectionHeaders.milestones.descEn}
+                            onChange={(e) => updateSectionHeader("milestones", "descEn", e.target.value)}
+                            placeholder="Description (EN)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <textarea
+                            rows={2}
+                            value={sectionHeaders.milestones.descId}
+                            onChange={(e) => updateSectionHeader("milestones", "descId", e.target.value)}
+                            placeholder="Description (ID)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-3 pt-1">
+                        <FontPresetSelect label="Font Eyebrow" value={sectionHeaders.milestones.eyebrowFontId} defaultCode="xs" presets={typographyPresets} onChange={(val) => updateSectionHeader("milestones", "eyebrowFontId", val)} />
+                        <FontPresetSelect label="Font Title" value={sectionHeaders.milestones.titleFontId} defaultCode="2xl" presets={typographyPresets} onChange={(val) => updateSectionHeader("milestones", "titleFontId", val)} />
+                        <FontPresetSelect label="Font Description" value={sectionHeaders.milestones.descFontId} defaultCode="lg" presets={typographyPresets} onChange={(val) => updateSectionHeader("milestones", "descFontId", val)} />
+                    </div>
+                </div>
+
+                <div className="space-y-4">
+                    {milestones.map((m, idx) => (
+                        <div key={m.id ?? `ms-${idx}`} className="bg-black/40 border border-white/10 rounded-xl p-4 space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-[#ffcf00]">Node {idx + 1}: {m.year}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => setMilestones((prev) => prev.filter((_, i) => i !== idx))}
+                                    className="rounded-lg p-1.5 text-red-400 hover:bg-red-500/15"
+                                    title="Hapus Milestone"
+                                >
+                                    <Trash2 className="w-4 h-4" />
+                                </button>
+                            </div>
+                            <div className="grid gap-3 md:grid-cols-3">
+                                <input
+                                    type="text"
+                                    value={m.year}
+                                    onChange={(e) => setMilestones((prev) => prev.map((it, i) => (i === idx ? { ...it, year: e.target.value } : it)))}
+                                    placeholder="Tahun"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                                <input
+                                    type="text"
+                                    value={m.nameEn}
+                                    onChange={(e) => setMilestones((prev) => prev.map((it, i) => (i === idx ? { ...it, nameEn: e.target.value } : it)))}
+                                    placeholder="Nama (EN)"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                                <input
+                                    type="text"
+                                    value={m.nameId}
+                                    onChange={(e) => setMilestones((prev) => prev.map((it, i) => (i === idx ? { ...it, nameId: e.target.value } : it)))}
+                                    placeholder="Nama (ID)"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                            </div>
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <input
+                                    type="text"
+                                    value={m.descEn}
+                                    onChange={(e) => setMilestones((prev) => prev.map((it, i) => (i === idx ? { ...it, descEn: e.target.value } : it)))}
+                                    placeholder="Deskripsi (EN)"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                                <input
+                                    type="text"
+                                    value={m.descId}
+                                    onChange={(e) => setMilestones((prev) => prev.map((it, i) => (i === idx ? { ...it, descId: e.target.value } : it)))}
+                                    placeholder="Deskripsi (ID)"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                    type="text"
+                                    value={m.imageUrl}
+                                    onChange={(e) => setMilestones((prev) => prev.map((it, i) => (i === idx ? { ...it, imageUrl: e.target.value } : it)))}
+                                    placeholder="Image URL"
+                                    className="flex-1 min-w-[200px] bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs font-mono"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setMediaPickerTarget({ type: "milestone", index: idx })}
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#00b2be]/40 bg-[#00b2be]/15 px-3 py-1.5 text-xs font-semibold text-[#00b2be] hover:bg-[#00b2be] hover:text-white"
+                                >
+                                    <ImageIcon className="w-3.5 h-3.5" /> Media Library
+                                </button>
+                                <select
+                                    value={m.pos}
+                                    onChange={(e) => setMilestones((prev) => prev.map((it, i) => (i === idx ? { ...it, pos: e.target.value } : it)))}
+                                    className="bg-black/60 border border-white/10 rounded-lg px-2.5 py-2 text-white text-xs"
+                                >
+                                    <option value="pos-below">Label di Bawah</option>
+                                    <option value="pos-above">Label di Atas</option>
+                                </select>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </CollapsibleSection>
+
+            {/* Section 4: Find Your Best Quiz */}
+            <CollapsibleSection
+                number={4}
+                title="Find Your Best Quiz (Solution Finder)"
+                description="Edit pertanyaan dan opsi jawaban pada kuis interaktif rekomendasi media."
+                isOpen={Boolean(openSections[4])}
+                isActive={activeSection.selector === "#solution-finder"}
+                onToggle={() => toggleSection(4)}
+                onFocusSection={() => focusSection("#solution-finder", "4. Find Your Best Quiz")}
+            >
+
+                <div className="bg-black/30 border border-white/10 rounded-xl p-4 space-y-3">
+                    <div className="text-xs font-bold text-[#00b2be]">Header Section &amp; Sidebar Quiz</div>
+                    <div className="grid gap-3 md:grid-cols-2">
+                        <input
+                            type="text"
+                            value={sectionHeaders.quiz.titleEn}
+                            onChange={(e) => updateSectionHeader("quiz", "titleEn", e.target.value)}
+                            placeholder="Main Title (EN)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.quiz.titleId}
+                            onChange={(e) => updateSectionHeader("quiz", "titleId", e.target.value)}
+                            placeholder="Main Title (ID)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <textarea
+                            rows={2}
+                            value={sectionHeaders.quiz.descEn}
+                            onChange={(e) => updateSectionHeader("quiz", "descEn", e.target.value)}
+                            placeholder="Main Description (EN)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <textarea
+                            rows={2}
+                            value={sectionHeaders.quiz.descId}
+                            onChange={(e) => updateSectionHeader("quiz", "descId", e.target.value)}
+                            placeholder="Main Description (ID)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.quiz.eyebrowEn}
+                            onChange={(e) => updateSectionHeader("quiz", "eyebrowEn", e.target.value)}
+                            placeholder="Sidebar Eyebrow (EN)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.quiz.eyebrowId}
+                            onChange={(e) => updateSectionHeader("quiz", "eyebrowId", e.target.value)}
+                            placeholder="Sidebar Eyebrow (ID)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.quiz.subtitleEn}
+                            onChange={(e) => updateSectionHeader("quiz", "subtitleEn", e.target.value)}
+                            placeholder="Sidebar Title (EN)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.quiz.subtitleId}
+                            onChange={(e) => updateSectionHeader("quiz", "subtitleId", e.target.value)}
+                            placeholder="Sidebar Title (ID)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-4 pt-1">
+                        <FontPresetSelect label="Font Main Title" value={sectionHeaders.quiz.titleFontId} defaultCode="2xl" presets={typographyPresets} onChange={(val) => updateSectionHeader("quiz", "titleFontId", val)} />
+                        <FontPresetSelect label="Font Description" value={sectionHeaders.quiz.descFontId} defaultCode="lg" presets={typographyPresets} onChange={(val) => updateSectionHeader("quiz", "descFontId", val)} />
+                        <FontPresetSelect label="Font Sidebar Eyebrow" value={sectionHeaders.quiz.eyebrowFontId} defaultCode="xs" presets={typographyPresets} onChange={(val) => updateSectionHeader("quiz", "eyebrowFontId", val)} />
+                        <FontPresetSelect label="Font Sidebar Title" value={sectionHeaders.quiz.subtitleFontId} defaultCode="xl" presets={typographyPresets} onChange={(val) => updateSectionHeader("quiz", "subtitleFontId", val)} />
+                    </div>
+                </div>
+
+                <div className="space-y-4">
+                    {quizQuestions.map((q, qIdx) => (
+                        <div key={q.id ?? `q-${qIdx}`} className="bg-black/40 border border-white/10 rounded-xl p-4 space-y-3">
+                            <div className="text-xs font-bold text-[#00b2be]">Pertanyaan {qIdx + 1}</div>
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <input
+                                    type="text"
+                                    value={q.titleEn}
+                                    onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, titleEn: e.target.value } : it)))}
+                                    placeholder="Judul Pertanyaan (EN)"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                                <input
+                                    type="text"
+                                    value={q.titleId}
+                                    onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, titleId: e.target.value } : it)))}
+                                    placeholder="Judul Pertanyaan (ID)"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                                <input
+                                    type="text"
+                                    value={q.subEn}
+                                    onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, subEn: e.target.value } : it)))}
+                                    placeholder="Subjudul (EN)"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                                <input
+                                    type="text"
+                                    value={q.subId}
+                                    onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, subId: e.target.value } : it)))}
+                                    placeholder="Subjudul (ID)"
+                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                />
+                            </div>
+                            <div className="space-y-2 border-t border-white/10 pt-3">
+                                <div className="text-[11px] font-semibold text-gray-400">Opsi Jawaban:</div>
+                                {q.options.map((opt, oIdx) => (
+                                    <div key={opt.id ?? `opt-${oIdx}`} className="grid gap-2 md:grid-cols-4">
+                                        <input
+                                            type="text"
+                                            value={opt.labelEn}
+                                            onChange={(e) =>
+                                                setQuizQuestions((prev) =>
+                                                    prev.map((it, i) =>
+                                                        i === qIdx
+                                                            ? {
+                                                                  ...it,
+                                                                  options: it.options.map((o, j) => (j === oIdx ? { ...o, labelEn: e.target.value } : o)),
+                                                              }
+                                                            : it
+                                                    )
+                                                )
+                                            }
+                                            placeholder="Label EN"
+                                            className="bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-white text-xs"
+                                        />
+                                        <input
+                                            type="text"
+                                            value={opt.labelId}
+                                            onChange={(e) =>
+                                                setQuizQuestions((prev) =>
+                                                    prev.map((it, i) =>
+                                                        i === qIdx
+                                                            ? {
+                                                                  ...it,
+                                                                  options: it.options.map((o, j) => (j === oIdx ? { ...o, labelId: e.target.value } : o)),
+                                                              }
+                                                            : it
+                                                    )
+                                                )
+                                            }
+                                            placeholder="Label ID"
+                                            className="bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-white text-xs"
+                                        />
+                                        <input
+                                            type="text"
+                                            value={opt.subEn}
+                                            onChange={(e) =>
+                                                setQuizQuestions((prev) =>
+                                                    prev.map((it, i) =>
+                                                        i === qIdx
+                                                            ? {
+                                                                  ...it,
+                                                                  options: it.options.map((o, j) => (j === oIdx ? { ...o, subEn: e.target.value } : o)),
+                                                              }
+                                                            : it
+                                                    )
+                                                )
+                                            }
+                                            placeholder="Sub EN"
+                                            className="bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-white text-xs"
+                                        />
+                                        <input
+                                            type="text"
+                                            value={opt.subId}
+                                            onChange={(e) =>
+                                                setQuizQuestions((prev) =>
+                                                    prev.map((it, i) =>
+                                                        i === qIdx
+                                                            ? {
+                                                                  ...it,
+                                                                  options: it.options.map((o, j) => (j === oIdx ? { ...o, subId: e.target.value } : o)),
+                                                              }
+                                                            : it
+                                                    )
+                                                )
+                                            }
+                                            placeholder="Sub ID"
+                                            className="bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-white text-xs"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </CollapsibleSection>
+
+            {/* Clients & Testimonials (Master Data Relasional) */}
+            <CollapsibleSection
+                number={5}
+                title="Clients & Testimonials (Master Data)"
+                description="Judul section Testimonials & shortcut ke Master Data Client / Testimonial."
+                isOpen={Boolean(openSections[6])}
+                isActive={activeSection.selector === "#clients"}
+                onToggle={() => toggleSection(6)}
+                onFocusSection={() => focusSection("#clients", "5. Clients & Testimonials")}
+            >
+                <div className="space-y-4">
+                    <div className="grid gap-3 md:grid-cols-2">
+                        <input
+                            type="text"
+                            value={sectionHeaders.testimonials.titleEn}
+                            onChange={(e) => updateSectionHeader("testimonials", "titleEn", e.target.value)}
+                            placeholder="Section Title (EN)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                        <input
+                            type="text"
+                            value={sectionHeaders.testimonials.titleId}
+                            onChange={(e) => updateSectionHeader("testimonials", "titleId", e.target.value)}
+                            placeholder="Section Title (ID)"
+                            className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                        />
+                    </div>
+                    <FontPresetSelect
+                        label="Font Section Heading"
+                        value={sectionHeaders.testimonials.titleFontId}
+                        defaultCode="2xl"
+                        presets={typographyPresets}
+                        onChange={(val) => updateSectionHeader("testimonials", "titleFontId", val)}
+                    />
+                    <div className="flex flex-wrap gap-3 pt-1">
+                        <a
+                            href="/dashboard/clients"
+                            className="inline-flex items-center gap-2 rounded-lg border border-brand/40 bg-brand/15 px-3.5 py-2 text-xs font-semibold text-brand hover:bg-brand hover:text-black transition-colors"
+                        >
+                            Kelola Client Logos (/dashboard/clients)
+                        </a>
+                        <a
+                            href="/dashboard/testimonials"
+                            className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-gray-200 hover:bg-white/10 transition-colors"
+                        >
+                            Kelola Testimonials (/dashboard/testimonials)
+                        </a>
+                    </div>
+                </div>
+            </CollapsibleSection>
+
+            {/* Section 5: Contact CTA */}
+            <CollapsibleSection
+                number={5}
+                title="Contact CTA (Your city, our stage.)"
+                description="Teks ajakan penutup sebelum FAQ dan Footer."
+                isOpen={Boolean(openSections[5])}
+                isActive={activeSection.selector === "#contact"}
+                onToggle={() => toggleSection(5)}
+                onFocusSection={() => focusSection("#contact", "5. Contact CTA")}
+            >
+
+                <div className="grid gap-3 md:grid-cols-2">
+                    <input
+                        type="text"
+                        value={contactCta.titleEn ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, titleEn: e.target.value }))}
+                        placeholder="Title (EN)"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                    <input
+                        type="text"
+                        value={contactCta.titleId ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, titleId: e.target.value }))}
+                        placeholder="Title (ID)"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                    <input
+                        type="text"
+                        value={contactCta.emphasisEn ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, emphasisEn: e.target.value }))}
+                        placeholder="Emphasis (EN)"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                    <input
+                        type="text"
+                        value={contactCta.emphasisId ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, emphasisId: e.target.value }))}
+                        placeholder="Emphasis (ID)"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                </div>
+                <div className="grid gap-3 md:grid-cols-2">
+                    <textarea
+                        rows={2}
+                        value={contactCta.descEn ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, descEn: e.target.value }))}
+                        placeholder="Description (EN)"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                    <textarea
+                        rows={2}
+                        value={contactCta.descId ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, descId: e.target.value }))}
+                        placeholder="Description (ID)"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                </div>
+                <div className="grid gap-3 md:grid-cols-3">
+                    <input
+                        type="text"
+                        value={contactCta.buttonLabelEn ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, buttonLabelEn: e.target.value }))}
+                        placeholder="Button Label (EN)"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                    <input
+                        type="text"
+                        value={contactCta.buttonLabelId ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, buttonLabelId: e.target.value }))}
+                        placeholder="Button Label (ID)"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                    <input
+                        type="text"
+                        value={contactCta.buttonHref ?? ""}
+                        onChange={(e) => setContactCta((prev) => ({ ...prev, buttonHref: e.target.value }))}
+                        placeholder="Button URL"
+                        className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                    />
+                </div>
+            </CollapsibleSection>
+            </div>
+
+            {livePreviewOpen && (
+                <div className="flex flex-col rounded-2xl border border-white/15 bg-zinc-950 shadow-2xl overflow-hidden h-[calc(100vh-5rem)] sticky top-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-zinc-900/90 px-4 py-2.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <Eye className="h-4 w-4 text-[#00b2be] shrink-0" />
+                            <span className="text-xs font-bold text-white truncate">
+                                Live Preview: Landing Page (/)
+                            </span>
+                            <span className="hidden sm:inline-block rounded-full bg-[#00b2be]/15 border border-[#00b2be]/30 px-2 py-0.5 text-[10px] font-semibold text-[#00b2be] truncate">
+                                {activeSection.label}
+                            </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <div className="flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewDevice("desktop")}
+                                    className={`rounded-md p-1 transition-colors ${
+                                        previewDevice === "desktop" ? "bg-[#00b2be] text-white" : "text-gray-400 hover:text-white"
+                                    }`}
+                                >
+                                    <Monitor className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewDevice("mobile")}
+                                    className={`rounded-md p-1 transition-colors ${
+                                        previewDevice === "mobile" ? "bg-[#00b2be] text-white" : "text-gray-400 hover:text-white"
+                                    }`}
+                                >
+                                    <Smartphone className="h-3.5 w-3.5" />
+                                </button>
+                            </div>
+
+                            {previewDevice === "desktop" && (
+                                <select
+                                    value={previewScale}
+                                    onChange={(e) => setPreviewScale(Number(e.target.value))}
+                                    className="rounded-lg border border-white/10 bg-black/40 px-2 py-1 text-[11px] text-gray-200 outline-none"
+                                >
+                                    <option value={0.5}>50%</option>
+                                    <option value={0.6}>60%</option>
+                                    <option value={0.75}>75%</option>
+                                    <option value={1}>100%</option>
+                                </select>
+                            )}
+
+                            <div className="flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5 text-[11px] font-bold">
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewLocale("en")}
+                                    className={`rounded-md px-2 py-0.5 ${
+                                        previewLocale === "en" ? "bg-[#ffcf00] text-black" : "text-gray-400"
+                                    }`}
+                                >
+                                    EN
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewLocale("id")}
+                                    className={`rounded-md px-2 py-0.5 ${
+                                        previewLocale === "id" ? "bg-[#ffcf00] text-black" : "text-gray-400"
+                                    }`}
+                                >
+                                    ID
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div ref={previewScrollRef} className="flex-1 overflow-auto bg-zinc-900/60 p-3">
+                        <div
+                            className={`mx-auto bg-black shadow-xl overflow-hidden ${
+                                previewDevice === "mobile"
+                                    ? "rounded-[24px] border-4 border-zinc-800 w-[390px]"
+                                    : "w-full rounded-lg"
+                            }`}
+                        >
+                            <div
+                                className="landing-live-preview-root"
+                                style={{
+                                    ...(previewDevice === "desktop"
+                                        ? {
+                                              width: `${100 / previewScale}%`,
+                                              transform: `scale(${previewScale})`,
+                                              transformOrigin: "top left",
+                                          }
+                                        : {}),
+                                    backgroundColor: "#ffffff",
+                                    color: "#111827",
+                                    fontFamily: "'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                                    ["--ming-teal" as string]: "#00b2be",
+                                    ["--ming-teal-dark" as string]: "#00838c",
+                                    ["--ming-teal-hover" as string]: "#009aa6",
+                                    ["--ming-teal-light" as string]: "#e6f9fa",
+                                    ["--ming-teal-shadow" as string]: "rgba(0, 178, 190, 0.28)",
+                                    ["--ming-yellow" as string]: "#fccd03",
+                                    ["--ming-yellow-hover" as string]: "#e5b900",
+                                    ["--ming-yellow-shadow" as string]: "rgba(252, 205, 3, 0.45)",
+                                    ["--ming-black" as string]: "#000000",
+                                    ["--ming-charcoal" as string]: "#111827",
+                                    ["--ming-gray-light" as string]: "#f3f4f6",
+                                    ["--ming-white" as string]: "#ffffff",
+                                    ["--font-family" as string]: "'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                                    ["--font-heading" as string]: "'Poppins', 'Plus Jakarta Sans', sans-serif",
+                                }}
+                            >
+                                <HeroSection
+                                    heroData={hero}
+                                    metrics={metrics}
+                                    tickers={tickers.filter((t) => t.isActive)}
+                                    typographyPresets={typographyPresets}
+                                    forcedLang={previewLocale}
+                                />
+                                <ConnectionLayers
+                                    items={layers}
+                                    header={sectionHeaders.layers}
+                                    typographyPresets={typographyPresets}
+                                    forcedLang={previewLocale}
+                                />
+                                <MilestonesSection
+                                    items={milestones}
+                                    header={sectionHeaders.milestones}
+                                    typographyPresets={typographyPresets}
+                                    forcedLang={previewLocale}
+                                />
+                                <SolutionFinderSection
+                                    questions={quizQuestions}
+                                    header={sectionHeaders.quiz}
+                                    typographyPresets={typographyPresets}
+                                    forcedLang={previewLocale}
+                                />
+                                <ContactCtaSection
+                                    data={contactCta}
+                                    forcedLang={previewLocale}
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             )}
+            </div>
+
+            <MediaPickerModal
+                isOpen={mediaPickerTarget !== null}
+                onClose={() => setMediaPickerTarget(null)}
+                onSelect={(url) => {
+                    if (mediaPickerTarget?.type === "hero") {
+                        setHero((prev) => ({ ...prev, heroImage: url }));
+                    } else if (mediaPickerTarget?.type === "layer") {
+                        updateLayerItem(mediaPickerTarget.index, "imageUrl", url);
+                    } else if (mediaPickerTarget?.type === "milestone") {
+                        setMilestones((prev) =>
+                            prev.map((it, i) => (i === mediaPickerTarget.index ? { ...it, imageUrl: url } : it))
+                        );
+                    }
+                    setMediaPickerTarget(null);
+                }}
+                title={
+                    mediaPickerTarget?.type === "hero"
+                        ? "Pilih Visual Hero"
+                        : mediaPickerTarget?.type === "milestone"
+                        ? "Pilih Gambar Milestone"
+                        : "Pilih Gambar Latar Pilar"
+                }
+            />
         </div>
     );
 }

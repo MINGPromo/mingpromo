@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter, type FooterLinks } from "@/components/public/SiteFooter";
 import { useLanguage } from "@/components/public/LanguageContext";
 import type { SolutionNavLink } from "@/lib/solution-types";
+import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
 type OverviewData = {
   heroTitleEn: string; heroTitleId: string; heroDescriptionEn: string; heroDescriptionId: string; heroImage: string;
@@ -19,6 +20,8 @@ type OverviewData = {
   ctaButtonLabelEn: string; ctaButtonLabelId: string; ctaButtonHref: string;
   ctaSecondaryButtonLabelEn: string; ctaSecondaryButtonLabelId: string; ctaSecondaryButtonHref: string;
   ctaReassuranceEn: string; ctaReassuranceId: string;
+  heroTitleFontId?: string | null; heroDescFontId?: string | null; introTitleFontId?: string | null;
+  ctaTitleFontId?: string | null; ctaDescFontId?: string | null;
 };
 
 type Card = {
@@ -35,23 +38,51 @@ export function SolutionOverviewView({
   cards,
   solutionLinks,
   footerLinks,
+  forcedLang,
+  hideChrome = false,
+  typographyPresets = [],
 }: {
   overview: OverviewData;
   cards: Card[];
   solutionLinks: SolutionNavLink[];
   footerLinks?: FooterLinks;
+  forcedLang?: "en" | "id";
+  hideChrome?: boolean;
+  typographyPresets?: TypographyPresetItem[];
 }) {
-  const { t } = useLanguage();
+  const { t: contextT } = useLanguage();
+  const t = (english: string, indonesian: string) => {
+    if (forcedLang) return forcedLang === "id" && indonesian ? indonesian : english;
+    return contextT(english, indonesian);
+  };
   const initialIndex = Math.floor(cards.length / 2);
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const dragState = useRef({ active: false, moved: false, startX: 0, scrollLeft: 0 });
 
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const card = cardRefs.current[initialIndex];
+    if (!scroller || !card) return;
+    scroller.scrollLeft = card.offsetLeft - (scroller.clientWidth - card.clientWidth) / 2;
+  }, [initialIndex]);
+
   const introParagraphs = useMemo(
     () => cleanMultiline(t(overview.introBodyEn, overview.introBodyId)).split(/\n\s*\n/).filter(Boolean),
     [overview.introBodyEn, overview.introBodyId, t],
   );
+  const introTitleLines = useMemo(() => {
+    const raw = cleanMultiline(
+      t(
+        overview.introTitleEn || "Different Brands.\nDifferent Goals.\nOne Connected\nEcosystem.",
+        overview.introTitleId || "Berbeda Brand.\nBerbeda Tujuan.\nSatu Ekosistem\nTerhubung.",
+      ),
+    );
+    const lines = raw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length <= 2) return { regular: [] as string[], pills: lines };
+    return { regular: lines.slice(0, -2), pills: lines.slice(-2) };
+  }, [overview.introTitleEn, overview.introTitleId, t]);
 
   const scrollToCard = (index: number) => {
     setActiveIndex(index);
@@ -128,7 +159,7 @@ export function SolutionOverviewView({
 
   return (
     <div className="solution-overview-root">
-      <SiteHeader active="solutions" solutionLinks={solutionLinks} />
+      {!hideChrome && <SiteHeader active="solutions" solutionLinks={solutionLinks} />}
       <main>
         {/* HERO SECTION EXACTLY MATCHING FIGMA: Flush Left Yellow Ribbon + White Bold Italic Text */}
         <section
@@ -140,12 +171,16 @@ export function SolutionOverviewView({
         >
           <div className="solution-overview-hero-content">
             <div className="solution-hero-yellow-ribbon">
-              <h1 className="solution-hero-ribbon-text">OUR SOLUTION.</h1>
+              <h1 className="solution-hero-ribbon-text" style={resolveTypographyStyle(overview.heroTitleFontId || "3xl", typographyPresets)}>
+                {t(overview.heroTitleEn || "OUR SOLUTION.", overview.heroTitleId || "SOLUSI KAMI.")}
+              </h1>
             </div>
-            <p className="solution-overview-hero-copy">
+            <p className="solution-overview-hero-copy" style={resolveTypographyStyle(overview.heroDescFontId || "lg", typographyPresets)}>
               {t(
-                "From high-impact roadside billboards to premium mall LED screens, mobile advertising and real-world brand experiences,.",
-                "Dari billboard roadside berdaya jangkau tinggi hingga layar LED mall premium, media bergerak, dan pengalaman brand di dunia nyata,."
+                overview.heroDescriptionEn ||
+                "From high-impact roadside billboards to premium mall LED screens, mobile advertising and real-world brand experiences.",
+                overview.heroDescriptionId ||
+                "Dari billboard roadside berdaya jangkau tinggi hingga layar LED mall premium, media bergerak, dan pengalaman brand di dunia nyata.",
               )}
             </p>
           </div>
@@ -155,19 +190,25 @@ export function SolutionOverviewView({
         <section className="solution-overview-intro" aria-labelledby="solution-intro-title">
           {/* BADGE "What We Do" (Figma: Prominent Teal Pill) */}
           <div className="solution-overview-intro-badge-row">
-            <span className="solution-overview-label">{t("What We Do", "Yang Kami Lakukan")}</span>
+            <span className="solution-overview-label">
+              {t(overview.introEyebrowEn || "What We Do", overview.introEyebrowId || "Yang Kami Lakukan")}
+            </span>
           </div>
 
           <div className="solution-overview-intro-grid">
             {/* LEFT COLUMN: Headings with yellow pills */}
             <div className="solution-overview-intro-heading">
-              <h2 id="solution-intro-title">
-                <span className="solution-intro-line">Different Brands.</span>
-                <span className="solution-intro-line">Different Goals.</span>
-                <span className="solution-intro-highlight-group">
-                  <span className="yellow-pill-tag">One Connected</span>
-                  <span className="yellow-pill-tag">Ecosystem.</span>
-                </span>
+              <h2 id="solution-intro-title" style={resolveTypographyStyle(overview.introTitleFontId || "2xl", typographyPresets)}>
+                {introTitleLines.regular.map((line, i) => (
+                  <span className="solution-intro-line" key={`reg-${i}`}>{line}</span>
+                ))}
+                {introTitleLines.pills.length > 0 && (
+                  <span className="solution-intro-highlight-group">
+                    {introTitleLines.pills.map((line, i) => (
+                      <span className="yellow-pill-tag" key={`pill-${i}`}>{line}</span>
+                    ))}
+                  </span>
+                )}
               </h2>
             </div>
 
@@ -243,26 +284,28 @@ export function SolutionOverviewView({
           </section>
         )}
 
-        {/* CTA WAVE SECTION */}
-        <section className="solution-overview-cta">
-          <h2>
-            <span>{t("Your city,", "Kota Anda,")}</span><br />
-            <em>{t("our stage.", "panggung kami.")}</em>
+        {/* CTA SECTION (UNIFIED WITH LANDING PAGE) */}
+        <section className="solution-overview-cta" id="contact" data-nav-theme="dark">
+          <h2 style={resolveTypographyStyle(overview.ctaTitleFontId || "2xl", typographyPresets)}>
+            <span>{t(overview.ctaTitleEn || "Your city,", overview.ctaTitleId || "Kota Anda,")}</span><br />
+            <em>{t(overview.ctaEmphasisEn || "our stage.", overview.ctaEmphasisId || "panggung kami.")}</em>
           </h2>
-          <p className="solution-overview-cta-copy">
+          <p className="solution-overview-cta-copy" style={resolveTypographyStyle(overview.ctaDescFontId || "lg", typographyPresets)}>
             {t(
-              "Tell us about your brand and campaign goals - our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
-              "Beri tahu kami tentang brand dan tujuan kampanye Anda - tim kami akan menyusun kombinasi terbaik OOH, DOOH, dan iklan mobile untuk mencapainya."
+              overview.ctaDescriptionEn ||
+              "Tell us about your brand and campaign goals – our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
+              overview.ctaDescriptionId ||
+              "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya.",
             )}
           </p>
           <div className="solution-overview-cta-actions">
-            <a href="/#contact" className="solution-button solution-button-yellow">
-              {t("Request a Proposal >", "Minta Proposal >")}
+            <a href={overview.ctaButtonHref || "/#contact"} className="solution-button solution-button-yellow">
+              {t(overview.ctaButtonLabelEn || "Request a Proposal >", overview.ctaButtonLabelId || "Minta Proposal >")}
             </a>
           </div>
         </section>
       </main>
-      <SiteFooter solutionLinks={solutionLinks} footerLinks={footerLinks} />
+      {!hideChrome && <SiteFooter solutionLinks={solutionLinks} footerLinks={footerLinks} />}
     </div>
   );
 }

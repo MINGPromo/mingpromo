@@ -3,13 +3,20 @@
 import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 import type { SolutionNavLink } from "@/lib/solution-types";
 
 const fallbackSolutions: SolutionNavLink[] = [
     { slug: "the-inside", badgeText: "THE INSIDE", navLabelEn: "Premium Mall Inventory", navLabelId: "Inventori Mall Premium" },
     { slug: "the-roadside", badgeText: "THE ROADSIDE", navLabelEn: "Roadside OOH & DOOH", navLabelId: "Roadside OOH & DOOH" },
-    { slug: "the-movement", badgeText: "THE MOVEMENT", navLabelEn: "Mobile Ads", navLabelId: "Iklan Bergerak" },
+    {
+        slug: "the-movement",
+        badgeText: "THE MOVEMENT",
+        navLabelEn: "Mobile Ads",
+        navLabelId: "Iklan Bergerak",
+        products: [{ slug: "mobile-led", nameEn: "Mobile LED", nameId: "Mobile LED" }],
+    },
     { slug: "the-experience", badgeText: "THE EXPERIENCE", navLabelEn: "Experiential & Activation", navLabelId: "Eksperiensial & Aktivasi" },
     { slug: "the-brain", badgeText: "THE BRAIN", navLabelEn: "OOH Measurement", navLabelId: "Pengukuran OOH" },
 ];
@@ -19,10 +26,27 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
     const [scrolled, setScrolled] = useState(false);
     const [onDark, setOnDark] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [mobileMenuView, setMobileMenuView] = useState<"main" | "solutions">("main");
+    const [expandedCategorySlug, setExpandedCategorySlug] = useState<string | null>(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const headerRef = useRef<HTMLElement>(null);
     const links = solutionLinks && solutionLinks.length > 0 ? solutionLinks : fallbackSolutions;
     const hasPublishedLinks = Boolean(solutionLinks?.length);
+
+    const closeMobileDrawer = () => {
+        setMobileOpen(false);
+        setMobileMenuView("main");
+        setExpandedCategorySlug(null);
+    };
+
+    useEffect(() => {
+        if (!mobileOpen) return;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = prevOverflow;
+        };
+    }, [mobileOpen]);
 
     useEffect(() => {
         const darkSelector = '[data-nav-theme="dark"], .solutions-page-wrapper, .milestones-page-wrapper, .testimonial-page-wrapper, .cta-page-wrapper, .site-footer';
@@ -82,6 +106,10 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                     className={`nav-pill ${scrolled ? "scrolled" : ""} ${onDark ? "on-dark" : ""}`}
                     id="siteHeader"
                     data-active={active}
+                    style={{
+                        backdropFilter: "blur(24px) saturate(180%)",
+                        WebkitBackdropFilter: "blur(24px) saturate(180%)",
+                    }}
                     aria-label="Main Navigation"
                 >
                     {/* Brand / Logo */}
@@ -109,26 +137,45 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                 <span>{t("Our Solution ▾", "Solusi Kami ▾")}</span>
                             </Link>
                             <div className="dropdown-menu">
-                                {links.map((item) => (
-                                    <Link href={hasPublishedLinks ? `/solutions/${item.slug}` : "/solutions"} className="dropdown-item" key={item.slug}>
-                                        <span>{item.badgeText}</span>
-                                    </Link>
-                                ))}
+                                {links.map((item) => {
+                                    const subProducts = (item.products ?? []).filter((p) => p.slug);
+                                    const baseHref = hasPublishedLinks ? `/solutions/${item.slug}` : "/solutions";
+                                    if (subProducts.length > 0) {
+                                        return (
+                                            <div className="dropdown-submenu" key={item.slug}>
+                                                <Link href={baseHref} className="dropdown-item">
+                                                    <span>{item.badgeText}</span>
+                                                    <span className="sub-arrow">▸</span>
+                                                </Link>
+                                                <div className="submenu-flyout">
+                                                    {subProducts.map((prod) => (
+                                                        <Link
+                                                            key={prod.slug}
+                                                            href={`/solutions/${item.slug}/${encodeURIComponent(prod.slug!)}`}
+                                                        >
+                                                            {t(prod.nameEn, prod.nameId)}
+                                                        </Link>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        );
+                                    }
+                                    return (
+                                        <Link href={baseHref} className="dropdown-item" key={item.slug}>
+                                            <span>{item.badgeText}</span>
+                                        </Link>
+                                    );
+                                })}
                             </div>
                         </li>
                         <li className="nav-item">
-                            <Link href="/#clients" className="nav-link">
+                            <Link href="/our-client" className={`nav-link ${active === "clients" ? "active" : ""}`}>
                                 {t("Our Client", "Klien Kami")}
                             </Link>
                         </li>
                         <li className="nav-item">
-                            <Link href="/#insight" className="nav-link">
+                            <Link href="/blog" className={`nav-link ${active === "insight" ? "is-active" : ""}`}>
                                 {t("Insight", "Wawasan")}
-                            </Link>
-                        </li>
-                        <li className="nav-item">
-                            <Link href="/#about" className="nav-link">
-                                {t("About", "Tentang Kami")}
                             </Link>
                         </li>
                     </ul>
@@ -153,7 +200,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                             </span>
                         </div>
 
-                        <Link href="/#contact" className="btn-contact">
+                        <Link href="/contact" className="btn-contact">
                             {t("Contact Us!", "Hubungi Kami!")}
                         </Link>
 
@@ -163,7 +210,13 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                             id="mobileToggle"
                             aria-label="Open menu"
                             aria-expanded={mobileOpen}
-                            onClick={() => setMobileOpen(!mobileOpen)}
+                            onClick={() => {
+                                if (mobileOpen) closeMobileDrawer();
+                                else {
+                                    setMobileMenuView("main");
+                                    setMobileOpen(true);
+                                }
+                            }}
                         >
                             <span></span>
                             <span></span>
@@ -173,45 +226,153 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                 </nav>
             </header>
 
-            {/* Mobile Drawer Overlay */}
+            {/* Mobile Drawer Overlay (Slide / Drill-Down Submenu) */}
             <div className={`mobile-drawer ${mobileOpen ? "open" : ""}`} id="mobileDrawer">
-                <Link href="/" onClick={() => setMobileOpen(false)}>
-                    {t("Home", "Beranda")}
-                </Link>
-                <Link href="/our-solution" onClick={() => setMobileOpen(false)}>
-                    {t("Our Solution", "Solusi Kami")}
-                </Link>
-                <Link href="/#clients" onClick={() => setMobileOpen(false)}>
-                    {t("Our Client", "Klien Kami")}
-                </Link>
-                <Link href="/#insight" onClick={() => setMobileOpen(false)}>
-                    {t("Insight", "Wawasan")}
-                </Link>
-                <Link href="/#about" onClick={() => setMobileOpen(false)}>
-                    {t("About", "Tentang Kami")}
-                </Link>
-                <div style={{ marginTop: "24px", display: "flex", gap: "16px" }}>
-                    <span
-                        className={`lang-opt ${locale === "en" ? "active" : ""}`}
-                        onClick={() => {
-                            setLocale("en");
-                            setMobileOpen(false);
+                <div className="mobile-drawer-viewport">
+                    <div
+                        className="mobile-drawer-track"
+                        style={{
+                            transform: mobileMenuView === "solutions" ? "translateX(-50%)" : "translateX(0%)",
                         }}
-                        style={{ cursor: "pointer", fontWeight: 700 }}
                     >
-                        English
-                    </span>
-                    <span>|</span>
-                    <span
-                        className={`lang-opt ${locale === "id" ? "active" : ""}`}
-                        onClick={() => {
-                            setLocale("id");
-                            setMobileOpen(false);
-                        }}
-                        style={{ cursor: "pointer", fontWeight: 700 }}
-                    >
-                        Indonesia
-                    </span>
+                        {/* Panel 1: Main Menu */}
+                        <div className="mobile-drawer-panel" aria-hidden={mobileMenuView !== "main"}>
+                            <div className="mobile-main-links">
+                                <Link href="/" className="mobile-nav-link" onClick={closeMobileDrawer}>
+                                    {t("Home", "Beranda")}
+                                </Link>
+                                <button
+                                    type="button"
+                                    className="mobile-nav-trigger"
+                                    onClick={() => setMobileMenuView("solutions")}
+                                >
+                                    <span>{t("Our Solution", "Solusi Kami")}</span>
+                                    <ChevronRight size={20} aria-hidden="true" />
+                                </button>
+                                <Link href="/our-client" className="mobile-nav-link" onClick={closeMobileDrawer}>
+                                    {t("Our Client", "Klien Kami")}
+                                </Link>
+                                <Link href="/blog" className="mobile-nav-link" onClick={closeMobileDrawer}>
+                                    {t("Insight", "Wawasan")}
+                                </Link>
+                            </div>
+
+                            <div className="mobile-drawer-footer">
+                                <div className="mobile-lang-row">
+                                    <span
+                                        className={`lang-opt ${locale === "en" ? "active" : ""}`}
+                                        onClick={() => {
+                                            setLocale("en");
+                                            closeMobileDrawer();
+                                        }}
+                                    >
+                                        English
+                                    </span>
+                                    <span className="mobile-lang-sep">|</span>
+                                    <span
+                                        className={`lang-opt ${locale === "id" ? "active" : ""}`}
+                                        onClick={() => {
+                                            setLocale("id");
+                                            closeMobileDrawer();
+                                        }}
+                                    >
+                                        Indonesia
+                                    </span>
+                                </div>
+
+                                <Link href="/contact" className="mobile-contact-btn" onClick={closeMobileDrawer}>
+                                    {t("Contact Us!", "Hubungi Kami!")}
+                                </Link>
+                            </div>
+                        </div>
+
+                        {/* Panel 2: Our Solution Submenu */}
+                        <div className="mobile-drawer-panel" aria-hidden={mobileMenuView !== "solutions"}>
+                            <div className="mobile-submenu-header">
+                                <button
+                                    type="button"
+                                    className="mobile-back-btn"
+                                    onClick={() => {
+                                        setMobileMenuView("main");
+                                        setExpandedCategorySlug(null);
+                                    }}
+                                >
+                                    <ChevronLeft size={18} aria-hidden="true" />
+                                    <span>{t("Back", "Kembali")}</span>
+                                </button>
+                                <span className="mobile-submenu-title">{t("Our Solution", "Solusi Kami")}</span>
+                            </div>
+
+                            <Link
+                                href="/our-solution"
+                                className="mobile-solutions-overview"
+                                onClick={closeMobileDrawer}
+                            >
+                                <span>{t("View All Solutions", "Lihat Semua Solusi")}</span>
+                                <ChevronRight size={16} aria-hidden="true" />
+                            </Link>
+
+                            <div className="mobile-solution-list">
+                                {links.map((item) => {
+                                    const products = item.products ?? [];
+                                    const isExpanded = expandedCategorySlug === item.slug;
+                                    return (
+                                        <div className="mobile-solution-group" key={item.slug}>
+                                            <div className="mobile-solution-cat-row">
+                                                <Link
+                                                    href={hasPublishedLinks ? `/solutions/${item.slug}` : "/our-solution"}
+                                                    className="mobile-solution-cat"
+                                                    onClick={closeMobileDrawer}
+                                                >
+                                                    <span className="mobile-solution-badge">{item.badgeText}</span>
+                                                    <span className="mobile-solution-sub">{t(item.navLabelEn, item.navLabelId)}</span>
+                                                </Link>
+
+                                                {products.length > 0 && (
+                                                    <button
+                                                        type="button"
+                                                        className={`mobile-solution-toggle ${isExpanded ? "open" : ""}`}
+                                                        aria-expanded={isExpanded}
+                                                        aria-label={`Toggle ${item.badgeText} products`}
+                                                        onClick={() =>
+                                                            setExpandedCategorySlug((prev) =>
+                                                                prev === item.slug ? null : item.slug
+                                                            )
+                                                        }
+                                                    >
+                                                        <ChevronDown size={18} aria-hidden="true" />
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            {products.length > 0 && (
+                                                <div
+                                                    className={`mobile-solution-products-wrap ${isExpanded ? "open" : ""}`}
+                                                    aria-hidden={!isExpanded}
+                                                >
+                                                    <div className="mobile-solution-products-inner">
+                                                        <div className="mobile-solution-products">
+                                                            {products.map((prod) => (
+                                                                <Link
+                                                                    key={prod.slug}
+                                                                    href={`/solutions/${item.slug}/${prod.slug}`}
+                                                                    className="mobile-solution-product-link"
+                                                                    tabIndex={isExpanded ? undefined : -1}
+                                                                    onClick={closeMobileDrawer}
+                                                                >
+                                                                    {t(prod.nameEn, prod.nameId)}
+                                                                </Link>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </>

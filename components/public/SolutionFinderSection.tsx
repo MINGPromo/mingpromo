@@ -2,8 +2,14 @@
 
 import React, { useState } from "react";
 import { useLanguage } from "./LanguageContext";
+import {
+    defaultLandingSectionHeaders,
+    type LandingSectionHeaderData,
+} from "@/lib/landing-section-defaults";
+import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
-interface QuestionOption {
+export interface QuizOptionItem {
+    id?: string;
     val: string;
     labelEn: string;
     labelId: string;
@@ -11,15 +17,16 @@ interface QuestionOption {
     subId: string;
 }
 
-interface QuestionDef {
+export interface QuizQuestionItem {
+    id?: string;
     titleEn: string;
     titleId: string;
     subEn: string;
     subId: string;
-    options: QuestionOption[];
+    options: QuizOptionItem[];
 }
 
-const QUESTIONS: QuestionDef[] = [
+const QUESTIONS: QuizQuestionItem[] = [
     {
         titleEn: "What is happening in your business?",
         titleId: "Apa yang sedang terjadi di bisnis Anda?",
@@ -70,8 +77,25 @@ const QUESTIONS: QuestionDef[] = [
     },
 ];
 
-export function SolutionFinderSection() {
-    const { locale, t } = useLanguage();
+export function SolutionFinderSection({
+    questions,
+    header,
+    forcedLang,
+    typographyPresets = [],
+}: {
+    questions?: QuizQuestionItem[];
+    header?: LandingSectionHeaderData | null;
+    forcedLang?: "en" | "id";
+    typographyPresets?: TypographyPresetItem[];
+}) {
+    const h = header ?? defaultLandingSectionHeaders.quiz;
+    const { locale: contextLocale, t: contextT } = useLanguage();
+    const locale = forcedLang ?? contextLocale;
+    const t = (en: string, id: string) => {
+        if (forcedLang) return forcedLang === "id" && id ? id : en;
+        return contextT(en, id);
+    };
+    const activeQuestions = questions && questions.length > 0 ? questions : QUESTIONS;
     const [step, setStep] = useState(0);
     const [answers, setAnswers] = useState<Record<number, string>>({ 0: "launch" });
     const [contact, setContact] = useState("");
@@ -82,7 +106,7 @@ export function SolutionFinderSection() {
     };
 
     const handleNext = () => {
-        if (step < QUESTIONS.length - 1) {
+        if (step < activeQuestions.length - 1) {
             setStep(step + 1);
         } else {
             setShowResult(true);
@@ -100,38 +124,34 @@ export function SolutionFinderSection() {
         setShowResult(false);
     };
 
-    // Determine tailored recommendation
-    const env = answers[2] || "mall";
+    // Determine tailored recommendation across all 5 MING solutions
     const moment = answers[0] || "launch";
+    const objective = answers[1] || "";
+    const env = answers[2] || "mall";
+    const format = answers[3] || "";
 
-    let result = {
-        titleEn: "THE INSIDE: Premium Mall Inventory",
-        titleId: "THE INSIDE: Inventory Mall Premium",
-        descEn: "Suspended digital atriums, giant LED screens, and elevator wraps in Indonesia's top shopping malls capture high-intent audiences directly at the point of decision.",
-        descId: "Digital banner atrium gantung, giant LED, dan branding lift di pusat perbelanjaan terkemuka Indonesia menjangkau audiens tepat di titik pengambilan keputusan.",
-        roleEn: "Role: High-Impact Retail Dominance",
-        roleId: "Peran: Dominasi Ritel Berdampak Tinggi",
-        envEn: "Environment: Premier Shopping Malls",
-        envId: "Lingkungan: Pusat Perbelanjaan Premium",
-        formatEn: "Format: Atrium DOOH / Parapet LED",
-        formatId: "Format: DOOH Atrium / Parapet LED",
-    };
-
-    if (env === "mobile" || moment === "launch") {
-        result = {
-            titleEn: "THE OUTSIDE: Mobile LED & Dynamic Fleet",
-            titleId: "THE OUTSIDE: Mobile LED & Armada Dinamis",
-            descEn: "A roaming digital LED and experiential truck medium designed for dynamic city-wide reach, flexible route scheduling, and high-impact product launches.",
-            descId: "Media LED keliling dan armada truk interaktif fleksibel yang menjangkau seluruh penjuru kota secara masif, sangat ideal untuk momentum peluncuran produk baru.",
-            roleEn: "Role: Dynamic City Fleet",
-            roleId: "Peran: Armada Kota Bergerak",
-            envEn: "Environment: Multi-Route Urban",
-            envId: "Lingkungan: Rute Urban Tersebar",
-            formatEn: "Format: High-Impact DOOH",
-            formatId: "Format: Layar Digital Interaktif",
-        };
-    } else if (env === "roadside") {
-        result = {
+    const SOLUTION_RESULTS = {
+        "the-inside": {
+            slug: "the-inside",
+            badge: "THE INSIDE",
+            imageUrl: "/assets/media/eco-the-inside.webp",
+            href: "/solutions/the-inside",
+            titleEn: "THE INSIDE: Premium Mall Inventory",
+            titleId: "THE INSIDE: Inventory Mall Premium",
+            descEn: "Suspended digital atriums, giant LED screens, and elevator wraps in Indonesia's top shopping malls capture high-intent audiences directly at the point of decision.",
+            descId: "Digital banner atrium gantung, giant LED, dan branding lift di pusat perbelanjaan terkemuka Indonesia menjangkau audiens tepat di titik pengambilan keputusan.",
+            roleEn: "Role: High-Impact Retail Dominance",
+            roleId: "Peran: Dominasi Ritel Berdampak Tinggi",
+            envEn: "Environment: Premier Shopping Malls",
+            envId: "Lingkungan: Pusat Perbelanjaan Premium",
+            formatEn: "Format: Atrium DOOH / Parapet LED",
+            formatId: "Format: DOOH Atrium / Parapet LED",
+        },
+        "the-roadside": {
+            slug: "the-roadside",
+            badge: "THE ROADSIDE",
+            imageUrl: "/assets/media/eco-the-roadside.webp",
+            href: "/solutions/the-roadside",
             titleEn: "THE ROADSIDE: Roadside LED & Landmark Videotron",
             titleId: "THE ROADSIDE: LED Jalan Protokol & Videotron Ikonik",
             descEn: "High-visibility large format digital OOH positioned on prime commuter arteries and commercial corridors for continuous 24/7 city-wide impact.",
@@ -142,25 +162,88 @@ export function SolutionFinderSection() {
             envId: "Lingkungan: Jalan Protokol Utama",
             formatEn: "Format: Landmark DOOH / Static",
             formatId: "Format: Billboard & Videotron",
-        };
+        },
+        "the-movement": {
+            slug: "the-movement",
+            badge: "THE MOVEMENT",
+            imageUrl: "/assets/media/eco-the-movement.webp",
+            href: "/solutions/the-movement",
+            titleEn: "THE MOVEMENT: Mobile LED & Dynamic Fleet",
+            titleId: "THE MOVEMENT: Mobile LED & Armada Dinamis",
+            descEn: "A roaming digital LED and experiential truck medium designed for dynamic city-wide reach, flexible route scheduling, and high-impact product launches.",
+            descId: "Media LED keliling dan armada truk interaktif fleksibel yang menjangkau seluruh penjuru kota secara masif, sangat ideal untuk momentum peluncuran produk baru.",
+            roleEn: "Role: Dynamic City Fleet",
+            roleId: "Peran: Armada Kota Bergerak",
+            envEn: "Environment: Multi-Route Urban",
+            envId: "Lingkungan: Rute Urban Tersebar",
+            formatEn: "Format: High-Impact Mobile LED",
+            formatId: "Format: Layar Digital Bergerak",
+        },
+        "the-experience": {
+            slug: "the-experience",
+            badge: "THE EXPERIENCE",
+            imageUrl: "/assets/media/eco-the-experience.webp",
+            href: "/solutions/the-experience",
+            titleEn: "THE EXPERIENCE: Experiential & Brand Activation",
+            titleId: "THE EXPERIENCE: Aktivasi & Pengalaman Brand",
+            descEn: "Interactive pop-up showcases, mobile stages, and immersive consumer encounters that turn public spaces into memorable hands-on brand hubs.",
+            descId: "Showroom pop-up interaktif, panggung mobile, dan aktivasi konsumen langsung yang mengubah ruang publik menjadi pengalaman brand yang berkesan.",
+            roleEn: "Role: Direct Consumer Engagement",
+            roleId: "Peran: Interaksi Konsumen Langsung",
+            envEn: "Environment: Plazas, Events & Malls",
+            envId: "Lingkungan: Plaza, Event & Mall",
+            formatEn: "Format: Pop-Up & Mobile Stage",
+            formatId: "Format: Pop-Up & Panggung Mobile",
+        },
+        "the-brain": {
+            slug: "the-brain",
+            badge: "THE BRAIN",
+            imageUrl: "/assets/media/eco-the-brain.webp",
+            href: "/solutions/the-brain",
+            titleEn: "THE BRAIN: Data-Driven OOH & Attribution",
+            titleId: "THE BRAIN: Pengukuran & Atribusi OOH Berbasis Data",
+            descEn: "Audience intelligence, traffic analytics, and mobile retargeting connecting real-world DOOH exposure with measurable digital campaign attribution.",
+            descId: "Analitik audiens, pengukuran impresi lalu lintas, dan retargeting seluler yang menghubungkan paparan DOOH dengan atribusi kampanye terukur.",
+            roleEn: "Role: Audience Intelligence & ROI",
+            roleId: "Peran: Analitik Audiens & ROI",
+            envEn: "Environment: Transit & Urban Corridors",
+            envId: "Lingkungan: Koridor Transit & Perkotaan",
+            formatEn: "Format: Programmatic & Attribution",
+            formatId: "Format: Programmatic & Atribusi",
+        },
+    } as const;
+
+    let selectedKey: keyof typeof SOLUTION_RESULTS = "the-inside";
+    if (format === "activation_full" || objective === "activation" || moment === "event") {
+        selectedKey = "the-experience";
+    } else if (format === "mobile_exp" || env === "mobile" || moment === "launch") {
+        selectedKey = "the-movement";
+    } else if (env === "roadside" || objective === "prestige") {
+        selectedKey = "the-roadside";
+    } else if (env === "transit" || (objective === "reach" && format === "dooh")) {
+        selectedKey = "the-brain";
     }
 
-    const currentQ = QUESTIONS[step];
-    const progressPercent = showResult ? 100 : Math.round(((step + 1) / QUESTIONS.length) * 100);
+    const result = SOLUTION_RESULTS[selectedKey];
+
+    const currentQ = activeQuestions[step] ?? activeQuestions[0];
+    const progressPercent = showResult ? 100 : Math.round(((step + 1) / activeQuestions.length) * 100);
 
     return (
         <section className="snap-section finder-page-wrapper" id="solution-finder" aria-label="Campaign Solution Finder">
             <div className="finder-inner-container">
                 {/* Heading & Deskripsi di luar card quiz (sesuai instruksi user) */}
                 <div className="finder-section-header">
-                    <h2 className="finder-section-title">
-                        <span>{t("Find Your Best OOH Mix", "Temukan Kombinasi OOH Terbaik Anda")}</span>
+                    <h2 className="finder-section-title" style={resolveTypographyStyle(h.titleFontId || "2xl", typographyPresets)}>
+                        <span>{t(h.titleEn || "Find Your Best OOH Mix", h.titleId || "Temukan Kombinasi OOH Terbaik Anda")}</span>
                     </h2>
-                    <p className="finder-section-desc">
+                    <p className="finder-section-desc" style={resolveTypographyStyle(h.descFontId || "lg", typographyPresets)}>
                         <span>
                             {t(
-                                "Not sure which media fits your campaign? Answer 4 quick questions below to get a tailored OOH recommendation.",
-                                "Belum yakin media mana yang paling cocok? Jawab 4 pertanyaan singkat di bawah ini untuk rekomendasi OOH yang tepat."
+                                h.descEn ||
+                                    "Not sure which media fits your campaign? Answer 4 quick questions below to get a tailored OOH recommendation.",
+                                h.descId ||
+                                    "Belum yakin media mana yang paling cocok? Jawab 4 pertanyaan singkat di bawah ini untuk rekomendasi OOH yang tepat."
                             )}
                         </span>
                     </p>
@@ -170,11 +253,11 @@ export function SolutionFinderSection() {
                     {/* Left Dark Aside */}
                     <aside className="home-finder-aside">
                         <div className="aside-top-content">
-                            <div className="mini">
-                                <span>{t("HOW IT WORKS", "CARA KERJA")}</span>
+                            <div className="mini" style={resolveTypographyStyle(h.eyebrowFontId || "xs", typographyPresets)}>
+                                <span>{t(h.eyebrowEn || "HOW IT WORKS", h.eyebrowId || "CARA KERJA")}</span>
                             </div>
-                            <h3 className="aside-title">
-                                <span>{t("Answer four campaign questions.", "Jawab empat pertanyaan kampanye.")}</span>
+                            <h3 className="aside-title" style={resolveTypographyStyle(h.subtitleFontId || "xl", typographyPresets)}>
+                                <span>{t(h.subtitleEn || "Answer four campaign questions.", h.subtitleId || "Jawab empat pertanyaan kampanye.")}</span>
                             </h3>
                             <p className="aside-desc">
                                 <span>
@@ -274,7 +357,7 @@ export function SolutionFinderSection() {
                                             onClick={handleNext}
                                             disabled={!answers[step]}
                                         >
-                                            {step === QUESTIONS.length - 1
+                                            {step === activeQuestions.length - 1
                                                 ? t("See Recommendation →", "Lihat Rekomendasi →")
                                                 : t("Next →", "Lanjut →")}
                                         </button>
@@ -283,23 +366,37 @@ export function SolutionFinderSection() {
                             </>
                         ) : (
                             <div className="home-finder-result active">
-                                <div className="result-kicker">
-                                    <span>{t("RECOMMENDED SOLUTION", "SOLUSI DIREKOMENDASIKAN")}</span>
-                                </div>
-                                <h3 className="result-title">{locale === "id" ? result.titleId : result.titleEn}</h3>
-                                <p className="result-desc">{locale === "id" ? result.descId : result.descEn}</p>
-                                <div className="result-meta-grid">
-                                    <span className="result-meta-pill">{locale === "id" ? result.roleId : result.roleEn}</span>
-                                    <span className="result-meta-pill">{locale === "id" ? result.envId : result.envEn}</span>
-                                    <span className="result-meta-pill">{locale === "id" ? result.formatId : result.formatEn}</span>
-                                </div>
-                                <div className="result-actions">
-                                    <a className="finder-result-btn" href="#solutions">
-                                        <span>{t("Explore This Solution →", "Lihat Solusi Ini →")}</span>
-                                    </a>
-                                    <button type="button" className="finder-recalculate-btn" onClick={handleRestart}>
-                                        <span>← {t("Change Answers", "Ubah Pilihan")}</span>
-                                    </button>
+                                <div className="result-layout">
+                                    <div className="result-content-col">
+                                        <div className="result-kicker">
+                                            <span>{t("RECOMMENDED SOLUTION", "SOLUSI DIREKOMENDASIKAN")}</span>
+                                        </div>
+                                        <h3 className="result-title">{locale === "id" ? result.titleId : result.titleEn}</h3>
+                                        <p className="result-desc">{locale === "id" ? result.descId : result.descEn}</p>
+                                        <div className="result-meta-grid">
+                                            <span className="result-meta-pill">{locale === "id" ? result.roleId : result.roleEn}</span>
+                                            <span className="result-meta-pill">{locale === "id" ? result.envId : result.envEn}</span>
+                                            <span className="result-meta-pill">{locale === "id" ? result.formatId : result.formatEn}</span>
+                                        </div>
+                                        <div className="result-actions">
+                                            <a className="finder-result-btn" href={result.href}>
+                                                <span>{t("Explore This Solution →", "Lihat Solusi Ini →")}</span>
+                                            </a>
+                                            <button type="button" className="finder-recalculate-btn" onClick={handleRestart}>
+                                                <span>← {t("Change Answers", "Ubah Pilihan")}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="result-media-col">
+                                        <div className="result-media-card">
+                                            <img
+                                                src={result.imageUrl}
+                                                alt={locale === "id" ? result.titleId : result.titleEn}
+                                                className="result-media-img"
+                                            />
+                                            <span className="result-media-badge">{result.badge}</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         )}

@@ -3,23 +3,30 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node scripts/next-runtime.mjs dev",
+    "build": "node scripts/next-runtime.mjs build",
+    "start": "node scripts/next-runtime.mjs start",
+    "test:runtime": "node --test scripts/next-runtime.test.mjs",
     "lint": "eslint",
     "db:seed:solutions": "node prisma/seed-solutions.mjs"
   },
   "dependencies": {
+    "@ckeditor/ckeditor5-react": "^12.0.0",
     "@tailwindcss/typography": "^0.5.19",
+    "@types/three": "^0.187.0",
+    "ckeditor5": "^49.1.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.31.0",
+    "isomorphic-dompurify": "^3.19.0",
     "lucide-react": "^0.563.0",
+    "marked": "^18.3.0",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-markdown": "^10.1.0",
     "sharp": "^0.35.5",
-    "tailwind-merge": "^3.4.0"
+    "tailwind-merge": "^3.4.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@prisma/client": "^5.10.2",

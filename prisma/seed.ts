@@ -96,18 +96,18 @@ async function main() {
 
     // Seed Clients
     const clients = [
-        { name: "Tokopedia", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Tokopedia" },
-        { name: "Gojek", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Gojek" },
-        { name: "Traveloka", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Traveloka" },
-        { name: "Shopee", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Shopee" },
-        { name: "Samsung", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Samsung" },
-        { name: "BCA", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=BCA" },
-        { name: "Mandiri", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Mandiri" },
-        { name: "Telkomsel", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Telkomsel" },
-        { name: "Indosat", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Indosat" },
-        { name: "Unilever", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Unilever" },
-        { name: "Danone", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Danone" },
-        { name: "Nestle", logoUrl: "https://placehold.co/200x80/202020/FFFFFF?text=Nestle" }
+        { name: "Tokopedia", logoUrl: "/assets/clients/tokopedia.svg" },
+        { name: "Gojek", logoUrl: "/assets/clients/gojek.svg" },
+        { name: "Traveloka", logoUrl: "/assets/clients/traveloka.png" },
+        { name: "Shopee", logoUrl: "/assets/clients/shopee.svg" },
+        { name: "Samsung", logoUrl: "/assets/clients/samsung.svg" },
+        { name: "BCA", logoUrl: "/assets/clients/bca.svg" },
+        { name: "Mandiri", logoUrl: "/assets/clients/mandiri.svg" },
+        { name: "Telkomsel", logoUrl: "/assets/clients/telkomsel.svg" },
+        { name: "Indosat", logoUrl: "/assets/clients/indosat.svg" },
+        { name: "Unilever", logoUrl: "/assets/clients/unilever.svg" },
+        { name: "Danone", logoUrl: "/assets/clients/danone.png" },
+        { name: "Nestle", logoUrl: "/assets/clients/nestle.svg" }
     ]
 
     for (const c of clients) {

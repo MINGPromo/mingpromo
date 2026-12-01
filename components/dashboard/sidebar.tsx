@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Settings, Layers, Star, Users, LogOut, FileText, UserCog, Image as ImageIcon, Home, Compass, HelpCircle } from "lucide-react";
+import { LayoutDashboard, Settings, Layers, Star, Users, LogOut, FileText, UserCog, Image as ImageIcon, Home, Compass, HelpCircle, Briefcase, Sparkles, Mail, Type, MonitorPlay } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/actions/auth";
 
@@ -12,13 +12,19 @@ const menuItems = [
     { name: "Landing Page", href: "/dashboard/landing", icon: Home },
     { name: "Solution Overview", href: "/dashboard/solution-overview", icon: Layers },
     { name: "Solution Pages", href: "/dashboard/solutions", icon: Compass },
+    { name: "Case Studies", href: "/dashboard/case-studies", icon: Briefcase },
+    { name: "Insight Overview", href: "/dashboard/insight-overview", icon: Sparkles },
+    { name: "Contact Us", href: "/dashboard/contact", icon: Mail },
     { name: "FAQ Manager", href: "/dashboard/faq", icon: HelpCircle },
     { name: "Media Library", href: "/dashboard/media", icon: ImageIcon },
     { name: "Services", href: "/dashboard/services", icon: Layers },
     { name: "Testimonials", href: "/dashboard/testimonials", icon: Star },
     { name: "Clients", href: "/dashboard/clients", icon: Users },
+    { name: "Our Client Page", href: "/dashboard/our-client", icon: Users },
     { name: "Blog", href: "/dashboard/blog", icon: FileText },
     { name: "Users", href: "/dashboard/users", icon: UserCog },
+    { name: "Typography", href: "/dashboard/typography", icon: Type },
+    { name: "Mockup Templates", href: "/dashboard/mockups", icon: MonitorPlay },
     { name: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 

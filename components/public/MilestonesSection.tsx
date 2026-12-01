@@ -2,35 +2,58 @@
 
 import React, { useState } from "react";
 import { useLanguage } from "./LanguageContext";
+import {
+    defaultLandingSectionHeaders,
+    type LandingSectionHeaderData,
+} from "@/lib/landing-section-defaults";
+import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
-interface MilestoneNode {
+export interface MilestoneNode {
+    id?: string;
     year: string;
     nameEn: string;
     nameId: string;
     descEn: string;
     descId: string;
-    img: string;
-    pos: "pos-below" | "pos-above";
+    imageUrl: string;
+    pos: string;
     isEndpoint?: boolean;
 }
 
 const MILESTONES: MilestoneNode[] = [
-    { year: "1999", nameEn: "Neon Box", nameId: "Neon Box", descEn: "Our First Step in Outdoor Visibility", descId: "Langkah Pertama Kami dalam Visibilitas Luar Ruang", img: "/assets/media/milestones/neonbox new.png", pos: "pos-below" },
-    { year: "2001", nameEn: "Mall Branding", nameId: "Mall Branding", descEn: "Bringing Brands Into Shopping Destinations", descId: "Menghadirkan Brand ke Berbagai Destinasi Belanja", img: "/assets/media/milestones/mall-branding.webp", pos: "pos-above" },
-    { year: "2005", nameEn: "Billboard", nameId: "Billboard", descEn: "Expanding Brand Visibility Across City Roads", descId: "Memperluas Visibilitas Brand di Ruas Jalan Utama Kota", img: "/assets/media/milestones/billboard.webp", pos: "pos-below" },
-    { year: "2010", nameEn: "Airport Videotron", nameId: "Airport Videotron", descEn: "Introducing Digital Advertising to Airport Environments", descId: "Menghadirkan Periklanan Digital ke Lingkungan Bandara", img: "/assets/media/milestones/airport.png", pos: "pos-above" },
-    { year: "2014", nameEn: "The First LED Banner", nameId: "The First LED Banner", descEn: "Pioneering Suspended Digital Displays in Atriums", descId: "Mempelopori Layar Digital Gantung di Atrium", img: "/assets/media/milestones/the-first-led-banner.webp", pos: "pos-below" },
-    { year: "2017", nameEn: "Mobile LED", nameId: "Mobile LED", descEn: "Taking Campaigns Directly to Audience Routes", descId: "Membawa Kampanye Langsung ke Rute Audiens", img: "/assets/media/milestones/mobile-led.webp", pos: "pos-above" },
-    { year: "2020", nameEn: "Mobile Showcase", nameId: "Mobile Showcase", descEn: "Creating Moving Display Environments", descId: "Menciptakan Ruang Display Bergerak Interaktif", img: "/assets/media/milestones/mobile-showcase.webp", pos: "pos-below" },
-    { year: "2022", nameEn: "Mobile Stage", nameId: "Mobile Stage", descEn: "Instant Event Capabilities Wherever Audiences Gather", descId: "Kapabilitas Panggung Instan di Titik Kumpul Audiens", img: "/assets/media/milestones/mobile-stage.webp", pos: "pos-above" },
-    { year: "2025", nameEn: "Mobile Transformer", nameId: "Mobile Transformer", descEn: "Transforming Spaces into Brand Experiences", descId: "Mengubah Ruang Terbuka Menjadi Pengalaman Brand", img: "/assets/media/milestones/mobile-transformers.webp", pos: "pos-below" },
-    { year: "2026", nameEn: "The Next Chapter", nameId: "Babak Berikutnya", descEn: "Continuing to Expand What's Possible in OOH Advertising", descId: "Terus Memperluas Batas Kemungkinan dalam Periklanan OOH", img: "/assets/media/milestones/mobile-transformers.webp", pos: "pos-above", isEndpoint: true },
+    { year: "1999", nameEn: "Neon Box", nameId: "Neon Box", descEn: "Our First Step in Outdoor Visibility", descId: "Langkah Pertama Kami dalam Visibilitas Luar Ruang", imageUrl: "/assets/media/milestones/neonbox new.png", pos: "pos-below" },
+    { year: "2001", nameEn: "Mall Branding", nameId: "Mall Branding", descEn: "Bringing Brands Into Shopping Destinations", descId: "Menghadirkan Brand ke Berbagai Destinasi Belanja", imageUrl: "/assets/media/milestones/mall-branding.webp", pos: "pos-above" },
+    { year: "2005", nameEn: "Billboard", nameId: "Billboard", descEn: "Expanding Brand Visibility Across City Roads", descId: "Memperluas Visibilitas Brand di Ruas Jalan Utama Kota", imageUrl: "/assets/media/milestones/billboard.webp", pos: "pos-below" },
+    { year: "2010", nameEn: "Airport Videotron", nameId: "Airport Videotron", descEn: "Introducing Digital Advertising to Airport Environments", descId: "Menghadirkan Periklanan Digital ke Lingkungan Bandara", imageUrl: "/assets/media/milestones/airport.png", pos: "pos-above" },
+    { year: "2014", nameEn: "The First LED Banner", nameId: "The First LED Banner", descEn: "Pioneering Suspended Digital Displays in Atriums", descId: "Mempelopori Layar Digital Gantung di Atrium", imageUrl: "/assets/media/milestones/the-first-led-banner.webp", pos: "pos-below" },
+    { year: "2017", nameEn: "Mobile LED", nameId: "Mobile LED", descEn: "Taking Campaigns Directly to Audience Routes", descId: "Membawa Kampanye Langsung ke Rute Audiens", imageUrl: "/assets/media/milestones/mobile-led.webp", pos: "pos-above" },
+    { year: "2020", nameEn: "Mobile Showcase", nameId: "Mobile Showcase", descEn: "Creating Moving Display Environments", descId: "Menciptakan Ruang Display Bergerak Interaktif", imageUrl: "/assets/media/milestones/mobile-showcase.webp", pos: "pos-below" },
+    { year: "2022", nameEn: "Mobile Stage", nameId: "Mobile Stage", descEn: "Instant Event Capabilities Wherever Audiences Gather", descId: "Kapabilitas Panggung Instan di Titik Kumpul Audiens", imageUrl: "/assets/media/milestones/mobile-stage.webp", pos: "pos-above" },
+    { year: "2025", nameEn: "Mobile Transformer", nameId: "Mobile Transformer", descEn: "Transforming Spaces into Brand Experiences", descId: "Mengubah Ruang Terbuka Menjadi Pengalaman Brand", imageUrl: "/assets/media/milestones/mobile-transformers.webp", pos: "pos-below" },
+    { year: "2026", nameEn: "The Next Chapter", nameId: "Babak Berikutnya", descEn: "Continuing to Expand What's Possible in OOH Advertising", descId: "Terus Memperluas Batas Kemungkinan dalam Periklanan OOH", imageUrl: "/assets/media/milestones/mobile-transformers.webp", pos: "pos-above", isEndpoint: true },
 ];
 
-export function MilestonesSection() {
-    const { locale, t } = useLanguage();
+export function MilestonesSection({
+    items,
+    header,
+    forcedLang,
+    typographyPresets = [],
+}: {
+    items?: MilestoneNode[];
+    header?: LandingSectionHeaderData | null;
+    forcedLang?: "en" | "id";
+    typographyPresets?: TypographyPresetItem[];
+}) {
+    const h = header ?? defaultLandingSectionHeaders.milestones;
+    const { locale: contextLocale, t: contextT } = useLanguage();
+    const locale = forcedLang ?? contextLocale;
+    const t = (en: string, id: string) => {
+        if (forcedLang) return forcedLang === "id" && id ? id : en;
+        return contextT(en, id);
+    };
+    const milestones = items && items.length > 0 ? items : MILESTONES;
     const [activeIndex, setActiveIndex] = useState(0);
-    const active = MILESTONES[activeIndex];
+    const active = milestones[activeIndex] ?? milestones[0];
 
     return (
         <section
@@ -44,13 +67,17 @@ export function MilestonesSection() {
                     <div className="ms-heading-center">
                         <div className="ms-eyebrow">
                             <span className="ms-yellow-dot" aria-hidden="true"></span>
-                            <span className="ms-eyebrow-text">{t("Our Journey", "Perjalanan Kami")}</span>
+                            <span className="ms-eyebrow-text" style={resolveTypographyStyle(h.eyebrowFontId || "xs", typographyPresets)}>
+                                {t(h.eyebrowEn || "Our Journey", h.eyebrowId || "Perjalanan Kami")}
+                            </span>
                         </div>
-                        <h2 className="ms-title">MILESTONES</h2>
-                        <p className="ms-subtitle">
+                        <h2 className="ms-title" style={resolveTypographyStyle(h.titleFontId || "2xl", typographyPresets)}>{t(h.titleEn || "MILESTONES", h.titleId || "MILESTONES")}</h2>
+                        <p className="ms-subtitle" style={resolveTypographyStyle(h.descFontId || "lg", typographyPresets)}>
                             {t(
-                                "From our first outdoor advertising formats to mobile media and experiential solutions, explore how MING Promotion's products have evolved to create new ways for brands to connect with audiences.",
-                                "Dari format iklan luar ruang pertama kami hingga media bergerak dan solusi eksperiensial, jelajahi bagaimana produk MING Promotion berevolusi menciptakan cara baru bagi brand untuk terhubung dengan audiens."
+                                h.descEn ||
+                                    "From our first outdoor advertising formats to mobile media and experiential solutions, explore how MING Promotion's products have evolved to create new ways for brands to connect with audiences.",
+                                h.descId ||
+                                    "Dari format iklan luar ruang pertama kami hingga media bergerak dan solusi eksperiensial, jelajahi bagaimana produk MING Promotion berevolusi menciptakan cara baru bagi brand untuk terhubung dengan audiens."
                             )}
                         </p>
                     </div>
@@ -62,7 +89,7 @@ export function MilestonesSection() {
                         <div className="ms-stage-media">
                             <img
                                 id="msStageImg"
-                                src={active.img}
+                                src={active.imageUrl}
                                 alt={`${active.year} ${active.nameEn}`}
                             />
                         </div>
@@ -94,8 +121,8 @@ export function MilestonesSection() {
                         <button
                             className="ms-mob-btn"
                             type="button"
-                            onClick={() => setActiveIndex((prev) => Math.min(MILESTONES.length - 1, prev + 1))}
-                            disabled={activeIndex === MILESTONES.length - 1}
+                            onClick={() => setActiveIndex((prev) => Math.min(milestones.length - 1, prev + 1))}
+                            disabled={activeIndex === milestones.length - 1}
                             aria-label="Next milestone"
                         >
                             &#8594;
@@ -104,7 +131,7 @@ export function MilestonesSection() {
 
                     <div className="ms-timeline-scroll" id="timelineTrack" tabIndex={0}>
                         <div className="ms-timeline-rail" role="tablist">
-                            {MILESTONES.map((item, idx) => {
+                            {milestones.map((item, idx) => {
                                 const isActive = idx === activeIndex;
                                 return (
                                     <button
