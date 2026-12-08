@@ -56,7 +56,7 @@ export function InsightOverviewView({
   forcedLang,
   hideChrome = false,
 }: InsightOverviewViewProps) {
-  const { t: contextT } = useLanguage();
+  const { t: contextT, localizePath } = useLanguage();
   const t = (en: string, id: string) => {
     if (forcedLang) return forcedLang === "id" && id ? id : en;
     return contextT(en, id);
@@ -154,7 +154,7 @@ export function InsightOverviewView({
           {filteredPosts.length > 0 ? (
             <div className="insight-grid">
               {filteredPosts.map((post) => (
-                <Link href={`/blog/${post.slug}`} className="insight-card" key={post.id}>
+                <Link href={localizePath(`/blog/${post.slug}`)} className="insight-card" key={post.id}>
                   <div className="insight-card-media">
                     <Image
                       src={post.coverImage || "/assets/media/eco-the-roadside.webp"}
@@ -217,7 +217,7 @@ export function InsightOverviewView({
                 "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
             )}
           </p>
-          <a href={overview.ctaButtonHref || "/#contact"} className="solution-button solution-button-yellow">
+          <a href={localizePath(overview.ctaButtonHref || "/#contact")} className="solution-button solution-button-yellow">
             {t(overview.ctaButtonLabelEn || "Request a Proposal >", overview.ctaButtonLabelId || "Minta Proposal >")}
           </a>
         </section>

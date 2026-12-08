@@ -31,6 +31,7 @@ import type { TypographyPresetItem } from "@/lib/typography-defaults";
 import type { MockupPresetItem } from "@/lib/mockup-defaults";
 import {
   createDefaultProductTemplate,
+  normalizeFilterGroup,
   type SolutionBenefitInput,
   type SolutionFaqCategoryInput,
   type SolutionFilterInput,
@@ -448,16 +449,71 @@ export function SolutionPageManager({
                 <FieldPair label="Judul Section" valueEn={page.productsTitleEn} valueId={page.productsTitleId} onChangeEn={(value) => setField("productsTitleEn", value)} onChangeId={(value) => setField("productsTitleId", value)} />
                 <FieldPair multiline label="Deskripsi Section" valueEn={page.productsDescriptionEn} valueId={page.productsDescriptionId} onChangeEn={(value) => setField("productsDescriptionEn", value)} onChangeId={(value) => setField("productsDescriptionId", value)} />
               </Panel>
-              <Panel title="Filters" description="Key dipakai pada field Filter Keys produk.">
-                {page.filters.map((item, index) => (
-                  <div key={item.id ?? `filter-${index}`} className="grid gap-3 rounded-xl border border-white/10 bg-black/30 p-4 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end">
-                    <TextField label="Key" value={item.key} onChange={(value) => setField("filters", page.filters.map((entry, itemIndex) => itemIndex === index ? { ...entry, key: value } : entry))} />
-                    <TextField label="Label EN" value={item.labelEn} onChange={(value) => setField("filters", page.filters.map((entry, itemIndex) => itemIndex === index ? { ...entry, labelEn: value } : entry))} />
-                    <TextField label="Label ID" value={item.labelId} onChange={(value) => setField("filters", page.filters.map((entry, itemIndex) => itemIndex === index ? { ...entry, labelId: value } : entry))} />
-                    <ItemActions index={index} total={page.filters.length} onMove={(from, to) => setField("filters", moveItem(page.filters, from, to))} onRemove={() => setField("filters", page.filters.filter((_, itemIndex) => itemIndex !== index))} />
-                  </div>
-                ))}
-                <button type="button" onClick={() => setField("filters", [...page.filters, { key: "new-filter", labelEn: "New Filter", labelId: "Filter Baru" } satisfies SolutionFilterInput])} className="inline-flex items-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-2.5 text-sm text-gray-300 hover:border-brand hover:text-brand"><Plus className="h-4 w-4" /> Tambah Filter</button>
+              <Panel title="Filters" description="Pisahkan filter Lokasi / Kota (pill di kiri) dan Jenis Media (dropdown di kanan).">
+                {page.filters.map((item, index) => {
+                  const group = normalizeFilterGroup(item.group);
+                  return (
+                    <div key={item.id ?? `filter-${index}`} className="grid gap-3 rounded-xl border border-white/10 bg-black/30 p-4 md:grid-cols-[170px_1fr_1fr_1fr_auto] md:items-end">
+                      <label className="block space-y-1.5">
+                        <span className="text-xs font-medium text-gray-300">Tipe Filter</span>
+                        <select
+                          value={group}
+                          onChange={(event) =>
+                            setField(
+                              "filters",
+                              page.filters.map((entry, itemIndex) =>
+                                itemIndex === index ? { ...entry, group: event.target.value } : entry
+                              )
+                            )
+                          }
+                          className="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus:border-brand"
+                        >
+                          <option value="location">Lokasi / Kota (Pill)</option>
+                          <option value="media">Jenis Media (Dropdown)</option>
+                        </select>
+                      </label>
+                      <TextField label="Key" value={item.key} onChange={(value) => setField("filters", page.filters.map((entry, itemIndex) => itemIndex === index ? { ...entry, key: value } : entry))} />
+                      <TextField label="Label EN" value={item.labelEn} onChange={(value) => setField("filters", page.filters.map((entry, itemIndex) => itemIndex === index ? { ...entry, labelEn: value } : entry))} />
+                      <TextField label="Label ID" value={item.labelId} onChange={(value) => setField("filters", page.filters.map((entry, itemIndex) => itemIndex === index ? { ...entry, labelId: value } : entry))} />
+                      <ItemActions index={index} total={page.filters.length} onMove={(from, to) => setField("filters", moveItem(page.filters, from, to))} onRemove={() => setField("filters", page.filters.filter((_, itemIndex) => itemIndex !== index))} />
+                    </div>
+                  );
+                })}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setField("filters", [...page.filters, { key: "new-location", labelEn: "New Location", labelId: "Lokasi Baru", group: "location" } satisfies SolutionFilterInput])}
+                    className="inline-flex items-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-2 text-sm text-gray-300 hover:border-brand hover:text-brand"
+                  >
+                    <Plus className="h-4 w-4" /> Tambah Filter
+                  </button>
+                  {[
+                    { key: "jakarta", labelEn: "Jakarta", labelId: "Jakarta", group: "location" },
+                    { key: "bekasi", labelEn: "Bekasi", labelId: "Bekasi", group: "location" },
+                    { key: "surabaya", labelEn: "Surabaya", labelId: "Surabaya", group: "location" },
+                    { key: "digital", labelEn: "Digital", labelId: "Digital", group: "media" },
+                    { key: "static", labelEn: "Static", labelId: "Statis", group: "media" },
+                  ].map((preset) => {
+                    const exists = page.filters.some((f) => f.key.trim().toLowerCase() === preset.key);
+                    return (
+                      <button
+                        key={preset.key}
+                        type="button"
+                        disabled={exists}
+                        onClick={() => setField("filters", [...page.filters, preset satisfies SolutionFilterInput])}
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                          exists
+                            ? "border border-white/10 bg-white/5 text-zinc-500 cursor-not-allowed"
+                            : preset.group === "media"
+                              ? "border border-[#ffcf00]/30 bg-[#ffcf00]/10 text-[#ffcf00] hover:bg-[#ffcf00]/20"
+                              : "border border-[#00b2be]/30 bg-[#00b2be]/10 text-[#00b2be] hover:bg-[#00b2be]/20"
+                        }`}
+                      >
+                        <Plus className="h-3 w-3" /> {preset.labelEn}
+                      </button>
+                    );
+                  })}
+                </div>
               </Panel>
             </div>
           )}
@@ -647,44 +703,71 @@ export function SolutionPageManager({
                       <div className="grid gap-4 md:grid-cols-2"><TextField label="Image URL" value={item.imageUrl} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageUrl: value } : entry))} /><TextField label="Target URL" value={item.href} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, href: value } : entry))} /></div>
                       <FieldPair label="Image Alt" valueEn={item.imageAltEn} valueId={item.imageAltId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageAltEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageAltId: value } : entry))} />
                       <div className="grid gap-4 md:grid-cols-2">
-                        <div className="space-y-2">
+                        <div className="space-y-2.5">
                           <span className="text-sm font-medium text-gray-300">Filter Keys</span>
                           {page.filters.length === 0 ? (
                             <p className="rounded-xl border border-dashed border-white/10 bg-black/20 px-3 py-2.5 text-xs text-gray-400">
                               Tambahkan Filter pada panel Filters di atas terlebih dahulu.
                             </p>
                           ) : (
-                            <div className="flex flex-wrap gap-2 rounded-xl border border-white/10 bg-black/30 p-3">
-                              {page.filters.map((filter) => {
-                                const normalizedFilterKey = filter.key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
+                            <div className="space-y-3 rounded-xl border border-white/10 bg-black/30 p-3">
+                              {[
+                                {
+                                  group: "location" as const,
+                                  heading: "Kategori Lokasi / Kota",
+                                  emptyHint: "Belum ada filter lokasi.",
+                                  activeClass: "bg-[#00b2be] text-white shadow-sm",
+                                },
+                                {
+                                  group: "media" as const,
+                                  heading: "Jenis Media (Digital / Static)",
+                                  emptyHint: "Belum ada filter jenis media.",
+                                  activeClass: "bg-[#ffcf00] text-zinc-950 shadow-sm",
+                                },
+                              ].map(({ group, heading, emptyHint, activeClass }) => {
+                                const groupFilters = page.filters.filter((f) => normalizeFilterGroup(f.group) === group);
                                 const currentKeys = item.filterKeys.split(/[\s,]+/).map((k) => k.trim()).filter(Boolean);
-                                const isSelected = currentKeys.includes(normalizedFilterKey) || currentKeys.includes(filter.key.trim());
                                 return (
-                                  <button
-                                    key={filter.id ?? filter.key}
-                                    type="button"
-                                    onClick={() => {
-                                      const targetKey = normalizedFilterKey || filter.key.trim();
-                                      const nextKeys = isSelected
-                                        ? currentKeys.filter((k) => k !== targetKey && k !== filter.key.trim())
-                                        : [...new Set([...currentKeys, targetKey])];
-                                      setField(
-                                        "products",
-                                        page.products.map((entry, itemIndex) =>
-                                          itemIndex === index ? { ...entry, filterKeys: nextKeys.join(" ") } : entry
-                                        )
-                                      );
-                                    }}
-                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                                      isSelected
-                                        ? "bg-[#00b2be] text-white shadow-sm"
-                                        : "border border-white/15 bg-black/40 text-gray-300 hover:border-white/30 hover:text-white"
-                                    }`}
-                                  >
-                                    {isSelected && <Check className="h-3 w-3" />}
-                                    <span>{filter.labelEn || filter.key}</span>
-                                    <span className="opacity-60 font-mono text-[10px]">({filter.key})</span>
-                                  </button>
+                                  <div key={group} className="space-y-1.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{heading}</p>
+                                    {groupFilters.length === 0 ? (
+                                      <p className="text-xs text-zinc-500">{emptyHint}</p>
+                                    ) : (
+                                      <div className="flex flex-wrap gap-2">
+                                        {groupFilters.map((filter) => {
+                                          const normalizedFilterKey = filter.key.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
+                                          const isSelected = currentKeys.includes(normalizedFilterKey) || currentKeys.includes(filter.key.trim());
+                                          return (
+                                            <button
+                                              key={filter.id ?? filter.key}
+                                              type="button"
+                                              onClick={() => {
+                                                const targetKey = normalizedFilterKey || filter.key.trim();
+                                                const nextKeys = isSelected
+                                                  ? currentKeys.filter((k) => k !== targetKey && k !== filter.key.trim())
+                                                  : [...new Set([...currentKeys, targetKey])];
+                                                setField(
+                                                  "products",
+                                                  page.products.map((entry, itemIndex) =>
+                                                    itemIndex === index ? { ...entry, filterKeys: nextKeys.join(" ") } : entry
+                                                  )
+                                                );
+                                              }}
+                                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                                                isSelected
+                                                  ? activeClass
+                                                  : "border border-white/15 bg-black/40 text-gray-300 hover:border-white/30 hover:text-white"
+                                              }`}
+                                            >
+                                              {isSelected && <Check className="h-3 w-3" />}
+                                              <span>{filter.labelEn || filter.key}</span>
+                                              <span className="opacity-60 font-mono text-[10px]">({filter.key})</span>
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    )}
+                                  </div>
                                 );
                               })}
                               {(() => {
@@ -696,26 +779,31 @@ export function SolutionPageManager({
                                 );
                                 const currentKeys = item.filterKeys.split(/[\s,]+/).map((k) => k.trim()).filter(Boolean);
                                 const orphanKeys = currentKeys.filter((k) => !validKeys.has(k));
-                                return orphanKeys.map((orphan) => (
-                                  <button
-                                    key={orphan}
-                                    type="button"
-                                    title="Key tidak ada di Filters, klik untuk hapus"
-                                    onClick={() => {
-                                      const nextKeys = currentKeys.filter((k) => k !== orphan);
-                                      setField(
-                                        "products",
-                                        page.products.map((entry, itemIndex) =>
-                                          itemIndex === index ? { ...entry, filterKeys: nextKeys.join(" ") } : entry
-                                        )
-                                      );
-                                    }}
-                                    className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs text-amber-300 hover:bg-amber-500/25"
-                                  >
-                                    <span>{orphan}</span>
-                                    <span className="text-[10px]">×</span>
-                                  </button>
-                                ));
+                                if (orphanKeys.length === 0) return null;
+                                return (
+                                  <div className="flex flex-wrap gap-2 pt-1 border-t border-white/10">
+                                    {orphanKeys.map((orphan) => (
+                                      <button
+                                        key={orphan}
+                                        type="button"
+                                        title="Key tidak ada di Filters, klik untuk hapus"
+                                        onClick={() => {
+                                          const nextKeys = currentKeys.filter((k) => k !== orphan);
+                                          setField(
+                                            "products",
+                                            page.products.map((entry, itemIndex) =>
+                                              itemIndex === index ? { ...entry, filterKeys: nextKeys.join(" ") } : entry
+                                            )
+                                          );
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs text-amber-300 hover:bg-amber-500/25"
+                                      >
+                                        <span>{orphan}</span>
+                                        <span className="text-[10px]">×</span>
+                                      </button>
+                                    ))}
+                                  </div>
+                                );
                               })()}
                             </div>
                           )}

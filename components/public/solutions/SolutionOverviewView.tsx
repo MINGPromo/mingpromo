@@ -50,7 +50,7 @@ export function SolutionOverviewView({
   hideChrome?: boolean;
   typographyPresets?: TypographyPresetItem[];
 }) {
-  const { t: contextT } = useLanguage();
+  const { t: contextT, localizePath } = useLanguage();
   const t = (english: string, indonesian: string) => {
     if (forcedLang) return forcedLang === "id" && indonesian ? indonesian : english;
     return contextT(english, indonesian);
@@ -60,12 +60,19 @@ export function SolutionOverviewView({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const dragState = useRef({ active: false, moved: false, startX: 0, scrollLeft: 0 });
+  const programmaticScrollTimer = useRef<number | null>(null);
+  const isProgrammaticScroll = useRef(false);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
     const card = cardRefs.current[initialIndex];
     if (!scroller || !card) return;
+    isProgrammaticScroll.current = true;
     scroller.scrollLeft = card.offsetLeft - (scroller.clientWidth - card.clientWidth) / 2;
+    const timer = window.setTimeout(() => {
+      isProgrammaticScroll.current = false;
+    }, 100);
+    return () => window.clearTimeout(timer);
   }, [initialIndex]);
 
   const introParagraphs = useMemo(
@@ -89,11 +96,20 @@ export function SolutionOverviewView({
     const scroller = scrollerRef.current;
     const card = cardRefs.current[index];
     if (!scroller || !card) return;
+    isProgrammaticScroll.current = true;
+    if (programmaticScrollTimer.current !== null) {
+      window.clearTimeout(programmaticScrollTimer.current);
+    }
+    programmaticScrollTimer.current = window.setTimeout(() => {
+      isProgrammaticScroll.current = false;
+      programmaticScrollTimer.current = null;
+    }, 600);
     const offset = card.offsetLeft - (scroller.clientWidth - card.clientWidth) / 2;
     scroller.scrollTo({ left: offset, behavior: "smooth" });
   };
 
   const updateActiveCardOnScroll = () => {
+    if (isProgrammaticScroll.current) return;
     const scroller = scrollerRef.current;
     if (!scroller || cards.length === 0) return;
 
@@ -188,13 +204,6 @@ export function SolutionOverviewView({
 
         {/* SECTION WHAT WE DO: Aligned to Figma */}
         <section className="solution-overview-intro" aria-labelledby="solution-intro-title">
-          {/* BADGE "What We Do" (Figma: Prominent Teal Pill) */}
-          <div className="solution-overview-intro-badge-row">
-            <span className="solution-overview-label">
-              {t(overview.introEyebrowEn || "What We Do", overview.introEyebrowId || "Yang Kami Lakukan")}
-            </span>
-          </div>
-
           <div className="solution-overview-intro-grid">
             {/* LEFT COLUMN: Headings with yellow pills */}
             <div className="solution-overview-intro-heading">
@@ -251,7 +260,7 @@ export function SolutionOverviewView({
               {cards.map((card, index) => (
                 <Link
                   ref={(node) => { cardRefs.current[index] = node; }}
-                  href={`/solutions/${card.slug}`}
+                  href={localizePath(`/solutions/${card.slug}`)}
                   className={`solution-overview-layer-card${index === activeIndex ? " is-active" : ""}`}
                   key={card.slug}
                   aria-current={index === activeIndex ? "true" : undefined}
@@ -299,7 +308,7 @@ export function SolutionOverviewView({
             )}
           </p>
           <div className="solution-overview-cta-actions">
-            <a href={overview.ctaButtonHref || "/#contact"} className="solution-button solution-button-yellow">
+            <a href={localizePath(overview.ctaButtonHref || "/#contact")} className="solution-button solution-button-yellow">
               {t(overview.ctaButtonLabelEn || "Request a Proposal >", overview.ctaButtonLabelId || "Minta Proposal >")}
             </a>
           </div>

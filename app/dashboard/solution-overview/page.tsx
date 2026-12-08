@@ -16,6 +16,7 @@ export default async function SolutionOverviewDashboardPage() {
       where: { published: true },
       orderBy: [{ order: "asc" }, { badgeText: "asc" }],
       select: {
+        id: true,
         slug: true,
         badgeText: true,
         navLabelEn: true,

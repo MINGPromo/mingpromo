@@ -20,7 +20,7 @@ export type FooterLinks = {
 };
 
 export function SiteFooter({ solutionLinks, footerLinks }: { solutionLinks?: SolutionNavLink[]; footerLinks?: FooterLinks } = {}) {
-    const { t } = useLanguage();
+    const { t, localizePath } = useLanguage();
     const [email, setEmail] = useState("");
     const [subscribed, setSubscribed] = useState(false);
     const links = solutionLinks && solutionLinks.length > 0 ? solutionLinks : fallbackSolutions;
@@ -40,7 +40,7 @@ export function SiteFooter({ solutionLinks, footerLinks }: { solutionLinks?: Sol
                 <div className="footer-main-grid footer-grid">
                     {/* LEFT COLUMN: Brand Logo, Address, WhatsApp, Newsletter */}
                     <div className="footer-left-col footer-left">
-                        <Link href="/" className="footer-brand-logo footer-logo" aria-label="MING Media Promotion">
+                        <Link href={localizePath("/")} className="footer-brand-logo footer-logo" aria-label="MING Media Promotion">
                             <Image
                                 src="/assets/logos/ming-footer-logo.png"
                                 alt="MING Media Promotion"
@@ -98,7 +98,7 @@ export function SiteFooter({ solutionLinks, footerLinks }: { solutionLinks?: Sol
                                 {links.map((item) => (
                                     <li key={item.slug} className="solution-nav-item footer-solution-item">
                                         <Link 
-                                            href={hasPublishedLinks ? `/solutions/${item.slug}` : "/our-solution"}
+                                            href={localizePath(hasPublishedLinks ? `/solutions/${item.slug}` : "/our-solution")}
                                             className="solution-nav-title footer-solution-title"
                                         >
                                             <span className="solution-badge-text">{item.badgeText}</span>
@@ -115,10 +115,10 @@ export function SiteFooter({ solutionLinks, footerLinks }: { solutionLinks?: Sol
                         <div className="footer-nav-col footer-col">
                             <h4>{t("RESOURCES", "SUMBER DAYA")}</h4>
                             <ul>
-                                <li><Link href="/contact" className="footer-nav-link footer-link">{t("CONTACT US", "HUBUNGI KAMI")}</Link></li>
-                                <li><Link href="/#faq" className="footer-nav-link footer-link">{t("FAQ", "TANYA JAWAB")}</Link></li>
-                                {footerLinks?.careerUrl && <li><Link href={footerLinks.careerUrl} className="footer-nav-link footer-link">{t("CAREER", "KARIER")}</Link></li>}
-                                {footerLinks?.sitemapUrl && <li><Link href={footerLinks.sitemapUrl} className="footer-nav-link footer-link">{t("SITEMAP", "PETA SITUS")}</Link></li>}
+                                <li><Link href={localizePath("/contact")} className="footer-nav-link footer-link">{t("CONTACT US", "HUBUNGI KAMI")}</Link></li>
+                                <li><Link href={localizePath("/#faq")} className="footer-nav-link footer-link">{t("FAQ", "TANYA JAWAB")}</Link></li>
+                                {footerLinks?.careerUrl && <li><Link href={localizePath(footerLinks.careerUrl)} className="footer-nav-link footer-link">{t("CAREER", "KARIER")}</Link></li>}
+                                {footerLinks?.sitemapUrl && <li><Link href={localizePath(footerLinks.sitemapUrl)} className="footer-nav-link footer-link">{t("SITEMAP", "PETA SITUS")}</Link></li>}
                             </ul>
                         </div>
 

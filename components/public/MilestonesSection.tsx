@@ -65,7 +65,7 @@ export function MilestonesSection({
             <div className="milestones-inner-container">
                 <div className="ms-header">
                     <div className="ms-heading-center">
-                        <div className="ms-eyebrow">
+                        <div className="ms-eyebrow" style={resolveTypographyStyle(h.eyebrowFontId || "xs", typographyPresets)}>
                             <span className="ms-yellow-dot" aria-hidden="true"></span>
                             <span className="ms-eyebrow-text" style={resolveTypographyStyle(h.eyebrowFontId || "xs", typographyPresets)}>
                                 {t(h.eyebrowEn || "Our Journey", h.eyebrowId || "Perjalanan Kami")}

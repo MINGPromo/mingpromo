@@ -24,6 +24,7 @@ import { FontPresetSelect } from "@/components/dashboard/font-preset-select";
 import type { TypographyPresetItem } from "@/lib/typography-defaults";
 
 type OverviewCard = {
+  id?: string;
   slug: string;
   badgeText: string;
   navLabelEn: string;
@@ -144,9 +145,11 @@ export function SolutionOverviewEditor({
 }) {
   const router = useRouter();
   const [data, setData] = useState(initial);
+  const [layerCards, setLayerCards] = useState<OverviewCard[]>(cards);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [mediaOpen, setMediaOpen] = useState(false);
+  const [uploadingCardIndex, setUploadingCardIndex] = useState<number | null>(null);
+  const [mediaTarget, setMediaTarget] = useState<{ type: "hero" } | { type: "card"; index: number } | null>(null);
   const [livePreviewOpen, setLivePreviewOpen] = useState(true);
   const [locale, setLocale] = useState<"en" | "id">("en");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
@@ -193,10 +196,31 @@ export function SolutionOverviewEditor({
     }
   };
 
+  const uploadCardImage = async (index: number, file: File) => {
+    setUploadingCardIndex(index);
+    setNotice(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("customName", `solution-card-${layerCards[index]?.slug || index + 1}`);
+      const url = await uploadImage(form);
+      setLayerCards((prev) =>
+        prev.map((c, i) => (i === index ? { ...c, heroImage: url } : c))
+      );
+    } catch (error) {
+      setNotice({
+        type: "error",
+        message: error instanceof Error ? error.message : "Upload foto kartu gagal.",
+      });
+    } finally {
+      setUploadingCardIndex(null);
+    }
+  };
+
   const save = async () => {
     setSaving(true);
     setNotice(null);
-    const result = await saveSolutionOverview(data);
+    const result = await saveSolutionOverview(data, layerCards);
     setSaving(false);
     if (!result.success) return setNotice({ type: "error", message: result.error });
     setNotice({ type: "success", message: "Overview solution berhasil disimpan." });
@@ -357,7 +381,7 @@ export function SolutionOverviewEditor({
               </label>
               <button
                 type="button"
-                onClick={() => setMediaOpen(true)}
+                onClick={() => setMediaTarget({ type: "hero" })}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#00b2be]/40 bg-[#00b2be]/15 px-4 py-2.5 text-sm font-semibold text-[#00b2be] hover:bg-[#00b2be] hover:text-white transition-colors"
               >
                 <ImageIcon className="h-4 w-4" />
@@ -403,7 +427,7 @@ export function SolutionOverviewEditor({
           <CollapsibleSection
             number={3}
             title="Five Connection Layers"
-            description="Konten pembuka carousel. Gambar dan H3 kartu diedit dari Solution Pages."
+            description="Kelola 5 kartu solusi (headline EN/ID & foto latar) pada carousel /our-solution."
             isOpen={Boolean(openSections[3])}
             isActive={activeSection.selector === ".solution-overview-layers"}
             onToggle={() => toggleSection(3)}
@@ -415,29 +439,128 @@ export function SolutionOverviewEditor({
               )
             }
           >
-            <Pair
-              label="Section Label"
-              data={data}
-              setData={setData}
-              keyEn="layersEyebrowEn"
-              keyId="layersEyebrowId"
-            />
-            <Pair
-              label="Judul"
-              data={data}
-              setData={setData}
-              keyEn="layersTitleEn"
-              keyId="layersTitleId"
-              multiline
-            />
-            <Pair
-              label="Subheading"
-              data={data}
-              setData={setData}
-              keyEn="layersDescriptionEn"
-              keyId="layersDescriptionId"
-              multiline
-            />
+            <div className="space-y-4">
+              {layerCards.map((card, idx) => (
+                <div
+                  key={card.slug}
+                  className="rounded-xl border border-white/10 bg-black/35 p-4 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="rounded-lg border border-[#00b2be]/30 bg-[#00b2be]/15 px-2.5 py-1 text-[11px] font-bold text-[#00b2be]">
+                        Pilar #{idx + 1}
+                      </span>
+                      <span className="text-xs font-extrabold tracking-wide text-white uppercase">
+                        {card.badgeText}
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-mono text-gray-500">
+                      /solutions/{card.slug}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <label className="block space-y-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-400">
+                        Headline Kartu (EN)
+                      </span>
+                      <input
+                        type="text"
+                        value={card.overviewHeadlineEn || ""}
+                        onChange={(e) =>
+                          setLayerCards((prev) =>
+                            prev.map((c, i) =>
+                              i === idx ? { ...c, overviewHeadlineEn: e.target.value } : c
+                            )
+                          )
+                        }
+                        className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-brand focus:outline-none"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-brand">
+                        Headline Kartu (ID)
+                      </span>
+                      <input
+                        type="text"
+                        value={card.overviewHeadlineId || ""}
+                        onChange={(e) =>
+                          setLayerCards((prev) =>
+                            prev.map((c, i) =>
+                              i === idx ? { ...c, overviewHeadlineId: e.target.value } : c
+                            )
+                          )
+                        }
+                        className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-brand focus:outline-none"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/5 space-y-2">
+                    <span className="block text-[11px] font-medium text-gray-400">
+                      Foto Latar Belakang Kartu
+                    </span>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                      <div className="w-28 h-16 rounded-lg overflow-hidden border border-white/10 bg-black/60 shrink-0">
+                        {card.heroImage ? (
+                          <img
+                            src={card.heroImage}
+                            alt={card.badgeText}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[11px] text-gray-600">
+                            No Image
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 w-full space-y-2">
+                        <input
+                          type="text"
+                          value={card.heroImage || ""}
+                          onChange={(e) =>
+                            setLayerCards((prev) =>
+                              prev.map((c, i) =>
+                                i === idx ? { ...c, heroImage: e.target.value } : c
+                              )
+                            )
+                          }
+                          className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-mono text-gray-200 focus:border-brand focus:outline-none"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15">
+                            {uploadingCardIndex === idx ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <ImagePlus className="h-3.5 w-3.5 text-brand" />
+                            )}
+                            <span>{uploadingCardIndex === idx ? "Uploading..." : "Upload Foto Baru"}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) uploadCardImage(idx, file);
+                                e.target.value = "";
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setMediaTarget({ type: "card", index: idx })}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-white hover:border-brand"
+                          >
+                            <ImageIcon className="h-3.5 w-3.5 text-[#00b2be]" />
+                            Media Library
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </CollapsibleSection>
 
           <CollapsibleSection
@@ -633,7 +756,7 @@ export function SolutionOverviewEditor({
                 >
                   <SolutionOverviewView
                     overview={data}
-                    cards={cards}
+                    cards={layerCards}
                     solutionLinks={solutionLinks}
                     typographyPresets={typographyPresets}
                     forcedLang={locale}
@@ -647,12 +770,22 @@ export function SolutionOverviewEditor({
       </div>
 
       <MediaPickerModal
-        isOpen={mediaOpen}
-        title="Pilih Hero Image Solution Overview"
-        onClose={() => setMediaOpen(false)}
+        isOpen={mediaTarget !== null}
+        title={
+          mediaTarget?.type === "card"
+            ? `Pilih Foto Kartu ${layerCards[mediaTarget.index]?.badgeText || ""}`
+            : "Pilih Hero Image Solution Overview"
+        }
+        onClose={() => setMediaTarget(null)}
         onSelect={(url) => {
-          setData((prev) => ({ ...prev, heroImage: url }));
-          setMediaOpen(false);
+          if (mediaTarget?.type === "hero") {
+            setData((prev) => ({ ...prev, heroImage: url }));
+          } else if (mediaTarget?.type === "card") {
+            setLayerCards((prev) =>
+              prev.map((c, i) => (i === mediaTarget.index ? { ...c, heroImage: url } : c))
+            );
+          }
+          setMediaTarget(null);
         }}
       />
     </div>

@@ -78,7 +78,7 @@ export interface DbInsightPost {
 }
 
 export function InsightEditorialSection({ posts }: { posts?: DbInsightPost[] } = {}) {
-    const { locale, t } = useLanguage();
+    const { locale, t, localizePath } = useLanguage();
     const list: Array<InsightItem & { href: string }> =
         posts && posts.length > 0
             ? posts.map((post, idx) => ({
@@ -123,7 +123,7 @@ export function InsightEditorialSection({ posts }: { posts?: DbInsightPost[] } =
                             <h3 className="insight-featured-title" id="insightFeaturedTitle">
                                 {locale === "id" ? selected.titleId : selected.titleEn}
                             </h3>
-                            <Link href={selected.href} className="insight-pill-featured">
+                            <Link href={localizePath(selected.href)} className="insight-pill-featured">
                                 <span>{t("Read More", "Baca")}</span>
                                 <span className="pill-arrow" aria-hidden="true">&rarr;</span>
                             </Link>
@@ -162,7 +162,7 @@ export function InsightEditorialSection({ posts }: { posts?: DbInsightPost[] } =
                                         <p className="insight-item-desc">
                                             {locale === "id" ? item.descId : item.descEn}
                                         </p>
-                                        <Link href={item.href} className="insight-pill-outline">
+                                        <Link href={localizePath(item.href)} className="insight-pill-outline">
                                             <span>{t("Read More", "Selengkapnya")}</span>
                                             <span className="pill-arrow" aria-hidden="true">&rarr;</span>
                                         </Link>

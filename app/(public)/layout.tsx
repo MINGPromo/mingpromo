@@ -1,4 +1,5 @@
 import React from "react";
+import { headers } from "next/headers";
 import "@/styles/base.css";
 import "@/styles/header.css";
 import "@/styles/footer.css";
@@ -26,13 +27,16 @@ const INTRO_PREPAINT_SCRIPT = `
 })();
 `;
 
-export default function PublicLayout({
+export default async function PublicLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
+    const headerList = await headers();
+    const initialLocale = headerList.get("x-ming-locale") === "id" ? "id" : "en";
+
     return (
-        <LanguageProvider>
+        <LanguageProvider initialLocale={initialLocale}>
             <script dangerouslySetInnerHTML={{ __html: INTRO_PREPAINT_SCRIPT }} />
             <CinematicIntro />
             {children}

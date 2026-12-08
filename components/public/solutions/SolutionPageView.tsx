@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +8,12 @@ import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { useLanguage } from "@/components/public/LanguageContext";
 import { SolutionProductDetailView } from "@/components/public/solutions/SolutionProductDetailView";
-import type { SolutionNavLink, SolutionPageInput } from "@/lib/solution-types";
+import {
+  normalizeFilterGroup,
+  type SolutionFilterInput,
+  type SolutionNavLink,
+  type SolutionPageInput,
+} from "@/lib/solution-types";
 import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
 function HeroTitle({ value, style }: { value: string; style?: React.CSSProperties }) {
@@ -33,8 +38,11 @@ export function SolutionPageView({
   typographyPresets?: TypographyPresetItem[];
 }) {
   const router = useRouter();
-  const { t } = useLanguage();
-  const [activeFilter, setActiveFilter] = useState("all");
+  const { t, localizePath } = useLanguage();
+  const [activeLocation, setActiveLocation] = useState("all");
+  const [activeMediaType, setActiveMediaType] = useState("all");
+  const [mediaDropdownOpen, setMediaDropdownOpen] = useState(false);
+  const mediaDropdownRef = useRef<HTMLDivElement>(null);
   const [activeProductSlug, setActiveProductSlug] = useState<string | null>(initialProductSlug);
   const [activeFaqCategory, setActiveFaqCategory] = useState(page.faqCategories[0]?.key ?? "");
   const [openFaqId, setOpenFaqId] = useState<string | null>(page.faqCategories[0]?.items[0]?.id ?? null);
@@ -43,10 +51,48 @@ export function SolutionPageView({
     setActiveProductSlug(initialProductSlug);
   }, [initialProductSlug]);
 
+  useEffect(() => {
+    if (!mediaDropdownOpen) return;
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (mediaDropdownRef.current && !mediaDropdownRef.current.contains(event.target as Node)) {
+        setMediaDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMediaDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mediaDropdownOpen]);
+
   const activeFaq = page.faqCategories.find((category) => category.key === activeFaqCategory) ?? page.faqCategories[0];
+  const locationFilters = useMemo(
+    () => page.filters.filter((f) => normalizeFilterGroup(f.group) === "location"),
+    [page.filters],
+  );
+  const mediaFilters = useMemo(() => {
+    const defined = page.filters.filter((f) => normalizeFilterGroup(f.group) === "media");
+    if (defined.length > 0) return defined;
+    return [
+      { key: "digital", labelEn: "Digital", labelId: "Digital", group: "media" },
+      { key: "static", labelEn: "Static", labelId: "Statis", group: "media" },
+    ] satisfies SolutionFilterInput[];
+  }, [page.filters]);
   const products = useMemo(
-    () => page.products.filter((product) => activeFilter === "all" || product.filterKeys.split(/\s+/).includes(activeFilter)),
-    [activeFilter, page.products],
+    () =>
+      page.products.filter((product) => {
+        const keys = product.filterKeys.split(/[\s,]+/).filter(Boolean);
+        const matchesLocation = activeLocation === "all" || keys.includes(activeLocation);
+        const matchesMedia = activeMediaType === "all" || keys.includes(activeMediaType);
+        return matchesLocation && matchesMedia;
+      }),
+    [activeLocation, activeMediaType, page.products],
   );
 
   const introBody = t(page.introBodyEn, page.introBodyId).split(/\n\s*\n/).filter(Boolean);
@@ -56,17 +102,17 @@ export function SolutionPageView({
     if (initialProductSlug) return;
     const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
     if (hash && page.products.some((product) => product.slug === hash)) {
-      router.replace(`/solutions/${page.slug}/${encodeURIComponent(hash)}`);
+      router.replace(localizePath(`/solutions/${page.slug}/${encodeURIComponent(hash)}`));
     }
-  }, [initialProductSlug, page.products, page.slug, router]);
+  }, [initialProductSlug, localizePath, page.products, page.slug, router]);
 
   const selectProduct = (slug: string) => {
     if (!slug) return;
-    router.push(`/solutions/${page.slug}/${encodeURIComponent(slug)}`);
+    router.push(localizePath(`/solutions/${page.slug}/${encodeURIComponent(slug)}`));
   };
 
   const backToSolution = () => {
-    router.push(`/solutions/${page.slug}`);
+    router.push(localizePath(`/solutions/${page.slug}`));
   };
 
   return (
@@ -99,19 +145,19 @@ export function SolutionPageView({
             <div className="solution-hero-overlay" aria-hidden="true" />
             <div className="solution-hero-content">
               <nav className="solution-breadcrumb" aria-label="Breadcrumb">
-                <Link href="/">{t("HOME", "BERANDA")}</Link>
+                <Link href={localizePath("/")}>{t("HOME", "BERANDA")}</Link>
                 <span className="solution-breadcrumb-separator">/</span>
-                <Link href="/our-solution">{t("OUR SOLUTION", "SOLUSI KAMI")}</Link>
+                <Link href={localizePath("/our-solution")}>{t("OUR SOLUTION", "SOLUSI KAMI")}</Link>
                 <span className="solution-breadcrumb-separator">/</span>
                 <span className="solution-breadcrumb-current">{page.badgeText || "THE ROADSIDE"}</span>
               </nav>
               <HeroTitle value={t(page.heroTitleEn, page.heroTitleId)} style={resolveTypographyStyle(page.heroTitleFontId || "3xl", typographyPresets)} />
               <p style={resolveTypographyStyle(page.heroDescFontId || "lg", typographyPresets)}>{t(page.heroDescriptionEn, page.heroDescriptionId)}</p>
               <div className="solution-hero-actions">
-                <a href={page.primaryCtaHref || "#products"} className="solution-button solution-button-teal">
+                <a href={localizePath(page.primaryCtaHref || "#products")} className="solution-button solution-button-teal">
                   {t(page.primaryCtaLabelEn, page.primaryCtaLabelId) || "EXPLORE MEDIA"}
                 </a>
-                <a href={page.secondaryCtaHref || "/#contact"} className="solution-button solution-button-ghost">
+                <a href={localizePath(page.secondaryCtaHref || "/#contact")} className="solution-button solution-button-ghost">
                   {t(page.secondaryCtaLabelEn, page.secondaryCtaLabelId) || "PLAN YOUR CAMPAIGN"}
                 </a>
               </div>
@@ -168,25 +214,71 @@ export function SolutionPageView({
               <p>{t(page.productsDescriptionEn, page.productsDescriptionId)}</p>
             </div>
 
-            {page.filters.length > 0 && (
+            {(page.filters.length > 0 || page.products.length > 0) && (
               <div className="solution-filter-row">
                 <div className="solution-filter-pills" role="group" aria-label={t("Filter locations", "Filter lokasi")}>
-                  <button type="button" className={activeFilter === "all" ? "active" : ""} onClick={() => setActiveFilter("all")}>
+                  <button type="button" className={activeLocation === "all" ? "active" : ""} onClick={() => setActiveLocation("all")}>
                     {t("All Locations", "Semua Lokasi")}
                   </button>
-                  {page.filters.map((filter) => (
-                    <button type="button" key={filter.id ?? filter.key} className={activeFilter === filter.key ? "active" : ""} onClick={() => setActiveFilter(filter.key)}>
+                  {locationFilters.map((filter) => (
+                    <button type="button" key={filter.id ?? filter.key} className={activeLocation === filter.key ? "active" : ""} onClick={() => setActiveLocation(filter.key)}>
                       {t(filter.labelEn, filter.labelId)}
                     </button>
                   ))}
                 </div>
-                <label className="solution-filter-select">
-                  <span className="sr-only">{t("Media type", "Jenis media")}</span>
-                  <select value={activeFilter} onChange={(event) => setActiveFilter(event.target.value)}>
-                    <option value="all">{t("All Media Types ▾", "Semua Jenis Media ▾")}</option>
-                    {page.filters.map((filter) => <option value={filter.key} key={filter.id ?? filter.key}>{t(filter.labelEn, filter.labelId)}</option>)}
-                  </select>
-                </label>
+                <div className={`solution-filter-dropdown${mediaDropdownOpen ? " is-open" : ""}`} ref={mediaDropdownRef}>
+                  <button
+                    type="button"
+                    className={`solution-filter-dropdown-trigger${activeMediaType !== "all" ? " is-filtered" : ""}`}
+                    aria-haspopup="listbox"
+                    aria-expanded={mediaDropdownOpen}
+                    aria-label={t("Media type", "Jenis media")}
+                    onClick={() => setMediaDropdownOpen((open) => !open)}
+                  >
+                    <span>
+                      {(() => {
+                        const selected = mediaFilters.find((f) => f.key === activeMediaType);
+                        return selected ? t(selected.labelEn, selected.labelId) : t("All Media Types", "Semua Jenis Media");
+                      })()}
+                    </span>
+                    <svg className="solution-filter-dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                  {mediaDropdownOpen && (
+                    <div className="solution-filter-dropdown-menu" role="listbox" aria-label={t("Media type", "Jenis media")}>
+                      {[
+                        { key: "all", label: t("All Media Types", "Semua Jenis Media") },
+                        ...mediaFilters.map((filter) => ({
+                          key: filter.key,
+                          label: t(filter.labelEn, filter.labelId),
+                        })),
+                      ].map((option) => {
+                        const isSelected = activeMediaType === option.key;
+                        return (
+                          <button
+                            key={option.key}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            className={`solution-filter-dropdown-item${isSelected ? " active" : ""}`}
+                            onClick={() => {
+                              setActiveMediaType(option.key);
+                              setMediaDropdownOpen(false);
+                            }}
+                          >
+                            <span>{option.label}</span>
+                            {isSelected && (
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -198,7 +290,7 @@ export function SolutionPageView({
                       ? `/solutions/${page.slug}/${encodeURIComponent(product.slug)}`
                       : product.href || "/#contact";
                     return (
-                      <Link href={targetHref} className="solution-product-card" key={product.id ?? `${product.nameEn}-${index}`}>
+                      <Link href={localizePath(targetHref)} className="solution-product-card" key={product.id ?? `${product.nameEn}-${index}`}>
                         <div className="solution-product-media">
                           <Image src={product.detailHeroImage || product.imageUrl} alt={t(product.imageAltEn, product.imageAltId)} fill sizes="(max-width: 720px) 100vw, (max-width: 1024px) 50vw, 33vw" />
                           {product.tagLabelEn && <span className="solution-product-city-badge">{t(product.tagLabelEn, product.tagLabelId)}</span>}
@@ -210,7 +302,14 @@ export function SolutionPageView({
                 </div>
                 {page.products.length > 6 && (
                   <div className="solution-products-more">
-                    <button type="button" className="solution-button solution-button-teal" onClick={() => setActiveFilter("all")}>
+                    <button
+                      type="button"
+                      className="solution-button solution-button-teal"
+                      onClick={() => {
+                        setActiveLocation("all");
+                        setActiveMediaType("all");
+                      }}
+                    >
                       {t("More Locations", "Lebih Banyak Lokasi")}
                     </button>
                   </div>
@@ -275,7 +374,7 @@ export function SolutionPageView({
                 page.ctaDescriptionId || "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
               )}
             </p>
-            <a href={page.ctaButtonHref || "/#contact"} className="solution-button solution-button-yellow">
+            <a href={localizePath(page.ctaButtonHref || "/#contact")} className="solution-button solution-button-yellow">
               {t(page.ctaButtonLabelEn || "Request a Proposal >", page.ctaButtonLabelId || "Minta Proposal >")}
             </a>
           </section>

@@ -6,11 +6,18 @@ export interface SolutionBenefitInput {
   descriptionId: string;
 }
 
+export type SolutionFilterGroup = "location" | "media";
+
+export function normalizeFilterGroup(value?: string | null): SolutionFilterGroup {
+  return value === "media" ? "media" : "location";
+}
+
 export interface SolutionFilterInput {
   id?: string;
   key: string;
   labelEn: string;
   labelId: string;
+  group?: string;
 }
 
 export interface SolutionProductInput {

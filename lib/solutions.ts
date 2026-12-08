@@ -21,7 +21,7 @@ export async function getPublishedSolutionLinks(): Promise<SolutionNavLink[]> {
 }
 
 export async function getSolutionBySlug(slug: string) {
-  const [page, mockupPresets] = await Promise.all([
+  const [page, mockupPresets, globalFaqs] = await Promise.all([
     prisma.solutionPage.findUnique({
       where: { slug },
       include: {
@@ -53,6 +53,11 @@ export async function getSolutionBySlug(slug: string) {
       },
     }),
     getMockupPresets(false),
+    prisma.faqCategory.findMany({
+      where: { scope: "GLOBAL" },
+      orderBy: { order: "asc" },
+      include: { items: { orderBy: { order: "asc" } } },
+    }),
   ]);
 
   if (page) {
@@ -61,16 +66,18 @@ export async function getSolutionBySlug(slug: string) {
       ...product,
       mockupPreset: product.mockupPresetId ? presetMap.get(product.mockupPresetId) ?? null : null,
     })) as typeof page.products;
-  }
 
-  if (page && page.faqCategories.length === 0) {
-    const globalFaqs = await prisma.faqCategory.findMany({
-      where: { scope: "GLOBAL" },
-      orderBy: { order: "asc" },
-      include: { items: { orderBy: { order: "asc" } } },
-    });
     if (globalFaqs.length > 0) {
-      page.faqCategories = globalFaqs as unknown as typeof page.faqCategories;
+      const seen = new Set(page.faqCategories.map((c) => c.id || c.key));
+      const merged = [...page.faqCategories];
+      for (const g of globalFaqs) {
+        const identifier = g.id || g.key;
+        if (!seen.has(identifier)) {
+          seen.add(identifier);
+          merged.push(g as unknown as (typeof page.faqCategories)[number]);
+        }
+      }
+      page.faqCategories = merged;
     }
   }
 

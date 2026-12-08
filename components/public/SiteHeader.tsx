@@ -22,7 +22,7 @@ const fallbackSolutions: SolutionNavLink[] = [
 ];
 
 export function SiteHeader({ active = "home", solutionLinks }: { active?: string; solutionLinks?: SolutionNavLink[] } = {}) {
-    const { locale, setLocale, t } = useLanguage();
+    const { locale, setLocale, t, localizePath } = useLanguage();
     const [scrolled, setScrolled] = useState(false);
     const [onDark, setOnDark] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -113,7 +113,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                     aria-label="Main Navigation"
                 >
                     {/* Brand / Logo */}
-                    <Link href="/" className="brand-logo" aria-label="MING Media Promotion">
+                    <Link href={localizePath("/")} className="brand-logo" aria-label="MING Media Promotion">
                         <Image
                             src="/assets/logos/LOGO%20ONLY%20ALT-01%20(2).png"
                             alt="MING Media Promotion"
@@ -131,7 +131,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                             onMouseLeave={() => setDropdownOpen(false)}
                         >
                             <Link
-                                href="/our-solution"
+                                href={localizePath("/our-solution")}
                                 className="nav-link dropdown-toggle"
                             >
                                 <span>{t("Our Solution ▾", "Solusi Kami ▾")}</span>
@@ -139,7 +139,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                             <div className="dropdown-menu">
                                 {links.map((item) => {
                                     const subProducts = (item.products ?? []).filter((p) => p.slug);
-                                    const baseHref = hasPublishedLinks ? `/solutions/${item.slug}` : "/solutions";
+                                    const baseHref = localizePath(hasPublishedLinks ? `/solutions/${item.slug}` : "/solutions");
                                     if (subProducts.length > 0) {
                                         return (
                                             <div className="dropdown-submenu" key={item.slug}>
@@ -151,7 +151,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                                     {subProducts.map((prod) => (
                                                         <Link
                                                             key={prod.slug}
-                                                            href={`/solutions/${item.slug}/${encodeURIComponent(prod.slug!)}`}
+                                                            href={localizePath(`/solutions/${item.slug}/${encodeURIComponent(prod.slug!)}`)}
                                                         >
                                                             {t(prod.nameEn, prod.nameId)}
                                                         </Link>
@@ -169,12 +169,12 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                             </div>
                         </li>
                         <li className="nav-item">
-                            <Link href="/our-client" className={`nav-link ${active === "clients" ? "active" : ""}`}>
+                            <Link href={localizePath("/our-client")} className={`nav-link ${active === "clients" ? "active" : ""}`}>
                                 {t("Our Client", "Klien Kami")}
                             </Link>
                         </li>
                         <li className="nav-item">
-                            <Link href="/blog" className={`nav-link ${active === "insight" ? "is-active" : ""}`}>
+                            <Link href={localizePath("/blog")} className={`nav-link ${active === "insight" ? "is-active" : ""}`}>
                                 {t("Insight", "Wawasan")}
                             </Link>
                         </li>
@@ -200,7 +200,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                             </span>
                         </div>
 
-                        <Link href="/contact" className="btn-contact">
+                        <Link href={localizePath("/contact")} className="btn-contact">
                             {t("Contact Us!", "Hubungi Kami!")}
                         </Link>
 
@@ -238,7 +238,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                         {/* Panel 1: Main Menu */}
                         <div className="mobile-drawer-panel" aria-hidden={mobileMenuView !== "main"}>
                             <div className="mobile-main-links">
-                                <Link href="/" className="mobile-nav-link" onClick={closeMobileDrawer}>
+                                <Link href={localizePath("/")} className="mobile-nav-link" onClick={closeMobileDrawer}>
                                     {t("Home", "Beranda")}
                                 </Link>
                                 <button
@@ -249,10 +249,10 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                     <span>{t("Our Solution", "Solusi Kami")}</span>
                                     <ChevronRight size={20} aria-hidden="true" />
                                 </button>
-                                <Link href="/our-client" className="mobile-nav-link" onClick={closeMobileDrawer}>
+                                <Link href={localizePath("/our-client")} className="mobile-nav-link" onClick={closeMobileDrawer}>
                                     {t("Our Client", "Klien Kami")}
                                 </Link>
-                                <Link href="/blog" className="mobile-nav-link" onClick={closeMobileDrawer}>
+                                <Link href={localizePath("/blog")} className="mobile-nav-link" onClick={closeMobileDrawer}>
                                     {t("Insight", "Wawasan")}
                                 </Link>
                             </div>
@@ -280,7 +280,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                     </span>
                                 </div>
 
-                                <Link href="/contact" className="mobile-contact-btn" onClick={closeMobileDrawer}>
+                                <Link href={localizePath("/contact")} className="mobile-contact-btn" onClick={closeMobileDrawer}>
                                     {t("Contact Us!", "Hubungi Kami!")}
                                 </Link>
                             </div>
@@ -304,7 +304,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                             </div>
 
                             <Link
-                                href="/our-solution"
+                                href={localizePath("/our-solution")}
                                 className="mobile-solutions-overview"
                                 onClick={closeMobileDrawer}
                             >
@@ -320,7 +320,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                         <div className="mobile-solution-group" key={item.slug}>
                                             <div className="mobile-solution-cat-row">
                                                 <Link
-                                                    href={hasPublishedLinks ? `/solutions/${item.slug}` : "/our-solution"}
+                                                    href={localizePath(hasPublishedLinks ? `/solutions/${item.slug}` : "/our-solution")}
                                                     className="mobile-solution-cat"
                                                     onClick={closeMobileDrawer}
                                                 >
@@ -355,7 +355,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                                             {products.map((prod) => (
                                                                 <Link
                                                                     key={prod.slug}
-                                                                    href={`/solutions/${item.slug}/${prod.slug}`}
+                                                                    href={localizePath(`/solutions/${item.slug}/${prod.slug}`)}
                                                                     className="mobile-solution-product-link"
                                                                     tabIndex={isExpanded ? undefined : -1}
                                                                     onClick={closeMobileDrawer}

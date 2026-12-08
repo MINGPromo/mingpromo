@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import {
     defaultLandingSectionHeaders,
@@ -89,7 +89,7 @@ export function SolutionFinderSection({
     typographyPresets?: TypographyPresetItem[];
 }) {
     const h = header ?? defaultLandingSectionHeaders.quiz;
-    const { locale: contextLocale, t: contextT } = useLanguage();
+    const { locale: contextLocale, t: contextT, localizePath } = useLanguage();
     const locale = forcedLang ?? contextLocale;
     const t = (en: string, id: string) => {
         if (forcedLang) return forcedLang === "id" && id ? id : en;
@@ -99,6 +99,8 @@ export function SolutionFinderSection({
     const [step, setStep] = useState(0);
     const [answers, setAnswers] = useState<Record<number, string>>({ 0: "launch" });
     const [contact, setContact] = useState("");
+    const [contactError, setContactError] = useState(false);
+    const contactInputRef = useRef<HTMLInputElement>(null);
     const [showResult, setShowResult] = useState(false);
 
     const handleSelectOption = (val: string) => {
@@ -106,6 +108,12 @@ export function SolutionFinderSection({
     };
 
     const handleNext = () => {
+        if (!contact.trim()) {
+            setContactError(true);
+            contactInputRef.current?.focus();
+            return;
+        }
+        setContactError(false);
         if (step < activeQuestions.length - 1) {
             setStep(step + 1);
         } else {
@@ -269,13 +277,13 @@ export function SolutionFinderSection({
                             </p>
 
                             <div className="home-finder-steps">
-                                {["Campaign moment", "Primary objective", "Audience environment", "Execution preference"].map((name, idx) => {
-                                    const labelsId = ["Momen kampanye", "Tujuan utama", "Lingkungan audiens", "Preferensi eksekusi"];
+                                {activeQuestions.map((qItem, idx) => {
+                                    const stepLabel = locale === "id" ? (qItem.titleId || qItem.titleEn) : (qItem.titleEn || qItem.titleId);
                                     const isActive = idx === step && !showResult;
                                     const isDone = idx < step || showResult;
                                     return (
                                         <div
-                                            key={idx}
+                                            key={qItem.id ?? idx}
                                             className={`home-finder-step ${isActive ? "active" : ""} ${isDone ? "completed" : ""}`}
                                             onClick={() => {
                                                 if (idx <= step) {
@@ -286,7 +294,7 @@ export function SolutionFinderSection({
                                             style={{ cursor: idx <= step ? "pointer" : "default" }}
                                         >
                                             <i>{idx + 1}</i>
-                                            <span>{t(name, labelsId[idx])}</span>
+                                            <span>{stepLabel}</span>
                                         </div>
                                     );
                                 })}
@@ -338,12 +346,33 @@ export function SolutionFinderSection({
                                 <div className="home-finder-controls">
                                     <div className="finder-contact-wrap">
                                         <input
+                                            ref={contactInputRef}
                                             type="text"
-                                            className="finder-contact-input"
+                                            required
+                                            aria-required="true"
+                                            aria-invalid={contactError}
+                                            className={`finder-contact-input ${
+                                                contactError ? "is-invalid" : contact.trim() ? "is-valid" : ""
+                                            }`}
                                             placeholder={t("Phone / WhatsApp or Email *", "No. HP / WhatsApp atau Email *")}
                                             value={contact}
-                                            onChange={(e) => setContact(e.target.value)}
+                                            onChange={(e) => {
+                                                setContact(e.target.value);
+                                                if (contactError && e.target.value.trim()) {
+                                                    setContactError(false);
+                                                }
+                                            }}
                                         />
+                                        <p
+                                            className={`finder-contact-hint ${contactError ? "is-error" : ""}`}
+                                            role={contactError ? "alert" : undefined}
+                                        >
+                                            <span className="finder-asterisk">*</span>{" "}
+                                            {t(
+                                                "Please fill in your email / phone number first",
+                                                "Harap isi email / no. HP terlebih dahulu"
+                                            )}
+                                        </p>
                                     </div>
                                     <div className="finder-nav-actions">
                                         {step > 0 && (
@@ -379,7 +408,7 @@ export function SolutionFinderSection({
                                             <span className="result-meta-pill">{locale === "id" ? result.formatId : result.formatEn}</span>
                                         </div>
                                         <div className="result-actions">
-                                            <a className="finder-result-btn" href={result.href}>
+                                            <a className="finder-result-btn" href={localizePath(result.href)}>
                                                 <span>{t("Explore This Solution →", "Lihat Solusi Ini →")}</span>
                                             </a>
                                             <button type="button" className="finder-recalculate-btn" onClick={handleRestart}>

@@ -578,21 +578,8 @@ export function LandingEditor({
                             </p>
                         </div>
 
-                        {/* Side by side Headline */}
+                        {/* Side by side Headline (EN Left, ID Right) */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-xs font-semibold text-brand uppercase tracking-wider mb-1.5">
-                                    Judul Utama (Bahasa Indonesia)
-                                </label>
-                                <textarea
-                                    rows={2}
-                                    value={hero.headlineId || ""}
-                                    onChange={(e) => setHero({ ...hero, headlineId: e.target.value })}
-                                    className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none"
-                                    placeholder="Menghubungkan Brand dengan Audiens Sejak 1999."
-                                />
-                            </div>
-
                             <div>
                                 <label className="block text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1.5">
                                     Headline (English)
@@ -605,23 +592,23 @@ export function LandingEditor({
                                     placeholder="Connecting Brands with Audiences Since 1999."
                                 />
                             </div>
-                        </div>
 
-                        {/* Side by side Lead Description */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-xs font-semibold text-brand uppercase tracking-wider mb-1.5">
-                                    Deskripsi Ringkas (Bahasa Indonesia)
+                                    Judul Utama (Bahasa Indonesia)
                                 </label>
                                 <textarea
-                                    rows={4}
-                                    value={hero.leadId || ""}
-                                    onChange={(e) => setHero({ ...hero, leadId: e.target.value })}
-                                    className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none leading-relaxed"
-                                    placeholder="Perjalanan konsumen tidak pernah terbatas di satu lokasi..."
+                                    rows={2}
+                                    value={hero.headlineId || ""}
+                                    onChange={(e) => setHero({ ...hero, headlineId: e.target.value })}
+                                    className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none"
+                                    placeholder="Menghubungkan Brand dengan Audiens Sejak 1999."
                                 />
                             </div>
+                        </div>
 
+                        {/* Side by side Lead Description (EN Left, ID Right) */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1.5">
                                     Lead Description (English)
@@ -632,6 +619,19 @@ export function LandingEditor({
                                     onChange={(e) => setHero({ ...hero, leadEn: e.target.value })}
                                     className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none leading-relaxed"
                                     placeholder="The consumer journey is never confined to a single location..."
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-brand uppercase tracking-wider mb-1.5">
+                                    Deskripsi Ringkas (Bahasa Indonesia)
+                                </label>
+                                <textarea
+                                    rows={4}
+                                    value={hero.leadId || ""}
+                                    onChange={(e) => setHero({ ...hero, leadId: e.target.value })}
+                                    className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none leading-relaxed"
+                                    placeholder="Perjalanan konsumen tidak pernah terbatas di satu lokasi..."
                                 />
                             </div>
                         </div>
@@ -661,18 +661,6 @@ export function LandingEditor({
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs font-semibold text-brand uppercase tracking-wider mb-1.5">
-                                        SEO Meta Title (ID)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={hero.seoTitleId || ""}
-                                        onChange={(e) => setHero({ ...hero, seoTitleId: e.target.value })}
-                                        className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:border-brand focus:outline-none"
-                                        placeholder="MING Media Promotion — Inside Out Of Home"
-                                    />
-                                </div>
-                                <div>
                                     <label className="block text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1.5">
                                         SEO Meta Title (EN)
                                     </label>
@@ -684,20 +672,20 @@ export function LandingEditor({
                                         placeholder="MING Media Promotion — Inside Out Of Home"
                                     />
                                 </div>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-semibold text-brand uppercase tracking-wider mb-1.5">
-                                        SEO Meta Description (ID)
+                                        SEO Meta Title (ID)
                                     </label>
-                                    <textarea
-                                        rows={2}
-                                        value={hero.seoDescriptionId || ""}
-                                        onChange={(e) => setHero({ ...hero, seoDescriptionId: e.target.value })}
-                                        className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none"
-                                        placeholder="Ekosistem media luar ruang (OOH), DOOH, transit..."
+                                    <input
+                                        type="text"
+                                        value={hero.seoTitleId || ""}
+                                        onChange={(e) => setHero({ ...hero, seoTitleId: e.target.value })}
+                                        className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:border-brand focus:outline-none"
+                                        placeholder="MING Media Promotion — Inside Out Of Home"
                                     />
                                 </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1.5">
                                         SEO Meta Description (EN)
@@ -708,6 +696,18 @@ export function LandingEditor({
                                         onChange={(e) => setHero({ ...hero, seoDescriptionEn: e.target.value })}
                                         className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none"
                                         placeholder="Indonesia's integrated OOH, DOOH, transit..."
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold text-brand uppercase tracking-wider mb-1.5">
+                                        SEO Meta Description (ID)
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        value={hero.seoDescriptionId || ""}
+                                        onChange={(e) => setHero({ ...hero, seoDescriptionId: e.target.value })}
+                                        className="w-full bg-black/50 border border-white/10 rounded-xl p-3 text-white text-sm focus:border-brand focus:outline-none"
+                                        placeholder="Ekosistem media luar ruang (OOH), DOOH, transit..."
                                     />
                                 </div>
                             </div>
@@ -984,18 +984,7 @@ export function LandingEditor({
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-xs font-medium text-gray-300 mb-1">
-                                            Judul Pilar (ID)
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={l.titleId || ""}
-                                            onChange={(e) => updateLayerItem(idx, "titleId", e.target.value)}
-                                            className="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:border-brand focus:outline-none"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-medium text-gray-300 mb-1">
+                                        <label className="block text-xs font-medium text-blue-400 mb-1">
                                             Title (EN)
                                         </label>
                                         <input
@@ -1005,28 +994,39 @@ export function LandingEditor({
                                             className="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:border-brand focus:outline-none"
                                         />
                                     </div>
+                                    <div>
+                                        <label className="block text-xs font-medium text-brand mb-1">
+                                            Judul Pilar (ID)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={l.titleId || ""}
+                                            onChange={(e) => updateLayerItem(idx, "titleId", e.target.value)}
+                                            className="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:border-brand focus:outline-none"
+                                        />
+                                    </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-xs font-medium text-gray-300 mb-1">
-                                            Deskripsi (ID)
-                                        </label>
-                                        <textarea
-                                            rows={2}
-                                            value={l.descId || ""}
-                                            onChange={(e) => updateLayerItem(idx, "descId", e.target.value)}
-                                            className="w-full bg-black/60 border border-white/10 rounded-lg p-2.5 text-white text-sm focus:border-brand focus:outline-none"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-xs font-medium text-gray-300 mb-1">
+                                        <label className="block text-xs font-medium text-blue-400 mb-1">
                                             Description (EN)
                                         </label>
                                         <textarea
                                             rows={2}
                                             value={l.descEn || ""}
                                             onChange={(e) => updateLayerItem(idx, "descEn", e.target.value)}
+                                            className="w-full bg-black/60 border border-white/10 rounded-lg p-2.5 text-white text-sm focus:border-brand focus:outline-none"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-medium text-brand mb-1">
+                                            Deskripsi (ID)
+                                        </label>
+                                        <textarea
+                                            rows={2}
+                                            value={l.descId || ""}
+                                            onChange={(e) => updateLayerItem(idx, "descId", e.target.value)}
                                             className="w-full bg-black/60 border border-white/10 rounded-lg p-2.5 text-white text-sm focus:border-brand focus:outline-none"
                                         />
                                     </div>
@@ -1343,43 +1343,126 @@ export function LandingEditor({
                 </div>
 
                 <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-gray-300">
+                            Daftar Pertanyaan &amp; Opsi Jawaban ({quizQuestions.length})
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setQuizQuestions((prev) => [
+                                    ...prev,
+                                    {
+                                        titleEn: `New Question ${prev.length + 1}`,
+                                        titleId: `Pertanyaan Baru ${prev.length + 1}`,
+                                        subEn: "Choose the option that best matches your campaign.",
+                                        subId: "Pilih opsi yang paling sesuai dengan kampanye Anda.",
+                                        options: [
+                                            {
+                                                val: "mall",
+                                                labelEn: "Option 1",
+                                                labelId: "Opsi 1",
+                                                subEn: "Option description",
+                                                subId: "Deskripsi opsi",
+                                            },
+                                        ],
+                                    },
+                                ])
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#00b2be]/40 bg-[#00b2be]/15 px-3 py-1.5 text-xs font-semibold text-[#00b2be] hover:bg-[#00b2be] hover:text-black transition-colors"
+                        >
+                            + Tambah Pertanyaan
+                        </button>
+                    </div>
                     {quizQuestions.map((q, qIdx) => (
                         <div key={q.id ?? `q-${qIdx}`} className="bg-black/40 border border-white/10 rounded-xl p-4 space-y-3">
-                            <div className="text-xs font-bold text-[#00b2be]">Pertanyaan {qIdx + 1}</div>
+                            <div className="flex items-center justify-between">
+                                <div className="text-xs font-bold text-[#00b2be]">Pertanyaan {qIdx + 1}</div>
+                                {quizQuestions.length > 1 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setQuizQuestions((prev) => prev.filter((_, i) => i !== qIdx))}
+                                        className="text-[11px] font-medium text-red-400 hover:text-red-300"
+                                    >
+                                        Hapus Pertanyaan
+                                    </button>
+                                )}
+                            </div>
                             <div className="grid gap-3 md:grid-cols-2">
-                                <input
-                                    type="text"
-                                    value={q.titleEn}
-                                    onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, titleEn: e.target.value } : it)))}
-                                    placeholder="Judul Pertanyaan (EN)"
-                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
-                                />
-                                <input
-                                    type="text"
-                                    value={q.titleId}
-                                    onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, titleId: e.target.value } : it)))}
-                                    placeholder="Judul Pertanyaan (ID)"
-                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
-                                />
-                                <input
-                                    type="text"
-                                    value={q.subEn}
-                                    onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, subEn: e.target.value } : it)))}
-                                    placeholder="Subjudul (EN)"
-                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
-                                />
-                                <input
-                                    type="text"
-                                    value={q.subId}
-                                    onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, subId: e.target.value } : it)))}
-                                    placeholder="Subjudul (ID)"
-                                    className="bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
-                                />
+                                <label className="block space-y-1">
+                                    <span className="text-[11px] text-blue-400 font-medium">Judul Pertanyaan (EN)</span>
+                                    <input
+                                        type="text"
+                                        value={q.titleEn}
+                                        onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, titleEn: e.target.value } : it)))}
+                                        placeholder="Judul Pertanyaan (EN)"
+                                        className="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                    />
+                                </label>
+                                <label className="block space-y-1">
+                                    <span className="text-[11px] text-brand font-medium">Judul Pertanyaan (ID)</span>
+                                    <input
+                                        type="text"
+                                        value={q.titleId}
+                                        onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, titleId: e.target.value } : it)))}
+                                        placeholder="Judul Pertanyaan (ID)"
+                                        className="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                    />
+                                </label>
+                                <label className="block space-y-1">
+                                    <span className="text-[11px] text-blue-400 font-medium">Subjudul (EN)</span>
+                                    <input
+                                        type="text"
+                                        value={q.subEn}
+                                        onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, subEn: e.target.value } : it)))}
+                                        placeholder="Subjudul (EN)"
+                                        className="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                    />
+                                </label>
+                                <label className="block space-y-1">
+                                    <span className="text-[11px] text-brand font-medium">Subjudul (ID)</span>
+                                    <input
+                                        type="text"
+                                        value={q.subId}
+                                        onChange={(e) => setQuizQuestions((prev) => prev.map((it, i) => (i === qIdx ? { ...it, subId: e.target.value } : it)))}
+                                        placeholder="Subjudul (ID)"
+                                        className="w-full bg-black/60 border border-white/10 rounded-lg px-3 py-2 text-white text-xs"
+                                    />
+                                </label>
                             </div>
                             <div className="space-y-2 border-t border-white/10 pt-3">
-                                <div className="text-[11px] font-semibold text-gray-400">Opsi Jawaban:</div>
+                                <div className="flex items-center justify-between">
+                                    <div className="text-[11px] font-semibold text-gray-400">Opsi Jawaban:</div>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setQuizQuestions((prev) =>
+                                                prev.map((it, i) =>
+                                                    i === qIdx
+                                                        ? {
+                                                              ...it,
+                                                              options: [
+                                                                  ...it.options,
+                                                                  {
+                                                                      val: `opt-${it.options.length + 1}`,
+                                                                      labelEn: `Option ${it.options.length + 1}`,
+                                                                      labelId: `Opsi ${it.options.length + 1}`,
+                                                                      subEn: "",
+                                                                      subId: "",
+                                                                  },
+                                                              ],
+                                                          }
+                                                        : it
+                                                )
+                                            )
+                                        }
+                                        className="text-[11px] font-semibold text-[#00b2be] hover:text-white transition-colors"
+                                    >
+                                        + Tambah Opsi
+                                    </button>
+                                </div>
                                 {q.options.map((opt, oIdx) => (
-                                    <div key={opt.id ?? `opt-${oIdx}`} className="grid gap-2 md:grid-cols-4">
+                                    <div key={opt.id ?? `opt-${oIdx}`} className="grid gap-2 md:grid-cols-[1fr_1fr_1fr_1fr_auto] items-center">
                                         <input
                                             type="text"
                                             value={opt.labelEn}
@@ -1452,6 +1535,24 @@ export function LandingEditor({
                                             placeholder="Sub ID"
                                             className="bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-white text-xs"
                                         />
+                                        {q.options.length > 1 && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setQuizQuestions((prev) =>
+                                                        prev.map((it, i) =>
+                                                            i === qIdx
+                                                                ? { ...it, options: it.options.filter((_, j) => j !== oIdx) }
+                                                                : it
+                                                        )
+                                                    )
+                                                }
+                                                className="px-2 py-1 text-[11px] text-red-400 hover:text-red-300"
+                                                title="Hapus opsi"
+                                            >
+                                                ✕
+                                            </button>
+                                        )}
                                     </div>
                                 ))}
                             </div>

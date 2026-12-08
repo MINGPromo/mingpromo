@@ -21,7 +21,9 @@ export async function generateMetadata({
   if (!page || !page.published) return {};
 
   const product = page.products.find((p) => p.slug === productSlug);
-  const study = product?.caseStudies?.find((cs) => cs.slug === caseStudySlug && cs.isActive);
+  const study = product?.caseStudies?.find(
+    (cs) => (cs.slug === caseStudySlug || cs.id === caseStudySlug) && cs.isActive
+  );
   if (!product || !study) return {};
 
   const title =
@@ -56,7 +58,7 @@ export default async function CaseStudyRoute({ params, searchParams }: CaseStudy
   if (!product) notFound();
 
   const study = product.caseStudies?.find(
-    (cs) => cs.slug === caseStudySlug && (cs.isActive || isPreview)
+    (cs) => (cs.slug === caseStudySlug || cs.id === caseStudySlug) && (cs.isActive || isPreview)
   );
   if (!study) notFound();
 

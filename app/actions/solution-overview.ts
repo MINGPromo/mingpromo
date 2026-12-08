@@ -23,7 +23,18 @@ export type SolutionOverviewInput = {
   ctaTitleFontId?: string | null; ctaDescFontId?: string | null;
 };
 
-export async function saveSolutionOverview(input: SolutionOverviewInput) {
+export type OverviewCardUpdate = {
+  id?: string;
+  slug: string;
+  overviewHeadlineEn: string;
+  overviewHeadlineId: string;
+  heroImage: string;
+};
+
+export async function saveSolutionOverview(
+  input: SolutionOverviewInput,
+  cards?: OverviewCardUpdate[]
+) {
   await requireDashboardUser();
   const required = ["heroTitleEn", "heroTitleId", "heroDescriptionEn", "heroDescriptionId", "heroImage", "heroPrimaryCtaLabelEn", "heroPrimaryCtaLabelId", "heroPrimaryCtaHref", "heroSecondaryCtaLabelEn", "heroSecondaryCtaLabelId", "heroSecondaryCtaHref", "introTitleEn", "introTitleId", "introBodyEn", "introBodyId", "layersTitleEn", "layersTitleId", "layersDescriptionEn", "layersDescriptionId", "ctaTitleEn", "ctaTitleId", "ctaButtonLabelEn", "ctaButtonLabelId", "ctaButtonHref", "ctaSecondaryButtonLabelEn", "ctaSecondaryButtonLabelId", "ctaSecondaryButtonHref", "seoTitleEn", "seoTitleId", "seoDescriptionEn", "seoDescriptionId"] as const;
   for (const field of required) {
@@ -48,6 +59,37 @@ export async function saveSolutionOverview(input: SolutionOverviewInput) {
       ctaDescFontId: input.ctaDescFontId?.trim() || null,
     };
     const overview = await prisma.solutionOverview.upsert({ where: { id: "default" }, update: data, create: { id: "default", ...data } });
+
+    if (cards && cards.length > 0) {
+      for (const card of cards) {
+        const headlineEn = card.overviewHeadlineEn.trim();
+        const headlineId = card.overviewHeadlineId.trim();
+        const heroImg = card.heroImage.trim();
+        if (card.id) {
+          await prisma.solutionPage.update({
+            where: { id: card.id },
+            data: {
+              overviewHeadlineEn: headlineEn,
+              overviewHeadlineId: headlineId,
+              ...(heroImg ? { heroImage: heroImg } : {}),
+            },
+          });
+        } else {
+          await prisma.solutionPage.updateMany({
+            where: { slug: card.slug },
+            data: {
+              overviewHeadlineEn: headlineEn,
+              overviewHeadlineId: headlineId,
+              ...(heroImg ? { heroImage: heroImg } : {}),
+            },
+          });
+        }
+        revalidatePath(`/solutions/${card.slug}`);
+      }
+    }
+
+    revalidatePath("/our-solution");
+    revalidatePath("/id/our-solution");
     revalidatePath("/solutions");
     revalidatePath("/dashboard/solution-overview");
     return { success: true as const, id: overview.id };

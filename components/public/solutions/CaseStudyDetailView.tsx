@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import type { FaqCategoryInput, SolutionProductCaseStudyInput } from "@/lib/solution-types";
 import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
+import { useLanguage } from "@/components/public/LanguageContext";
 
 type Translate = (english: string, indonesian: string) => string;
 
@@ -43,6 +44,7 @@ export function CaseStudyDetailView({
     [activeFaqCategory, faqCategories]
   );
 
+  const { localizePath } = useLanguage();
   const heroImage = caseStudy.imageUrl || "/assets/solutions/the-movement/mobile-led.webp";
   const heroTitle = t(
     caseStudy.heroTitleEn || caseStudy.titleEn || "BRAND MOMENT",
@@ -70,11 +72,11 @@ export function CaseStudyDetailView({
         <div className="cs-hero-overlay" />
         <div className="cs-hero-inner">
           <nav className="cs-breadcrumb" aria-label="Breadcrumb">
-            <Link href="/">{t("HOME", "BERANDA")}</Link>
+            <Link href={localizePath("/")}>{t("HOME", "BERANDA")}</Link>
             <span>/</span>
-            <Link href={`/solutions/${solutionSlug}`}>{solutionBadge}</Link>
+            <Link href={localizePath(`/solutions/${solutionSlug}`)}>{solutionBadge}</Link>
             <span>/</span>
-            <Link href={`/solutions/${solutionSlug}/${productSlug}`}>{productName.toUpperCase()}</Link>
+            <Link href={localizePath(`/solutions/${solutionSlug}/${productSlug}`)}>{productName.toUpperCase()}</Link>
             <span>/</span>
             <span className="active">{t(caseStudy.titleEn, caseStudy.titleId).toUpperCase()}</span>
           </nav>
@@ -94,14 +96,14 @@ export function CaseStudyDetailView({
           <p className="cs-hero-sub" style={resolveTypographyStyle("lg", typographyPresets)}>{heroSubtitle}</p>
 
           <div className="cs-hero-actions">
-            <a href={caseStudy.heroPrimaryCtaHref || "/#contact"} className="cs-btn-yellow">
+            <a href={localizePath(caseStudy.heroPrimaryCtaHref || "/#contact")} className="cs-btn-yellow">
               {t(
                 caseStudy.heroPrimaryCtaLabelEn || "SIMILAR TO THIS? PLAN YOURS",
                 caseStudy.heroPrimaryCtaLabelId || "RENCANAKAN KAMPANYE SERUPA"
               )}
             </a>
             <a
-              href={caseStudy.heroSecondaryCtaHref || `/solutions/${solutionSlug}/${productSlug}#works`}
+              href={localizePath(caseStudy.heroSecondaryCtaHref || `/solutions/${solutionSlug}/${productSlug}#works`)}
               className="cs-btn-teal"
             >
               {t(
@@ -289,7 +291,7 @@ export function CaseStudyDetailView({
                     "Diskusikan dengan tim kami untuk mengeksplorasi data kampanye, insight audiens, dan strategi serupa untuk brand Anda."
                 )}
               </p>
-              <a href={caseStudy.lockCtaHref || "/#contact"} className="cs-btn-gate">
+              <a href={localizePath(caseStudy.lockCtaHref || "/#contact")} className="cs-btn-gate">
                 {t(
                   caseStudy.lockCtaLabelEn || "Request Campaign Insight",
                   caseStudy.lockCtaLabelId || "Minta Insight Kampanye"
@@ -377,7 +379,7 @@ export function CaseStudyDetailView({
                 "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
               )}
             </p>
-            <a href="/#contact" className="btn-split-wa">
+            <a href={localizePath("/#contact")} className="btn-split-wa">
               {t("Request a Proposal >", "Minta Proposal >")}
             </a>
           </div>

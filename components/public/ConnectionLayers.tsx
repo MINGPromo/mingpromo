@@ -80,7 +80,7 @@ export function ConnectionLayers({
     typographyPresets?: TypographyPresetItem[];
 }) {
     const h = header ?? defaultLandingSectionHeaders.layers;
-    const { locale: contextLocale, t: contextT } = useLanguage();
+    const { locale: contextLocale, t: contextT, localizePath } = useLanguage();
     const locale = forcedLang ?? contextLocale;
     const t = (en: string, id: string) => {
         if (forcedLang) return forcedLang === "id" && id ? id : en;
@@ -121,7 +121,7 @@ export function ConnectionLayers({
 
                 {/* Top Left Headline */}
                 <div className="eco-top-info" aria-label="Ecosystem Overview">
-                    <div className="eco-title-row">
+                    <div className="eco-title-row" style={resolveTypographyStyle(h.titleFontId || "2xl", typographyPresets)}>
                         <span className="yellow-bullet" aria-hidden="true"></span>
                         <h2 className="eco-main-title" style={resolveTypographyStyle(h.titleFontId || "2xl", typographyPresets)}>
                             {t(
@@ -158,15 +158,13 @@ export function ConnectionLayers({
                             return (
                                 <a
                                     key={idx}
-                                    href={item.solutionPage?.published ? `/solutions/${item.solutionPage.slug}` : "/#contact"}
+                                    href={localizePath(item.solutionPage?.published ? `/solutions/${item.solutionPage.slug}` : "/#contact")}
                                     className={`eco-item-card ${isMatch ? "active is-featured" : ""}`}
                                     onMouseEnter={() => setActiveKey(item.tabKey)}
                                     onFocus={() => setActiveKey(item.tabKey)}
                                     style={{
                                         cursor: "pointer",
                                         textDecoration: "none",
-                                        backdropFilter: "blur(24px) saturate(180%)",
-                                        WebkitBackdropFilter: "blur(24px) saturate(180%)",
                                     }}
                                 >
                                     <span className="eco-pill-title">{item.badgeText}</span>

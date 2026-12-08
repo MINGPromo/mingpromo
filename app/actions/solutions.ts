@@ -145,7 +145,13 @@ async function syncFilters(tx: Prisma.TransactionClient, pageId: string, items: 
 
   for (let order = 0; order < items.length; order += 1) {
     const item = items[order];
-    const data = { key: normalizeFilterKey(item.key), labelEn: item.labelEn, labelId: item.labelId, order };
+    const data = {
+      key: normalizeFilterKey(item.key),
+      labelEn: item.labelEn,
+      labelId: item.labelId,
+      group: item.group === "media" ? "media" : "location",
+      order,
+    };
     const existing = item.id ? await tx.solutionFilter.findFirst({ where: { id: item.id, solutionPageId: pageId }, select: { id: true } }) : null;
     if (existing) await tx.solutionFilter.update({ where: { id: existing.id }, data });
     else await tx.solutionFilter.create({ data: { ...data, solutionPageId: pageId } });

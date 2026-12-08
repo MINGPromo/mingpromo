@@ -67,7 +67,7 @@ export function OurClientView({
   solutionLinks: SolutionNavLink[];
   typographyPresets?: TypographyPresetItem[];
 }) {
-  const { t } = useLanguage();
+  const { t, localizePath } = useLanguage();
   const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
 
@@ -188,25 +188,55 @@ export function OurClientView({
 
         {/* SECTION 2: CLIENT LOGO WALL */}
         <section className="oc-logos-section">
-          <span className="oc-pill-badge" style={resolveTypographyStyle("xs", typographyPresets)}>
-            {t(config.clientsPillEn || "Our Clients", config.clientsPillId || "Klien Kami")}
-          </span>
           <p className="oc-logos-desc" style={resolveTypographyStyle("md", typographyPresets)}>
             {t(config.clientsDescEn, config.clientsDescId)}
           </p>
 
-          <div className="oc-logos-grid">
-            {clients.map((client) => (
-              <div className="oc-logo-item" key={client.id} title={client.name}>
-                <img
-                  src={client.logoUrl}
-                  alt={client.name}
-                  className="oc-logo-img"
-                  loading="lazy"
-                />
+          {(() => {
+            const rows =
+              clients.length >= 6
+                ? [
+                    { items: clients.slice(0, Math.ceil(clients.length / 2)), reverse: false },
+                    { items: clients.slice(Math.ceil(clients.length / 2)), reverse: true },
+                  ]
+                : [{ items: clients, reverse: false }];
+
+            return (
+              <div className="oc-logos-marquee" aria-label={t("Client logos", "Logo klien")}>
+                {rows.map((row, rowIndex) => (
+                  <div
+                    key={`logo-row-${rowIndex}`}
+                    className={`oc-logos-marquee-row${row.reverse ? " is-reverse" : ""}`}
+                  >
+                    <div className="oc-logos-marquee-track">
+                      {[0, 1].map((dupIndex) => (
+                        <div
+                          key={`dup-${dupIndex}`}
+                          className="oc-logos-marquee-group"
+                          aria-hidden={dupIndex === 1}
+                        >
+                          {row.items.map((client) => (
+                            <div
+                              className="oc-logo-item"
+                              key={`${dupIndex}-${client.id}`}
+                              title={client.name}
+                            >
+                              <img
+                                src={client.logoUrl}
+                                alt={dupIndex === 1 ? "" : client.name}
+                                className="oc-logo-img"
+                                loading="lazy"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            );
+          })()}
         </section>
 
         {/* SECTION 3: FEATURED TESTIMONIAL SPOTLIGHT */}
@@ -287,7 +317,7 @@ export function OurClientView({
                     </p>
                   </div>
                   <Link
-                    href={activeCaseHref}
+                    href={localizePath(activeCaseHref)}
                     className="oc-featured-play-btn"
                     aria-label={t("View campaign details", "Lihat detail kampanye")}
                   >

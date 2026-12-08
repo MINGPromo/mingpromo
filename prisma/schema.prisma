@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-1.0.x", "rhel-openssl-3.0.x", "debian-openssl-3.0.x", "debian-openssl-1.1.x"]
 }
 
 datasource db {
@@ -233,6 +234,7 @@ model SolutionFilter {
   key            String
   labelEn        String
   labelId        String
+  group          String       @default("location")
   order          Int          @default(0)
 
   @@unique([solutionPageId, key])
