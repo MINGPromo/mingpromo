@@ -95,7 +95,6 @@ export function SolutionPageView({
     [activeLocation, activeMediaType, page.products],
   );
 
-  const introBody = t(page.introBodyEn, page.introBodyId).split(/\n\s*\n/).filter(Boolean);
   const activeProduct = page.products.find((product) => product.slug === activeProductSlug) ?? null;
 
   useEffect(() => {
@@ -161,25 +160,6 @@ export function SolutionPageView({
                   {t(page.secondaryCtaLabelEn, page.secondaryCtaLabelId) || "PLAN YOUR CAMPAIGN"}
                 </a>
               </div>
-            </div>
-          </section>
-
-          {/* SECTION 2: INTRODUCTION (Figma: White background, 2 columns) */}
-          <section className="solution-introduction" aria-labelledby="solution-intro-heading">
-            <div className="solution-intro-copy">
-              <p className="solution-eyebrow">{t(page.introEyebrowEn, page.introEyebrowId) || "INTRODUCTION"}</p>
-              <h2 id="solution-intro-heading" style={resolveTypographyStyle(page.introTitleFontId || "2xl", typographyPresets)}>{t(page.introTitleEn, page.introTitleId)}</h2>
-              {introBody.map((paragraph, index) => (
-                <p key={index} style={resolveTypographyStyle(page.introBodyFontId || "md", typographyPresets)}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="solution-intro-image">
-              <Image
-                src={page.introImage || "/assets/media/eco-the-roadside.webp"}
-                alt={t(page.introTitleEn, page.introTitleId)}
-                fill
-                sizes="(max-width: 1024px) 100vw, 544px"
-              />
             </div>
           </section>
 
