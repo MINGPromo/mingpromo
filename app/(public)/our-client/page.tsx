@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import { prisma } from "@/lib/db";
+import { getPublishedSolutionLinks } from "@/lib/solutions";
+import { getTypographyPresets } from "@/lib/typography";
+import { getOurClientPageConfig } from "@/app/actions/our-client";
+import { getContactPageConfig } from "@/app/actions/contact";
+import { OurClientView } from "@/components/public/OurClientView";
+import { JsonLd } from "@/components/public/JsonLd";
+import { buildBreadcrumbSchema, buildCollectionPageSchema } from "@/lib/seo-schema";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getOurClientPageConfig();
+  return {
+    title: config.seoTitleEn,
+    description: config.seoDescriptionEn,
+    openGraph: {
+      title: config.seoTitleEn,
+      description: config.seoDescriptionEn,
+    },
+  };
+}
+
+export default async function OurClientPage() {
+  const [config, clients, testimonials, rawCaseStudies, contactConfig, solutionLinks, typographyPresets] =
+    await Promise.all([
+      getOurClientPageConfig(),
+      prisma.client.findMany({
+        where: { isActive: true },
+        orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+        select: { id: true, name: true, logoUrl: true },
+      }),
+      prisma.testimonial.findMany({
+        where: { isActive: true },
+        orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+        select: {
+          id: true,
+          quote: true,
+          quoteEn: true,
+          quoteId: true,
+          author: true,
+          role: true,
+          company: true,
+          avatarUrl: true,
+          rating: true,
+          client: { select: { id: true, name: true, logoUrl: true } },
+        },
+      }),
+      prisma.solutionProductCaseStudy.findMany({
+        where: { isActive: true },
+        orderBy: [{ order: "asc" }],
+        take: 9,
+        include: {
+          product: {
+            select: {
+              slug: true,
+              solutionPage: { select: { slug: true } },
+            },
+          },
+        },
+      }),
+      getContactPageConfig(),
+      getPublishedSolutionLinks(),
+      getTypographyPresets(),
+    ]);
+
+  const caseStudies = rawCaseStudies.map((cs) => ({
+    id: cs.id,
+    slug: cs.slug,
+    clientName: cs.clientName,
+    titleEn: cs.titleEn,
+    titleId: cs.titleId,
+    descriptionEn: cs.descriptionEn,
+    descriptionId: cs.descriptionId,
+    imageUrl: cs.imageUrl,
+    productSlug: cs.product?.slug ?? null,
+    solutionSlug: cs.product?.solutionPage?.slug ?? "the-movement",
+  }));
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildCollectionPageSchema({
+            name: config.seoTitleEn,
+            description: config.seoDescriptionEn,
+            url: "/our-client",
+          }),
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Our Client", url: "/our-client" },
+          ]),
+        ]}
+      />
+      <OurClientView
+        config={config}
+        clients={clients}
+        testimonials={testimonials}
+        caseStudies={caseStudies}
+        contactConfig={contactConfig}
+        solutionLinks={solutionLinks}
+        typographyPresets={typographyPresets}
+      />
+    </>
+  );
+}

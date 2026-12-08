@@ -11,7 +11,6 @@ const navItems = [
     { name: "Home", href: "/" },
     { name: "Services", href: "/#services" },
     { name: "Expertise", href: "/#expertise" }, // Updated to absolute path to work from /blog
-    { name: "About", href: "/#about" },
     { name: "Blog", href: "/blog" },
 ];
 

@@ -1,0 +1,249 @@
+import React from "react";
+import type { Metadata } from "next";
+import { prisma } from "@/lib/db";
+import { JsonLd } from "@/components/public/JsonLd";
+import { buildFaqSchema, buildOrganizationSchema } from "@/lib/seo-schema";
+import { SiteHeader } from "@/components/public/SiteHeader";
+import { HeroSection } from "@/components/public/HeroSection";
+import { ConnectionLayers } from "@/components/public/ConnectionLayers";
+import { MilestonesSection, type MilestoneNode } from "@/components/public/MilestonesSection";
+import { InsightEditorialSection } from "@/components/public/InsightEditorialSection";
+import { SolutionFinderSection, type QuizQuestionItem } from "@/components/public/SolutionFinderSection";
+import { ClientsTestimonialsSection } from "@/components/public/ClientsTestimonialsSection";
+import { ContactCtaSection, type ContactCtaData } from "@/components/public/ContactCtaSection";
+import { FaqSection } from "@/components/public/FaqSection";
+import { SiteFooter } from "@/components/public/SiteFooter";
+import { SectionNavDots } from "@/components/public/SectionNavDots";
+import { getPublishedSolutionLinks } from "@/lib/solutions";
+import { getTypographyPresets } from "@/lib/typography";
+import type { SolutionNavLink, FaqCategoryInput } from "@/lib/solution-types";
+import type { LandingSectionHeaderData } from "@/lib/landing-section-defaults";
+import type { HeroData } from "@/components/public/HeroSection";
+import type { MetricItem } from "@/components/public/HeroStatsBar";
+import type { TickerItem } from "@/components/public/HeroTickerRibbon";
+import type { LayerItem } from "@/components/public/ConnectionLayers";
+import type { DbClientItem, DbTestimonialItem } from "@/components/public/ClientsTestimonialsSection";
+import type { DbInsightPost } from "@/components/public/InsightEditorialSection";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+    try {
+        const hero = await prisma.landingHero.findUnique({ where: { id: "default" } });
+        const title = hero?.seoTitleEn || "MING Media Promotion — Inside Out Of Home";
+        const description =
+            hero?.seoDescriptionEn ||
+            hero?.leadEn ||
+            "Indonesia's integrated OOH, DOOH, transit, and experiential media ecosystem.";
+        return {
+            title,
+            description,
+            openGraph: {
+                title,
+                description,
+                images: hero?.heroImage ? [hero.heroImage] : undefined,
+            },
+        };
+    } catch {
+        return {
+            title: "MING Media Promotion — Inside Out Of Home",
+            description: "Indonesia's integrated OOH, DOOH, transit, and experiential media ecosystem.",
+        };
+    }
+}
+
+export default async function PublicHomePage() {
+    let hero: HeroData | null = null;
+    let metrics: MetricItem[] = [];
+    let tickers: TickerItem[] = [];
+    let layers: LayerItem[] = [];
+    let solutionLinks: SolutionNavLink[] = [];
+    let globalFaqs: FaqCategoryInput[] = [];
+    let clients: DbClientItem[] = [];
+    let testimonials: DbTestimonialItem[] = [];
+    let posts: DbInsightPost[] = [];
+    let milestones: MilestoneNode[] = [];
+    let quizQuestions: QuizQuestionItem[] = [];
+    let contactCta: ContactCtaData | null = null;
+    let sectionHeaders: LandingSectionHeaderData[] = [];
+
+    try {
+        hero = await prisma.landingHero.findUnique({ where: { id: "default" } });
+    } catch (e) {
+        console.error("Failed to load LandingHero:", e);
+    }
+
+    try {
+        metrics = await prisma.siteMetric.findMany({ orderBy: { order: "asc" } });
+    } catch (e) {
+        console.error("Failed to load SiteMetric:", e);
+    }
+
+    try {
+        tickers = await prisma.marqueeTicker.findMany({
+            where: { isActive: true },
+            orderBy: { order: "asc" },
+        });
+    } catch (e) {
+        console.error("Failed to load MarqueeTicker:", e);
+    }
+
+    try {
+        layers = await prisma.connectionLayer.findMany({
+            orderBy: { order: "asc" },
+            include: { solutionPage: { select: { slug: true, published: true } } },
+        });
+    } catch (e) {
+        console.error("Failed to load ConnectionLayer:", e);
+    }
+
+    try {
+        solutionLinks = await getPublishedSolutionLinks();
+    } catch (e) {
+        console.error("Failed to load SolutionPage navigation:", e);
+    }
+
+    try {
+        const rawFaqs = await prisma.faqCategory.findMany({
+            where: { scope: "GLOBAL" },
+            orderBy: { order: "asc" },
+            include: { items: { where: { isActive: true }, orderBy: { order: "asc" } } },
+        });
+        globalFaqs = rawFaqs as unknown as FaqCategoryInput[];
+    } catch (e) {
+        console.error("Failed to load Global FAQs:", e);
+    }
+
+    try {
+        clients = await prisma.client.findMany({
+            where: { isActive: true, showOnLanding: true },
+            orderBy: { order: "asc" },
+            select: { id: true, name: true, logoUrl: true },
+        });
+    } catch (e) {
+        console.error("Failed to load Clients:", e);
+    }
+
+    try {
+        testimonials = await prisma.testimonial.findMany({
+            where: { isActive: true, showOnLanding: true },
+            orderBy: { order: "asc" },
+            select: {
+                id: true,
+                quote: true,
+                quoteEn: true,
+                quoteId: true,
+                author: true,
+                role: true,
+                company: true,
+                avatarUrl: true,
+                rating: true,
+                client: { select: { id: true, name: true, logoUrl: true } },
+            },
+        });
+    } catch (e) {
+        console.error("Failed to load Testimonials:", e);
+    }
+
+    try {
+        posts = await prisma.post.findMany({
+            where: { published: true },
+            orderBy: { createdAt: "desc" },
+            take: 5,
+            select: { id: true, title: true, slug: true, excerpt: true, coverImage: true },
+        });
+    } catch (e) {
+        console.error("Failed to load Insight Posts:", e);
+    }
+
+    try {
+        milestones = await prisma.landingMilestone.findMany({ orderBy: { order: "asc" } });
+    } catch (e) {
+        console.error("Failed to load LandingMilestones:", e);
+    }
+
+    try {
+        quizQuestions = await prisma.landingQuizQuestion.findMany({
+            orderBy: { order: "asc" },
+            include: { options: { orderBy: { order: "asc" } } },
+        });
+    } catch (e) {
+        console.error("Failed to load LandingQuiz:", e);
+    }
+
+    try {
+        contactCta = await prisma.landingContactCta.findUnique({ where: { id: "default" } });
+    } catch (e) {
+        console.error("Failed to load LandingContactCta:", e);
+    }
+
+    try {
+        sectionHeaders = await prisma.landingSectionHeader.findMany();
+    } catch (e) {
+        console.error("Failed to load LandingSectionHeader:", e);
+    }
+
+    const headerMap = new Map(sectionHeaders.map((h) => [h.id, h]));
+    const typographyPresets = await getTypographyPresets();
+    const faqItems = globalFaqs.flatMap((category) =>
+        (category.items || []).map((item) => ({
+            question: item.questionEn,
+            answer: item.answerEn,
+        }))
+    );
+
+    return (
+        <div className="landing-page-root">
+            <JsonLd
+                data={[
+                    buildOrganizationSchema({
+                        description: hero?.seoDescriptionEn || hero?.leadEn || undefined,
+                        logo: "/images/ming-logo.png",
+                    }),
+                    buildFaqSchema(faqItems),
+                ]}
+            />
+            <SiteHeader active="home" solutionLinks={solutionLinks} />
+
+            {/* Section 1: Hero Section */}
+            <HeroSection heroData={hero} metrics={metrics} tickers={tickers} typographyPresets={typographyPresets} />
+
+            {/* Section 2: Connection Layers */}
+            <ConnectionLayers items={layers} header={headerMap.get("layers")} typographyPresets={typographyPresets} />
+
+            {/* Section 3: Milestones */}
+            <MilestonesSection items={milestones} header={headerMap.get("milestones")} typographyPresets={typographyPresets} />
+
+            {/* Section 4: Our Insight */}
+            <InsightEditorialSection posts={posts} />
+
+            {/* Section 5: Solution Finder */}
+            <SolutionFinderSection questions={quizQuestions} header={headerMap.get("quiz")} typographyPresets={typographyPresets} />
+
+            {/* Section 6: Clients & Testimonials */}
+            <ClientsTestimonialsSection
+                clients={clients}
+                testimonials={testimonials}
+                header={headerMap.get("testimonials")}
+                typographyPresets={typographyPresets}
+            />
+
+            {/* Section 7: Contact / CTA */}
+            <ContactCtaSection data={contactCta} />
+
+            {/* Section 8: FAQ & Footer */}
+            <section
+                className="snap-section faq-footer-section"
+                id="faq"
+                aria-label="Frequently Asked Questions & Footer"
+            >
+                <FaqSection categories={globalFaqs} />
+                <SiteFooter solutionLinks={solutionLinks} />
+            </section>
+
+            {/* Side Navigation Dots */}
+            <SectionNavDots />
+        </div>
+    );
+}
+

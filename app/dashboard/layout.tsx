@@ -1,17 +1,25 @@
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { Header } from "@/components/dashboard/header";
+import { requireDashboardUser } from "@/lib/dashboard-auth";
+import { redirect } from "next/navigation";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
+    try {
+        await requireDashboardUser();
+    } catch {
+        redirect("/login");
+    }
+
     return (
         <div className="min-h-screen bg-black text-white selection:bg-brand selection:text-black">
             <Sidebar />
             <Header />
             <main className="pl-64 pt-16 min-h-screen">
-                <div className="container mx-auto p-8 max-w-7xl">
+                <div className="w-full mx-auto px-6 py-8 max-w-[1680px]">
                     {children}
                 </div>
             </main>

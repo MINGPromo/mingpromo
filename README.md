@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MING Promotion CMS
 
-## Getting Started
+## Menjalankan website di jaringan lokal
 
-First, run the development server:
+Setelah mengubah kode, hentikan server dengan **Ctrl+C**, lalu jalankan berurutan:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Di PowerShell yang memblokir `npm.ps1`, gunakan `npm.cmd run build` dan `npm.cmd run start`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Production berjalan di port **3000**. Buka `http://localhost:3000` dari komputer server atau `http://<IP-LAN-server>:3000` dari perangkat lain dalam jaringan yang sama. Terminal menampilkan URL localhost dan IP LAN yang bisa dibuka. Next/Node memakai binding default ke semua interface, termasuk IPv4 dan IPv6 jika tersedia. Alamat wildcard seperti `::` dan `0.0.0.0` adalah alamat bind server; gunakan localhost atau IP LAN di browser. Port dapat diganti dengan `npm run start -- --port 3100`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Jangan menjalankan build saat server masih aktif. Build mengganti isi `.next`, sementara proses lama dapat tetap mengirim HTML dengan nama CSS/JavaScript dari build sebelumnya. Akibatnya halaman di perangkat lain bisa tampil tanpa styling.
 
-## Learn More
+## Development
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Development memakai port **3001**. Buka `http://localhost:3001` atau `http://<IP-LAN-server>:3001`. Hentikan development sebelum menjalankan build atau production dalam workspace yang sama.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Pengaman runtime
 
-## Deploy on Vercel
+Script npm memakai `scripts/next-runtime.mjs` untuk:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Mengizinkan satu perintah dev, build, atau start aktif per workspace.
+- Memeriksa listener IPv4 dan IPv6 sebelum startup atau build.
+- Menolak build yang dapat menimpa aset server aktif.
+- Memulihkan pengunci milik proses yang sudah berhenti.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pengunci disimpan di direktori temporary sistem, terpisah dari `.next`. Script tidak menghentikan proses lain secara otomatis. Gunakan script npm di atas agar pengaman berlaku; menjalankan Next langsung akan melewatinya.
+
+Jika port masih dipakai proses lama, identifikasi PID terlebih dahulu:
+
+```powershell
+netstat -ano -p tcp | Select-String ':3000\s'
+Get-Process -Id <PID>
+```
+
+Hentikan server project tersebut melalui terminal asalnya dengan Ctrl+C, lalu build dan start ulang. Setelah server baru siap, lakukan hard refresh atau buka incognito pada perangkat yang masih menampilkan halaman lama.
+
+## Verifikasi
+
+```sh
+npm run test:runtime
+npm run build
+```
+
+Konfigurasi output standalone tetap tersedia untuk deployment. Alur lokal menggunakan `next start` dari root project agar lokasi database dan upload mengikuti konfigurasi project yang ada.

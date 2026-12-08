@@ -1,12 +1,15 @@
 "use server";
 
 import { prisma } from "@/lib/db";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
 
 export async function login(formData: FormData) {
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
+    const emailValue = formData.get("email");
+    const password = formData.get("password");
+    if (typeof emailValue !== "string" || typeof password !== "string" || !emailValue.trim() || !password) {
+        return { error: "Email dan password wajib diisi." };
+    }
+    const email = emailValue.trim();
 
     const user = await prisma.user.findUnique({
         where: { email },
@@ -18,27 +21,28 @@ export async function login(formData: FormData) {
         return { error: "Invalid credentials" };
     }
 
-    // Set session cookie
-    (await cookies()).set("ming_session", "true", {
+    // Next supplies the request protocol for direct requests and HTTPS proxies.
+    // HTTP LAN access must not receive cookies restricted to HTTPS.
+    const requestHeaders = await headers();
+    const secure = requestHeaders.get("x-forwarded-proto")?.split(",")[0].trim().toLowerCase() === "https";
+    const cookieStore = await cookies();
+    const cookieOptions = {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure,
+        sameSite: "lax" as const,
         maxAge: 60 * 60 * 24 * 7, // 1 week
         path: "/",
-    });
+    };
+    cookieStore.set("ming_session", "true", cookieOptions);
 
     // Store email for ident (not secure auth, just for UI consistency in this simple demo)
-    (await cookies()).set("ming_user_email", email, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        maxAge: 60 * 60 * 24 * 7,
-        path: "/",
-    });
+    cookieStore.set("ming_user_email", email, cookieOptions);
 
-    redirect("/dashboard");
+    return { success: true };
 }
 
 export async function logout() {
     (await cookies()).delete("ming_session");
     (await cookies()).delete("ming_user_email");
-    redirect("/login");
+    return { success: true };
 }

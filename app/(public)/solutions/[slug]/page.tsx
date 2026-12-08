@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
+import { getTypographyPresets } from "@/lib/typography";
+import type { SolutionPageInput } from "@/lib/solution-types";
+import { SolutionPageView } from "@/components/public/solutions/SolutionPageView";
+import { JsonLd } from "@/components/public/JsonLd";
+import { buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } from "@/lib/seo-schema";
+
+interface SolutionRouteProps {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ preview?: string }>;
+}
+
+export async function generateMetadata({ params }: Pick<SolutionRouteProps, "params">): Promise<Metadata> {
+  const { slug } = await params;
+  const page = await prisma.solutionPage.findUnique({ where: { slug } });
+  if (!page || !page.published) return {};
+
+  return {
+    title: page.seoTitleEn,
+    description: page.seoDescriptionEn,
+    openGraph: {
+      title: page.seoTitleEn,
+      description: page.seoDescriptionEn,
+      images: page.heroImage ? [page.heroImage] : undefined,
+    },
+  };
+}
+
+export default async function SolutionRoute({ params, searchParams }: SolutionRouteProps) {
+  const [{ slug }, query, cookieStore] = await Promise.all([params, searchParams, cookies()]);
+  const page = await getSolutionBySlug(slug);
+  const isPreview = query.preview === "1" && cookieStore.get("ming_session")?.value === "true";
+
+  if (!page || (!page.published && !isPreview)) notFound();
+
+  const [solutionLinks, typographyPresets] = await Promise.all([
+    getPublishedSolutionLinks(),
+    getTypographyPresets(),
+  ]);
+  const serializedPage = JSON.parse(JSON.stringify(page)) as SolutionPageInput;
+  const faqItems = (serializedPage.faqCategories || []).flatMap((cat) =>
+    (cat.items || []).map((item) => ({
+      question: item.questionEn,
+      answer: item.answerEn,
+    }))
+  );
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildServiceSchema({
+            name: serializedPage.seoTitleEn || serializedPage.badgeText,
+            description: serializedPage.seoDescriptionEn || serializedPage.heroDescriptionEn,
+            url: `/solutions/${serializedPage.slug}`,
+            serviceType: serializedPage.badgeText,
+            image: serializedPage.heroImage,
+          }),
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Our Solution", url: "/our-solution" },
+            { name: serializedPage.badgeText, url: `/solutions/${serializedPage.slug}` },
+          ]),
+          buildFaqSchema(faqItems),
+        ]}
+      />
+      <SolutionPageView page={serializedPage} solutionLinks={solutionLinks} typographyPresets={typographyPresets} preview={isPreview && !page.published} />
+    </>
+  );
+}
