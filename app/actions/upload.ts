@@ -3,7 +3,6 @@
 import { writeFile, mkdir, readdir, stat, unlink } from "fs/promises";
 import { basename, join, resolve, sep } from "path";
 import { revalidatePath } from "next/cache";
-import sharp from "sharp";
 import { requireDashboardUser } from "@/lib/dashboard-auth";
 
 export interface MediaFile {
@@ -73,18 +72,24 @@ export async function uploadImage(formData: FormData): Promise<string> {
         filename = `${timestamp}-${sanitizedBase || "file"}.${ext}`;
         finalBuffer = rawBuffer;
     } else {
-        // Konversi dan kompresi otomatis ke WebP dengan sharp
-        // - Resize max width 1920px (cocok untuk banner/layar besar), aspect ratio tetap
-        // - Kualitas WebP 80% (sangat tajam & hemat memori s.d 70-85%)
-        filename = `${timestamp}-${sanitizedBase || "image"}.webp`;
-        finalBuffer = await sharp(rawBuffer)
-            .resize({
-                width: 1920,
-                withoutEnlargement: true, // Jangan perbesar jika gambar aslinya kecil
-                fit: "inside",
-            })
-            .webp({ quality: 80, effort: 4 })
-            .toBuffer();
+        // Konversi dan kompresi otomatis ke WebP dengan sharp (jika didukung CPU server)
+        try {
+            const { default: sharp } = await import("sharp");
+            filename = `${timestamp}-${sanitizedBase || "image"}.webp`;
+            finalBuffer = await sharp(rawBuffer)
+                .resize({
+                    width: 1920,
+                    withoutEnlargement: true,
+                    fit: "inside",
+                })
+                .webp({ quality: 80, effort: 4 })
+                .toBuffer();
+        } catch {
+            // Fallback jika CPU server tidak mendukung prebuilt sharp (mis. x86-64-v1)
+            const ext = (file.name.split(".").pop() || "png").toLowerCase();
+            filename = `${timestamp}-${sanitizedBase || "image"}.${ext}`;
+            finalBuffer = rawBuffer;
+        }
     }
 
     const filePath = join(uploadDir, filename);
