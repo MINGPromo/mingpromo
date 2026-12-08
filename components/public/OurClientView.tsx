@@ -440,7 +440,7 @@ export function OurClientView({
 
               <div className="contact-field contact-field-full">
                 <label>{t("WHAT ARE YOU INTERESTED IN?*", "SOLUSI YANG ANDA MINATI?*")}</label>
-                <div className="contact-interest-chips">
+                <div className="contact-interest-pills">
                   {solutionLinks.map((sol) => {
                     const activeChip = interests.includes(sol.badgeText);
                     return (
@@ -448,7 +448,7 @@ export function OurClientView({
                         key={sol.slug}
                         type="button"
                         onClick={() => toggleInterest(sol.badgeText)}
-                        className={`contact-chip ${activeChip ? "active" : ""}`}
+                        className={`contact-interest-pill ${activeChip ? "active" : ""}`}
                       >
                         {sol.badgeText}
                       </button>

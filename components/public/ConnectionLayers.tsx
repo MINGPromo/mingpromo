@@ -159,7 +159,7 @@ export function ConnectionLayers({
                                 <a
                                     key={idx}
                                     href={localizePath(item.solutionPage?.published ? `/solutions/${item.solutionPage.slug}` : "/#contact")}
-                                    className={`eco-item-card ${isMatch ? "active is-featured" : ""}`}
+                                    className={`eco-item-card ${isMatch ? "active is-featured" : ""} ${item.tabKey === "the-brain" ? "is-brain" : ""}`}
                                     onMouseEnter={() => setActiveKey(item.tabKey)}
                                     onFocus={() => setActiveKey(item.tabKey)}
                                     style={{

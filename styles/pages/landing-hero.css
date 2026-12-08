@@ -752,16 +752,22 @@ body {
 
   .eco-item-card {
     gap: 4px;
+    height: 100%;
   }
 
   .eco-pill-title {
-    min-height: 40px;
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 8px 10px;
     font-size: 11.5px;
   }
 
-  /* Featured/first layer spans full width on top so 5 cards form a symmetric 1 + 2x2 grid */
-  .eco-item-card:first-child {
+  /* Only The Brain spans full width at the bottom so the first 4 cards form a uniform 2x2 grid */
+  .eco-item-card.is-brain,
+  .eco-item-card:last-child {
     grid-column: 1 / -1;
   }
 
@@ -912,13 +918,15 @@ body {
 
   /* Section 1 Mobile */
   .hero-page-wrapper {
+    min-height: 0;
+    height: auto;
     padding-top: 74px;
     padding-bottom: 0;
   }
 
   .hero-page-wrapper::after {
-    height: 120px;
-    bottom: clamp(30px, 3.6vh, 40px);
+    height: 90px;
+    bottom: 0;
   }
 
   .hero-ticker-ribbon {
@@ -927,8 +935,9 @@ body {
   }
 
   .hero-inner-container {
-    padding: 10px 24px 10px 18px;
-    justify-content: space-between;
+    padding: 10px 20px 14px;
+    justify-content: flex-start;
+    gap: 14px;
   }
 
   .hero-content-column {
@@ -937,13 +946,14 @@ body {
 
   .hero-3d-visual {
     opacity: 0.96;
+    position: relative;
     top: auto;
-    bottom: clamp(166px, 21vh, 198px);
+    bottom: auto;
     left: auto;
-    right: -12px;
-    margin-inline: 0;
-    width: min(350px, 86vw);
-    height: clamp(210px, 28vh, 268px);
+    right: auto;
+    margin: 4px auto -18px;
+    width: min(340px, 90vw);
+    height: clamp(190px, 28vh, 240px);
     mask-image: linear-gradient(to bottom, #000000 0%, #000000 76%, rgba(0, 0, 0, 0.48) 92%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 76%, rgba(0, 0, 0, 0.48) 92%, transparent 100%);
   }
@@ -985,9 +995,9 @@ body {
   }
 
   .hero-stats-bar {
-    margin-top: auto;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    margin-top: 0;
+    padding-top: 8px;
+    padding-bottom: 14px;
     background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 65%, rgba(255, 255, 255, 0) 100%);
   }
 
