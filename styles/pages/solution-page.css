@@ -811,7 +811,7 @@ nextjs-portal,
 
 .solution-button-primary,
 .solution-button-yellow {
-  background: var(--solution-yellow);
+  background: var(--solution-yellow, #ffcf00);
   color: #111;
 }
 
@@ -2962,7 +2962,8 @@ nextjs-portal,
    ======================================================== */
 .cs-hero {
   position: relative;
-  min-height: 680px;
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   background-color: #0b0f19;
@@ -3405,7 +3406,8 @@ nextjs-portal,
 
 @media (max-width: 640px) {
   .cs-hero {
-    min-height: 540px;
+    min-height: 100vh;
+    min-height: 100svh;
   }
 
   .cs-hero-inner,

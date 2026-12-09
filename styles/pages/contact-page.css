@@ -12,7 +12,8 @@
 /* 1. HERO BANNER WITH YELLOW RIBBON */
 .contact-hero {
   position: relative;
-  min-height: 540px;
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   background-size: cover;
@@ -370,7 +371,8 @@
 
 @media (max-width: 720px) {
   .contact-hero {
-    min-height: 440px;
+    min-height: 100vh;
+    min-height: 100svh;
     padding: 112px 0 64px;
   }
 
