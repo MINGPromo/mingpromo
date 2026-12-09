@@ -683,8 +683,25 @@ export function SolutionPageManager({
                       <div className="overflow-hidden">
                         <div className="space-y-4 border-t border-white/10 p-4 pt-4">
                       <FieldPair label="Nama" valueEn={item.nameEn} valueId={item.nameId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, nameEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, nameId: value } : entry))} />
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <TextField
+                          label={`URL Slug Produk (/solutions/${page.slug}/${item.slug || "..."})`}
+                          value={item.slug ?? ""}
+                          onChange={(value) =>
+                            setField(
+                              "products",
+                              page.products.map((entry, itemIndex) =>
+                                itemIndex === index
+                                  ? { ...entry, slug: value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, "") }
+                                  : entry,
+                              ),
+                            )
+                          }
+                        />
+                        <TextField label="Target URL (Fallback / CTA)" value={item.href} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, href: value } : entry))} />
+                      </div>
                       <FieldPair label="Tag" valueEn={item.tagLabelEn} valueId={item.tagLabelId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, tagLabelEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, tagLabelId: value } : entry))} />
-                      <div className="grid gap-4 md:grid-cols-2"><TextField label="Image URL" value={item.imageUrl} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageUrl: value } : entry))} /><TextField label="Target URL" value={item.href} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, href: value } : entry))} /></div>
+                      <TextField label="Image URL" value={item.imageUrl} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageUrl: value } : entry))} />
                       <FieldPair label="Image Alt" valueEn={item.imageAltEn} valueId={item.imageAltId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageAltEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageAltId: value } : entry))} />
                       <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-2.5">

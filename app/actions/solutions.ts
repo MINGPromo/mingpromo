@@ -178,7 +178,7 @@ async function syncProducts(tx: Prisma.TransactionClient, pageId: string, items:
       href: item.href,
       isActive: Boolean(item.isActive),
       order,
-      slug: item.slug?.trim() || null,
+      slug: item.slug?.trim() ? normalizeSlug(item.slug) : null,
       templateVariant: item.templateVariant?.trim() || "movement",
       detailTitleEn: item.detailTitleEn?.trim() || null,
       detailTitleId: item.detailTitleId?.trim() || null,
