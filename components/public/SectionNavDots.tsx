@@ -8,8 +8,7 @@ const SECTIONS = [
     { id: "milestones", title: "Our Journey & Milestones" },
     { id: "insight", title: "Our Insight" },
     { id: "solution-finder", title: "Campaign Solution Finder" },
-    { id: "clients", title: "Our Clients & Testimonial" },
-    { id: "contact", title: "Contact Us" },
+    { id: "clients", title: "Our Clients, Testimonials & CTA" },
     { id: "faq", title: "FAQ & Footer" },
 ];
 

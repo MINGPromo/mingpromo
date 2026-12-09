@@ -113,11 +113,13 @@ export function ClientsTestimonialsSection({
     testimonials,
     header,
     typographyPresets = [],
+    embedded = false,
 }: {
     clients?: DbClientItem[];
     testimonials?: DbTestimonialItem[];
     header?: LandingSectionHeaderData;
     typographyPresets?: TypographyPresetItem[];
+    embedded?: boolean;
 } = {}) {
     const { t } = useLanguage();
     const trackRef = useRef<HTMLDivElement>(null);
@@ -139,12 +141,14 @@ export function ClientsTestimonialsSection({
               }))
             : DEFAULT_TESTIMONIALS;
 
+    const WrapperTag = embedded ? "div" : "section";
+
     return (
-        <section
-            className="snap-section testimonial-page-wrapper"
-            id="clients"
-            data-nav-theme="dark"
-            aria-label="Our Clients & Testimonial Section"
+        <WrapperTag
+            className={embedded ? "testimonial-page-wrapper is-embedded" : "snap-section testimonial-page-wrapper"}
+            id={embedded ? undefined : "clients"}
+            data-nav-theme={embedded ? undefined : "dark"}
+            aria-label={embedded ? undefined : "Our Clients & Testimonial Section"}
         >
             {/* Top Infinite Brand Logo Marquee */}
             <div className="brand-marquee-container" aria-label="Partner brands marquee">
@@ -243,7 +247,7 @@ export function ClientsTestimonialsSection({
                     ))}
                 </div>
             </div>
-        </section>
+        </WrapperTag>
     );
 }
 

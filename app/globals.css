@@ -6,10 +6,9 @@
   --foreground: #ededed;
   --brand: #00b2bd;
   --brand-foreground: #ffffff;
-  --font-geist-sans: "Segoe UI", Arial, Helvetica, sans-serif;
+  --font-geist-sans: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
   --font-geist-mono: "Cascadia Code", Consolas, "Courier New", monospace;
-  --font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-  --font-poppins: "Segoe UI", Arial, Helvetica, sans-serif;
+  --font-family: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
 }
 
 @theme inline {
@@ -17,6 +16,10 @@
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-family);
   --font-mono: var(--font-geist-mono);
+}
+
+body {
+  font-family: var(--font-family);
 }

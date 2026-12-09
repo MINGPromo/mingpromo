@@ -77,9 +77,9 @@ export default async function CaseStudyRoute({ params, searchParams }: CaseStudy
     getTypographyPresets(),
   ]);
   const faqCategories = (
-    product.faqCategories && product.faqCategories.length > 0
-      ? product.faqCategories
-      : page.faqCategories
+    page.faqCategories && page.faqCategories.length > 0
+      ? page.faqCategories
+      : product.faqCategories
   ) as unknown as FaqCategoryInput[];
 
   return (

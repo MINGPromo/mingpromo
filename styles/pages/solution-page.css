@@ -6,7 +6,7 @@
   min-height: 100vh;
   background: #fff;
   color: var(--solution-ink);
-  font-family: var(--font-family), "Plus Jakarta Sans", sans-serif;
+  font-family: var(--font-family), var(--font-poppins), "Poppins", sans-serif;
 }
 
 .solution-overview-root {
@@ -17,7 +17,7 @@
   overflow-x: hidden;
   background: #fff;
   color: var(--solution-ink);
-  font-family: var(--font-family), "Plus Jakarta Sans", sans-serif;
+  font-family: var(--font-family), var(--font-poppins), "Poppins", sans-serif;
 }
 
 .solution-overview-root *,
@@ -102,12 +102,12 @@ nextjs-portal,
 .solution-hero-yellow-ribbon {
   background: var(--solution-yellow, #ffcf00);
   border-radius: 0 9999px 9999px 0;
-  width: fit-content;
-  min-width: clamp(480px, 51.5vw, 760px);
+  width: clamp(460px, 38vw, 740px);
+  min-width: max-content;
   max-width: calc(100% - 24px);
-  height: clamp(80px, 6.4vw, 94px);
-  min-height: clamp(80px, 6.4vw, 94px);
-  padding: 0 clamp(44px, 4vw, 64px) 0 max(clamp(16px, 2.5vw, 40px), calc((100vw - 1520px) / 2));
+  height: auto;
+  min-height: clamp(74px, 6vw, 88px);
+  padding: 12px 48px 12px max(clamp(16px, 2.5vw, 40px), calc((100vw - 1520px) / 2));
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
@@ -117,10 +117,10 @@ nextjs-portal,
 .solution-hero-ribbon-text {
   margin: 0;
   color: #ffffff !important;
-  font-size: clamp(48px, 4.3vw, 58px);
-  font-weight: 800;
+  font-size: clamp(36px, 4.2vw, 56px);
+  font-weight: 900;
   font-style: italic;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -138,7 +138,7 @@ nextjs-portal,
 
 /* WHAT WE DO SECTION (FIGMA SPECIFICATIONS) */
 .solution-overview-intro {
-  width: min(1520px, calc(100% - clamp(32px, 5vw, 80px)));
+  width: min(1140px, calc(100% - clamp(48px, 8vw, 120px)));
   margin: 0 auto;
   padding: 72px 0 80px;
 }
@@ -158,7 +158,7 @@ nextjs-portal,
 
 /* KOLOM KIRI (HEADING & DIVIDER BORDER) */
 .solution-overview-intro-heading {
-  padding-right: 56px;
+  padding-right: clamp(32px, 3.5vw, 48px);
   border-right: 1px solid #d1d5db;
 }
 
@@ -201,15 +201,14 @@ nextjs-portal,
 
 /* KOLOM KANAN (DESKRIPSI 4 PARAGRAF LUAS) */
 .solution-overview-intro-copy {
-  padding-left: 56px;
-  max-width: 760px;
+  padding-left: clamp(32px, 3.5vw, 48px);
 }
 
 .solution-overview-intro-copy p {
   margin: 0 0 18px;
   color: #374151;
-  font-size: 15px;
-  line-height: 26px;
+  font-size: 16px;
+  line-height: 27px;
   font-weight: 400;
   text-align: justify;
   text-justify: inter-word;
@@ -3121,12 +3120,14 @@ nextjs-portal,
   padding: 28px 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
+  gap: 48px;
 }
 
 .cs-meta-item {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 4px;
 }
 
@@ -3177,8 +3178,8 @@ nextjs-portal,
 .cs-story-head,
 .cs-split-head {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 40px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
   align-items: start;
 }
 
@@ -3201,9 +3202,49 @@ nextjs-portal,
 }
 
 .cs-divider {
-  margin: 44px 0;
+  margin: 28px 0 36px;
   border: 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1.5px solid #1e293b;
+}
+
+.cs-bento-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.cs-bento-main {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+.cs-bento-main img {
+  object-fit: cover;
+}
+
+.cs-bento-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cs-bento-tile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+.cs-bento-tile img {
+  object-fit: cover;
 }
 
 .cs-story-columns {
@@ -3237,8 +3278,8 @@ nextjs-portal,
 .cs-execution-grid {
   margin-top: 32px;
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
 }
 
 .cs-execution-frame {
@@ -3263,32 +3304,33 @@ nextjs-portal,
 /* SECTION 5: CAMPAIGN OUTCOMES (GATED BLURRED CARD) */
 .cs-outcomes-section {
   background: #ffffff;
-  padding: 24px 0 88px;
+  padding: 40px 0 48px;
 }
 
 .cs-outcomes-card {
   position: relative;
-  margin-top: 32px;
-  border-radius: 20px;
+  margin-top: 36px;
+  border-radius: 22px;
   border: 1px solid #e5e7eb;
   background: #f8fafc;
   overflow: hidden;
-  min-height: 360px;
+  min-height: clamp(460px, 56vh, 560px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 24px;
+  padding: 64px 32px;
 }
 
 .cs-outcomes-blur-layer {
   position: absolute;
   inset: 0;
-  padding: 36px 48px;
+  padding: 48px 56px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 28px;
   filter: blur(8px);
-  opacity: 0.55;
+  opacity: 0.62;
   pointer-events: none;
   user-select: none;
 }
@@ -3296,24 +3338,24 @@ nextjs-portal,
 .cs-metrics-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  gap: 32px;
 }
 
 .cs-metric-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .cs-metric-box strong {
-  font-size: 48px;
+  font-size: clamp(54px, 5vw, 76px);
   font-weight: 900;
   color: #0b0c0d;
   line-height: 1;
 }
 
 .cs-metric-box span {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--solution-teal, #00b2be);
 }
@@ -3321,31 +3363,99 @@ nextjs-portal,
 .cs-chart-mock-row {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
-  gap: 24px;
-  height: 140px;
+  gap: 28px;
+  height: clamp(190px, 24vh, 250px);
 }
 
 .cs-chart-mock-block {
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(0, 178, 190, 0.22), rgba(255, 207, 0, 0.16));
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.cs-chart-mock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-chart-mock-title {
+  width: 110px;
+  height: 12px;
+  border-radius: 999px;
+  background: #1e293b;
+}
+
+.cs-chart-mock-pill {
+  width: 64px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(0, 178, 190, 0.25);
+}
+
+.cs-chart-svg {
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+}
+
+.cs-bar-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  flex: 1 1 auto;
+  gap: 12px;
+}
+
+.cs-bar-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.cs-bar-label {
+  height: 10px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.cs-bar-track {
+  height: 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.cs-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #00b2be;
 }
 
 .cs-outcomes-gate {
   position: relative;
   z-index: 2;
-  max-width: 520px;
+  max-width: 600px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .cs-lock-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(255, 207, 0, 0.2);
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(255, 207, 0, 0.22);
   color: #d97706;
   display: grid;
   place-items: center;
@@ -3353,27 +3463,28 @@ nextjs-portal,
 
 .cs-outcomes-gate h3 {
   margin: 0;
-  font-size: 24px;
+  font-size: clamp(26px, 2.5vw, 36px);
   font-weight: 800;
   color: #0b0c0d;
+  line-height: 1.2;
 }
 
 .cs-outcomes-gate p {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #4b5563;
+  margin: 0 0 10px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #374151;
 }
 
 .cs-btn-gate {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 26px;
-  border-radius: 10px;
+  padding: 14px 32px;
+  border-radius: 12px;
   background: #0d5c63;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   text-decoration: none;
   transition: background 0.2s ease, transform 0.2s ease;
@@ -3385,9 +3496,13 @@ nextjs-portal,
 }
 
 .cs-outcomes-footnote {
-  margin: 14px 0 0;
-  font-size: 11.5px;
-  color: #6b7280;
+  margin: 16px 0 0;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #eef9fa;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #4b5563;
 }
 
 @media (max-width: 860px) {
@@ -3398,9 +3513,15 @@ nextjs-portal,
   .cs-story-head,
   .cs-split-head,
   .cs-story-columns,
-  .cs-execution-grid {
+  .cs-execution-grid,
+  .cs-bento-grid {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+
+  .cs-bento-main {
+    min-height: 240px;
+    aspect-ratio: 16 / 10;
   }
 }
 

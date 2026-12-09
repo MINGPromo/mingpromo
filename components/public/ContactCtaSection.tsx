@@ -18,9 +18,11 @@ export interface ContactCtaData {
 export function ContactCtaSection({
     data,
     forcedLang,
+    embedded = false,
 }: {
     data?: ContactCtaData | null;
     forcedLang?: "en" | "id";
+    embedded?: boolean;
 }) {
     const { t: contextT } = useLanguage();
     const t = (en: string, id: string) => {
@@ -28,9 +30,11 @@ export function ContactCtaSection({
         return contextT(en, id);
     };
 
+    const WrapperTag = embedded ? "div" : "section";
+
     return (
-        <section
-            className="snap-section cta-page-wrapper"
+        <WrapperTag
+            className={embedded ? "cta-page-wrapper is-embedded" : "snap-section cta-page-wrapper"}
             id="contact"
             data-nav-theme="dark"
             aria-label="Call to Action Section"
@@ -55,7 +59,7 @@ export function ContactCtaSection({
                     <span>{t(data?.buttonLabelEn || "Request a Proposal >", data?.buttonLabelId || "Minta Proposal >")}</span>
                 </a>
             </div>
-        </section>
+        </WrapperTag>
     );
 }
 

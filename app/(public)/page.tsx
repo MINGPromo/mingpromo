@@ -155,7 +155,6 @@ export default async function PublicHomePage() {
         posts = await prisma.post.findMany({
             where: { published: true },
             orderBy: { createdAt: "desc" },
-            take: 5,
             select: { id: true, title: true, slug: true, excerpt: true, coverImage: true },
         });
     } catch (e) {
@@ -226,18 +225,24 @@ export default async function PublicHomePage() {
             {/* Section 5: Solution Finder */}
             <SolutionFinderSection questions={quizQuestions} header={headerMap.get("quiz")} typographyPresets={typographyPresets} />
 
-            {/* Section 6: Clients & Testimonials */}
-            <ClientsTestimonialsSection
-                clients={clients}
-                testimonials={testimonials}
-                header={headerMap.get("testimonials")}
-                typographyPresets={typographyPresets}
-            />
+            {/* Section 6: Clients, Testimonials & CTA */}
+            <section
+                className="snap-section clients-cta-section"
+                id="clients"
+                data-nav-theme="dark"
+                aria-label="Our Clients, Testimonials & Call to Action"
+            >
+                <ClientsTestimonialsSection
+                    clients={clients}
+                    testimonials={testimonials}
+                    header={headerMap.get("testimonials")}
+                    typographyPresets={typographyPresets}
+                    embedded
+                />
+                <ContactCtaSection data={contactCta} embedded />
+            </section>
 
-            {/* Section 7: Contact / CTA */}
-            <ContactCtaSection data={contactCta} />
-
-            {/* Section 8: FAQ & Footer */}
+            {/* Section 7: FAQ & Footer */}
             <section
                 className="snap-section faq-footer-section"
                 id="faq"

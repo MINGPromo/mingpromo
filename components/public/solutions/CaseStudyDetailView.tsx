@@ -137,8 +137,8 @@ export function CaseStudyDetailView({
         </div>
       </section>
 
-      {/* SECTION 3: THE STORY (CHALLENGE & SOLUTION) */}
-      <section className="cs-story-section">
+      {/* SECTION 3: THE STORY + 1+4 BENTO GALLERY (FIGMA: Case Studies.png) */}
+      <section className="cs-story-section" id="execution">
         <div className="cs-container">
           <span className="cs-eyebrow" style={resolveTypographyStyle("xs", typographyPresets)}>{t("THE STORY", "CERITA KAMPANYE")}</span>
           <div className="cs-story-head">
@@ -151,8 +151,10 @@ export function CaseStudyDetailView({
             <p style={resolveTypographyStyle("lg", typographyPresets)}>
               {t(
                 caseStudy.storyLeadEn ||
+                  caseStudy.challengeBodyEn ||
                   "A unified outdoor campaign built around high-impact visual presence and everyday commuter touchpoints.",
                 caseStudy.storyLeadId ||
+                  caseStudy.challengeBodyId ||
                   "Kampanye luar ruang terpadu yang dibangun di atas kehadiran visual kuat dan titik temu komuter sehari-hari."
               )}
             </p>
@@ -160,81 +162,55 @@ export function CaseStudyDetailView({
 
           <hr className="cs-divider" />
 
-          <div className="cs-story-columns">
-            <div className="cs-story-col">
-              <span className="cs-eyebrow-sub">{t("THE CHALLENGE", "TANTANGAN")}</span>
-              <h3>
-                {t(
-                  caseStudy.challengeTitleEn || "SHOW UP IN THE EVERYDAY COMMUTE.",
-                  caseStudy.challengeTitleId || "HADIR DI RUTE PERJALANAN HARIAN."
-                )}
-              </h3>
-              <p>
-                {t(
-                  caseStudy.challengeBodyEn ||
-                    "Build campaign visibility across high-activity urban routes and put the brand message in front of people during daily travel.",
-                  caseStudy.challengeBodyId ||
-                    "Membangun visibilitas kampanye di rute perkotaan beraktivitas tinggi dan menempatkan pesan brand di hadapan audiens selama perjalanan harian."
-                )}
-              </p>
+          <div className="cs-bento-grid">
+            <div className="cs-bento-main">
+              <Image
+                src={executionImg1}
+                alt={t(caseStudy.titleEn, caseStudy.titleId)}
+                fill
+                sizes="(max-width: 860px) 100vw, 50vw"
+              />
             </div>
-            <div className="cs-story-col">
-              <span className="cs-eyebrow-sub">{t("THE SOLUTION", "SOLUSI")}</span>
-              <h3>
-                {t(
-                  caseStudy.solutionTitleEn || "TURN THE ROUTE INTO A TOUCHPOINT.",
-                  caseStudy.solutionTitleId || "UBAH RUTE MENJADI TITIK TEMU BRAND."
-                )}
-              </h3>
-              <p>
-                {t(
-                  caseStudy.solutionBodyEn ||
-                    "Pair a prominent outdoor placement with bold, legible creative suited to the viewing environment and campaign schedule.",
-                  caseStudy.solutionBodyId ||
-                    "Memadukan penempatan media strategis dengan materi kreatif yang tegas dan mudah dibaca sesuai lingkungan dan jadwal kampanye."
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: THE EXECUTION */}
-      <section className="cs-execution-section">
-        <div className="cs-container">
-          <span className="cs-eyebrow" style={resolveTypographyStyle("xs", typographyPresets)}>{t("THE EXECUTION", "EKSEKUSI")}</span>
-          <div className="cs-split-head">
-            <h2 style={resolveTypographyStyle("2xl", typographyPresets)}>{t(caseStudy.executionTitleEn || "Made to be seen.", caseStudy.executionTitleId || "Dirancang untuk terlihat.")}</h2>
-            <p style={resolveTypographyStyle("lg", typographyPresets)}>
-              {t(
-                caseStudy.executionDescEn ||
-                  "The media placement, the creative adaptation, and the visual look that kept the campaign visible from the street.",
-                caseStudy.executionDescId ||
-                  "Penempatan media, adaptasi kreatif, dan tampilan visual yang menjaga kampanye tetap menonjol di jalanan."
-              )}
-            </p>
-          </div>
-
-          <div className="cs-execution-grid">
-            <div className="cs-execution-frame">
-              <Image src={executionImg1} alt={t(caseStudy.titleEn, caseStudy.titleId)} fill sizes="(max-width: 768px) 100vw, 50vw" />
-            </div>
-            <div className="cs-execution-frame">
-              <Image src={executionImg2} alt={`${caseStudy.clientName} execution`} fill sizes="(max-width: 768px) 100vw, 50vw" />
+            <div className="cs-bento-subgrid">
+              <div className="cs-bento-tile">
+                <Image
+                  src={executionImg2}
+                  alt={`${caseStudy.clientName} execution 1`}
+                  fill
+                  sizes="(max-width: 860px) 50vw, 25vw"
+                />
+              </div>
+              <div className="cs-bento-tile">
+                <Image
+                  src={heroImage}
+                  alt={`${caseStudy.clientName} execution 2`}
+                  fill
+                  sizes="(max-width: 860px) 50vw, 25vw"
+                />
+              </div>
+              <div className="cs-bento-tile">
+                <Image
+                  src={executionImg1}
+                  alt={`${caseStudy.clientName} execution 3`}
+                  fill
+                  sizes="(max-width: 860px) 50vw, 25vw"
+                />
+              </div>
+              <div className="cs-bento-tile">
+                <Image
+                  src={executionImg2}
+                  alt={`${caseStudy.clientName} execution 4`}
+                  fill
+                  sizes="(max-width: 860px) 50vw, 25vw"
+                />
+              </div>
             </div>
           </div>
-
-          <p className="cs-execution-caption">
-            {t(
-              caseStudy.executionCaptionEn || "Locations, creative variations, or key moments",
-              caseStudy.executionCaptionId || "Lokasi, variasi kreatif, atau momen utama kampanye"
-            )}
-          </p>
         </div>
       </section>
 
       {/* SECTION 5: CAMPAIGN OUTCOMES (GATED BLURRED PREVIEW) */}
-      <section className="cs-outcomes-section">
+      <section className="cs-outcomes-section" id="outcomes">
         <div className="cs-container">
           <span className="cs-eyebrow" style={resolveTypographyStyle("xs", typographyPresets)}>{t("CAMPAIGN OUTCOMES", "HASIL KAMPANYE")}</span>
           <div className="cs-split-head">
@@ -267,8 +243,42 @@ export function CaseStudyDetailView({
                 </div>
               </div>
               <div className="cs-chart-mock-row">
-                <div className="cs-chart-mock-block" />
-                <div className="cs-chart-mock-block" />
+                <div className="cs-chart-mock-block cs-chart-mock-line">
+                  <div className="cs-chart-mock-header">
+                    <span className="cs-chart-mock-title" />
+                    <span className="cs-chart-mock-pill" />
+                  </div>
+                  <svg viewBox="0 0 420 140" fill="none" className="cs-chart-svg" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="csLineGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#00b2be" stopOpacity="0.32" />
+                        <stop offset="100%" stopColor="#00b2be" stopOpacity="0.02" />
+                      </linearGradient>
+                    </defs>
+                    <line x1="0" y1="30" x2="420" y2="30" stroke="#e2e8f0" strokeWidth="1" />
+                    <line x1="0" y1="70" x2="420" y2="70" stroke="#e2e8f0" strokeWidth="1" />
+                    <line x1="0" y1="110" x2="420" y2="110" stroke="#e2e8f0" strokeWidth="1" />
+                    <path d="M 10 105 C 75 95, 110 72, 160 66 C 215 60, 260 42, 315 36 C 355 32, 388 22, 410 18 L 410 130 L 10 130 Z" fill="url(#csLineGrad)" />
+                    <path d="M 10 105 C 75 95, 110 72, 160 66 C 215 60, 260 42, 315 36 C 355 32, 388 22, 410 18" stroke="#00b2be" strokeWidth="4" strokeLinecap="round" />
+                    <circle cx="10" cy="105" r="5" fill="#00b2be" />
+                    <circle cx="115" cy="76" r="5" fill="#00b2be" />
+                    <circle cx="220" cy="58" r="5" fill="#00b2be" />
+                    <circle cx="315" cy="36" r="5" fill="#00b2be" />
+                    <circle cx="410" cy="18" r="5" fill="#00b2be" />
+                  </svg>
+                </div>
+                <div className="cs-chart-mock-block cs-chart-mock-bars">
+                  <div className="cs-chart-mock-header">
+                    <span className="cs-chart-mock-title" />
+                    <span className="cs-chart-mock-pill" />
+                  </div>
+                  <div className="cs-bar-list">
+                    <div className="cs-bar-row"><span className="cs-bar-label" /><div className="cs-bar-track"><div className="cs-bar-fill" style={{ width: "86%" }} /></div></div>
+                    <div className="cs-bar-row"><span className="cs-bar-label" /><div className="cs-bar-track"><div className="cs-bar-fill" style={{ width: "68%" }} /></div></div>
+                    <div className="cs-bar-row"><span className="cs-bar-label" /><div className="cs-bar-track"><div className="cs-bar-fill" style={{ width: "54%" }} /></div></div>
+                    <div className="cs-bar-row"><span className="cs-bar-label" /><div className="cs-bar-track"><div className="cs-bar-fill" style={{ width: "38%" }} /></div></div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -308,6 +318,8 @@ export function CaseStudyDetailView({
                 "*Metrik di atas merupakan estimasi performa kampanye. Laporan lengkap dibagikan saat sesi konsultasi."
             )}
           </p>
+
+          <hr className="cs-divider" />
         </div>
       </section>
 

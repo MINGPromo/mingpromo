@@ -86,35 +86,34 @@ export function AboutPageView({
           }}
         >
           <div className="about-hero-overlay" aria-hidden="true" />
-          <div className="about-hero-inner">
-            <div className="about-hero-content">
-              <h1
-                className="about-hero-title"
-                style={resolveTypographyStyle("3xl", typographyPresets)}
-              >
-                {t(config.heroTitleLine1En, config.heroTitleLine1Id)}
-                <br />
-                <em>{t(config.heroTitleEmphasisEn, config.heroTitleEmphasisId)}</em>
+          <div className="about-hero-stack">
+            <div className="about-hero-ribbon">
+              <h1 style={resolveTypographyStyle("3xl", typographyPresets)}>
+                {t("ABOUT US.", "TENTANG KAMI.")}
               </h1>
-              <p
-                className="about-hero-subtitle"
-                style={resolveTypographyStyle("lg", typographyPresets)}
-              >
-                {t(config.heroSubtitleEn, config.heroSubtitleId)}
-              </p>
-              <div className="about-hero-actions">
-                <a
-                  href={localizePath(config.heroPrimaryCtaHref || "#who-we-are")}
-                  className="about-btn about-btn-teal"
+            </div>
+            <div className="about-hero-inner">
+              <div className="about-hero-content">
+                <p
+                  className="about-hero-subtitle"
+                  style={resolveTypographyStyle("lg", typographyPresets)}
                 >
-                  {t(config.heroPrimaryCtaLabelEn, config.heroPrimaryCtaLabelId)}
-                </a>
-                <Link
-                  href={localizePath(config.heroSecondaryCtaHref || "/our-solution")}
-                  className="about-btn about-btn-ghost"
-                >
-                  {t(config.heroSecondaryCtaLabelEn, config.heroSecondaryCtaLabelId)}
-                </Link>
+                  {t(config.heroSubtitleEn, config.heroSubtitleId)}
+                </p>
+                <div className="about-hero-actions">
+                  <a
+                    href={localizePath(config.heroPrimaryCtaHref || "#who-we-are")}
+                    className="about-btn about-btn-teal"
+                  >
+                    {t(config.heroPrimaryCtaLabelEn, config.heroPrimaryCtaLabelId)}
+                  </a>
+                  <Link
+                    href={localizePath(config.heroSecondaryCtaHref || "/our-solution")}
+                    className="about-btn about-btn-ghost"
+                  >
+                    {t(config.heroSecondaryCtaLabelEn, config.heroSecondaryCtaLabelId)}
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 
 interface InsightItem {
@@ -95,7 +95,49 @@ export function InsightEditorialSection({ posts }: { posts?: DbInsightPost[] } =
             : INSIGHTS.map((item) => ({ ...item, href: "/blog" }));
 
     const [selectedId, setSelectedId] = useState(1);
+    const [scrollRatio, setScrollRatio] = useState(0);
+    const [isDraggingRail, setIsDraggingRail] = useState(false);
+    const listRef = useRef<HTMLDivElement | null>(null);
+    const railRef = useRef<HTMLDivElement | null>(null);
     const selected = list.find((i) => i.id === selectedId) || list[0];
+
+    const syncScrollRatioFromList = () => {
+        const el = listRef.current;
+        if (!el) return;
+        const maxScroll = el.scrollHeight - el.clientHeight;
+        if (maxScroll <= 0) {
+            setScrollRatio(0);
+            return;
+        }
+        setScrollRatio(Math.min(1, Math.max(0, el.scrollTop / maxScroll)));
+    };
+
+    const scrollListByClientY = (clientY: number) => {
+        const rail = railRef.current;
+        const listEl = listRef.current;
+        if (!rail || !listEl) return;
+        const rect = rail.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+        const maxScroll = listEl.scrollHeight - listEl.clientHeight;
+        listEl.scrollTop = ratio * maxScroll;
+        setScrollRatio(ratio);
+    };
+
+    useEffect(() => {
+        if (!isDraggingRail) return;
+        const handlePointerMove = (e: PointerEvent) => {
+            e.preventDefault();
+            scrollListByClientY(e.clientY);
+        };
+        const handlePointerUp = () => setIsDraggingRail(false);
+        window.addEventListener("pointermove", handlePointerMove);
+        window.addEventListener("pointerup", handlePointerUp);
+        return () => {
+            window.removeEventListener("pointermove", handlePointerMove);
+            window.removeEventListener("pointerup", handlePointerUp);
+        };
+    }, [isDraggingRail]);
 
     return (
         <section className="snap-section insight-page-wrapper" id="insight" aria-label="Our Insight Section">
@@ -131,17 +173,38 @@ export function InsightEditorialSection({ posts }: { posts?: DbInsightPost[] } =
                     </article>
 
                     {/* Scroll Rail */}
-                    <div className="insight-scroll-rail" aria-hidden="true">
+                    <div
+                        ref={railRef}
+                        className={`insight-scroll-rail${isDraggingRail ? " is-dragging" : ""}`}
+                        role="slider"
+                        aria-label={t("Scroll insight articles", "Gulir daftar artikel insight")}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(scrollRatio * 100)}
+                        tabIndex={0}
+                        onPointerDown={(e) => {
+                            e.preventDefault();
+                            setIsDraggingRail(true);
+                            scrollListByClientY(e.clientY);
+                        }}
+                    >
                         <div className="insight-scroll-track">
                             <div
                                 className="insight-scroll-thumb"
-                                style={{ top: `${list.length > 1 ? ((selectedId - 1) / (list.length - 1)) * 80 : 0}%` }}
+                                style={{ top: `calc(${(scrollRatio * 100).toFixed(2)}% - ${(scrollRatio * 44).toFixed(2)}px)` }}
                             ></div>
                         </div>
                     </div>
 
                     {/* Right Column List */}
-                    <div className="insight-list" id="insightList" role="region" aria-label="Editorial insight articles">
+                    <div
+                        ref={listRef}
+                        className="insight-list"
+                        id="insightList"
+                        role="region"
+                        aria-label="Editorial insight articles"
+                        onScroll={syncScrollRatioFromList}
+                    >
                         {list.map((item) => {
                             const isSel = item.id === selectedId;
                             return (

@@ -103,8 +103,8 @@ export const FONT_FAMILY_CSS_MAP: Record<string, string> = {
   poppins: 'var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif',
   helvetica: '"Helvetica Neue", Helvetica, Arial, sans-serif',
   futura: 'Futura, var(--font-futura), "Century Gothic", sans-serif',
-  sans: '"Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif',
-  display: '"Montserrat", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
+  sans: 'var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif',
+  display: 'var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif',
   serif: 'Georgia, Cambria, "Times New Roman", Times, serif',
   mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
 };

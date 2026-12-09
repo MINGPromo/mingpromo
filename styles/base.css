@@ -21,8 +21,8 @@
   --ming-white: #ffffff;
 
   /* Typography */
-  --font-family: 'Plus Jakarta Sans', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Poppins', 'Plus Jakarta Sans', sans-serif;
+  --font-family: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-poppins), 'Poppins', sans-serif;
 
   /* Header Glass Specs (Single Source of Truth) */
   --nav-border: rgba(255, 255, 255, 0.75);

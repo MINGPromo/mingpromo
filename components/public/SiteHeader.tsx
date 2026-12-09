@@ -180,7 +180,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                         </li>
                         <li className="nav-item">
                             <Link href={localizePath("/about")} className={`nav-link ${active === "about" ? "active" : ""}`}>
-                                {t("About", "Tentang")}
+                                {t("About Us", "Tentang Kami")}
                             </Link>
                         </li>
                     </ul>
@@ -261,7 +261,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                     {t("Insight", "Wawasan")}
                                 </Link>
                                 <Link href={localizePath("/about")} className="mobile-nav-link" onClick={closeMobileDrawer}>
-                                    {t("About", "Tentang")}
+                                    {t("About Us", "Tentang Kami")}
                                 </Link>
                             </div>
 

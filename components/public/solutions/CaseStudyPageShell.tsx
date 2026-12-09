@@ -1,5 +1,6 @@
 "use client";
 
+import "@/styles/pages/solution-page.css";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { useLanguage } from "@/components/public/LanguageContext";
