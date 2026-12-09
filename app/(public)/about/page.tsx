@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getAboutPageData } from "@/app/actions/about";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
+import { getRequestLocale } from "@/lib/locale-server";
 import { getTypographyPresets } from "@/lib/typography";
 import { AboutPageView } from "@/components/public/AboutPageView";
 import { JsonLd } from "@/components/public/JsonLd";
@@ -10,13 +11,17 @@ import { buildBreadcrumbSchema, buildCollectionPageSchema } from "@/lib/seo-sche
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { config } = await getAboutPageData();
+  const [locale, { config }] = await Promise.all([getRequestLocale(), getAboutPageData()]);
+  const title = (locale === "id" ? config.seoTitleId?.trim() : config.seoTitleEn?.trim()) || config.seoTitleEn;
+  const description =
+    (locale === "id" ? config.seoDescriptionId?.trim() : config.seoDescriptionEn?.trim()) ||
+    config.seoDescriptionEn;
   return {
-    title: config.seoTitleEn,
-    description: config.seoDescriptionEn,
+    title,
+    description,
     openGraph: {
-      title: config.seoTitleEn,
-      description: config.seoDescriptionEn,
+      title,
+      description,
     },
   };
 }

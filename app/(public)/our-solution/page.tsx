@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
+import { getRequestLocale } from "@/lib/locale-server";
 import { getTypographyPresets } from "@/lib/typography";
 import { solutionOverviewDefaults } from "@/lib/solution-overview-defaults";
 import { SolutionOverviewView } from "@/components/public/solutions/SolutionOverviewView";
@@ -10,9 +11,18 @@ import { buildBreadcrumbSchema, buildCollectionPageSchema } from "@/lib/seo-sche
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const overview = await prisma.solutionOverview.findUnique({ where: { id: "default" } });
-  const title = overview?.seoTitleEn ?? "Our Solution | MING Promotion";
-  const description = overview?.seoDescriptionEn ?? solutionOverviewDefaults.seoDescriptionEn;
+  const [locale, overview] = await Promise.all([
+    getRequestLocale(),
+    prisma.solutionOverview.findUnique({ where: { id: "default" } }),
+  ]);
+  const title =
+    (locale === "id"
+      ? overview?.seoTitleId?.trim() || solutionOverviewDefaults.seoTitleId
+      : overview?.seoTitleEn?.trim()) ?? "Our Solution | MING Promotion";
+  const description =
+    (locale === "id"
+      ? overview?.seoDescriptionId?.trim() || solutionOverviewDefaults.seoDescriptionId
+      : overview?.seoDescriptionEn?.trim()) ?? solutionOverviewDefaults.seoDescriptionEn;
   return {
     title,
     description,

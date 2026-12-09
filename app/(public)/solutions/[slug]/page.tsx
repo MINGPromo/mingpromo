@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
+import { getRequestLocale } from "@/lib/locale-server";
 import { getTypographyPresets } from "@/lib/typography";
 import type { SolutionPageInput } from "@/lib/solution-types";
 import { SolutionPageView } from "@/components/public/solutions/SolutionPageView";
@@ -15,16 +16,21 @@ interface SolutionRouteProps {
 }
 
 export async function generateMetadata({ params }: Pick<SolutionRouteProps, "params">): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const page = await prisma.solutionPage.findUnique({ where: { slug } });
   if (!page || !page.published) return {};
 
+  const title = (locale === "id" ? page.seoTitleId?.trim() : page.seoTitleEn?.trim()) || page.seoTitleEn;
+  const description =
+    (locale === "id" ? page.seoDescriptionId?.trim() : page.seoDescriptionEn?.trim()) ||
+    page.seoDescriptionEn;
+
   return {
-    title: page.seoTitleEn,
-    description: page.seoDescriptionEn,
+    title,
+    description,
     openGraph: {
-      title: page.seoTitleEn,
-      description: page.seoDescriptionEn,
+      title,
+      description,
       images: page.heroImage ? [page.heroImage] : undefined,
     },
   };

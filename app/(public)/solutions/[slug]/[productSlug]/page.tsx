@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
+import { getRequestLocale } from "@/lib/locale-server";
 import { getTypographyPresets } from "@/lib/typography";
 import type { SolutionPageInput } from "@/lib/solution-types";
 import { SolutionPageView } from "@/components/public/solutions/SolutionPageView";
@@ -16,7 +17,7 @@ interface SolutionProductRouteProps {
 export async function generateMetadata({
   params,
 }: Pick<SolutionProductRouteProps, "params">): Promise<Metadata> {
-  const { slug, productSlug } = await params;
+  const [{ slug, productSlug }, locale] = await Promise.all([params, getRequestLocale()]);
   const page = await getSolutionBySlug(slug);
   if (!page || !page.published) return {};
 
@@ -24,9 +25,13 @@ export async function generateMetadata({
   if (!product) return {};
 
   const title =
-    product.seoTitleEn?.trim() || `${product.nameEn} | ${page.badgeText} | MING Media Promotion`;
+    locale === "id"
+      ? product.seoTitleId?.trim() || `${product.nameId} | ${page.badgeText} | MING Media Promotion`
+      : product.seoTitleEn?.trim() || `${product.nameEn} | ${page.badgeText} | MING Media Promotion`;
   const description =
-    product.seoDescriptionEn?.trim() || product.detailDescriptionEn || page.seoDescriptionEn;
+    locale === "id"
+      ? product.seoDescriptionId?.trim() || product.detailDescriptionId || page.seoDescriptionId
+      : product.seoDescriptionEn?.trim() || product.detailDescriptionEn || page.seoDescriptionEn;
   const image = product.detailHeroImage || product.imageUrl || page.heroImage;
 
   return {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
+import { getRequestLocale } from "@/lib/locale-server";
 import { getTypographyPresets } from "@/lib/typography";
 import type { FaqCategoryInput, SolutionProductCaseStudyInput } from "@/lib/solution-types";
 import { CaseStudyPageShell } from "@/components/public/solutions/CaseStudyPageShell";
@@ -16,7 +17,10 @@ interface CaseStudyRouteProps {
 export async function generateMetadata({
   params,
 }: Pick<CaseStudyRouteProps, "params">): Promise<Metadata> {
-  const { slug, productSlug, caseStudySlug } = await params;
+  const [{ slug, productSlug, caseStudySlug }, locale] = await Promise.all([
+    params,
+    getRequestLocale(),
+  ]);
   const page = await getSolutionBySlug(slug);
   if (!page || !page.published) return {};
 
@@ -27,9 +31,15 @@ export async function generateMetadata({
   if (!product || !study) return {};
 
   const title =
-    study.seoTitleEn?.trim() ||
-    `${study.titleEn} | ${product.nameEn} Case Study | MING Media Promotion`;
-  const description = study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn;
+    locale === "id"
+      ? study.seoTitleId?.trim() ||
+        `${study.titleId} | Studi Kasus ${product.nameId} | MING Media Promotion`
+      : study.seoTitleEn?.trim() ||
+        `${study.titleEn} | ${product.nameEn} Case Study | MING Media Promotion`;
+  const description =
+    locale === "id"
+      ? study.seoDescriptionId?.trim() || study.descriptionId || page.seoDescriptionId
+      : study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn;
   const image = study.imageUrl || product.detailHeroImage || page.heroImage;
 
   return {

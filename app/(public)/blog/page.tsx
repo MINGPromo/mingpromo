@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
+import { getRequestLocale } from "@/lib/locale-server";
 import { getTypographyPresets } from "@/lib/typography";
 import { insightOverviewDefaults } from "@/lib/insight-overview-defaults";
 import { InsightOverviewView } from "@/components/public/InsightOverviewView";
@@ -10,14 +11,21 @@ import { buildBreadcrumbSchema, buildCollectionPageSchema } from "@/lib/seo-sche
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const overview = await prisma.insightOverview.findUnique({ where: { id: "default" } });
+  const [locale, overview] = await Promise.all([
+    getRequestLocale(),
+    prisma.insightOverview.findUnique({ where: { id: "default" } }),
+  ]);
   const data = overview ?? insightOverviewDefaults;
+  const title = (locale === "id" ? data.seoTitleId?.trim() : data.seoTitleEn?.trim()) || data.seoTitleEn;
+  const description =
+    (locale === "id" ? data.seoDescriptionId?.trim() : data.seoDescriptionEn?.trim()) ||
+    data.seoDescriptionEn;
   return {
-    title: data.seoTitleEn,
-    description: data.seoDescriptionEn,
+    title,
+    description,
     openGraph: {
-      title: data.seoTitleEn,
-      description: data.seoDescriptionEn,
+      title,
+      description,
     },
   };
 }

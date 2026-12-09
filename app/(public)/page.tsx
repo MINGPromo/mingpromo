@@ -15,6 +15,7 @@ import { FaqSection } from "@/components/public/FaqSection";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { SectionNavDots } from "@/components/public/SectionNavDots";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
+import { getRequestLocale } from "@/lib/locale-server";
 import { getTypographyPresets } from "@/lib/typography";
 import type { SolutionNavLink, FaqCategoryInput } from "@/lib/solution-types";
 import type { LandingSectionHeaderData } from "@/lib/landing-section-defaults";
@@ -28,12 +29,17 @@ import type { DbInsightPost } from "@/components/public/InsightEditorialSection"
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+    const locale = await getRequestLocale();
     try {
         const hero = await prisma.landingHero.findUnique({ where: { id: "default" } });
-        const title = hero?.seoTitleEn || "MING Media Promotion — Inside Out Of Home";
+        const title =
+            (locale === "id" ? hero?.seoTitleId?.trim() : hero?.seoTitleEn?.trim()) ||
+            hero?.seoTitleEn ||
+            "MING Media Promotion — Inside Out Of Home";
         const description =
-            hero?.seoDescriptionEn ||
-            hero?.leadEn ||
+            (locale === "id"
+                ? hero?.seoDescriptionId?.trim() || hero?.leadId?.trim()
+                : hero?.seoDescriptionEn?.trim() || hero?.leadEn?.trim()) ||
             "Indonesia's integrated OOH, DOOH, transit, and experiential media ecosystem.";
         return {
             title,
