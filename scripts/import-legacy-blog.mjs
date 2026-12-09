@@ -151,6 +151,114 @@ function stripTagsToText(html) {
   return decodeHtmlEntities(html.replace(/<[^>]+>/g, " "));
 }
 
+const CATEGORY_RULES = [
+  {
+    slug: "the-experience",
+    keywords: [
+      "mobile showcase",
+      "mobile-showcase",
+      "mobile stage",
+      "mobile-stage",
+      "transformer",
+      "brand activation",
+      "aktivasi",
+      "festival",
+      "everblast",
+      "java jazz",
+      "synchronize",
+      "fun walk",
+      "donor darah",
+      "csr",
+      "labuan bajo",
+      "anniversary",
+      "school of happiness",
+      "galaxy ai",
+    ],
+  },
+  {
+    slug: "the-movement",
+    keywords: [
+      "mobile led",
+      "mobile-led",
+      "adsman",
+      "towing",
+      "convoy",
+      "luminova",
+      "transjakarta",
+    ],
+  },
+  {
+    slug: "the-inside",
+    keywords: [
+      "mall",
+      "indoor",
+      "atrium",
+      "pondok indah",
+      "gandaria city",
+      "kualanamu",
+      "airport",
+      "led banner",
+      "ciputra world",
+      "metropolitan bekasi",
+      "m-bloc",
+      "m bloc",
+      "hangout place",
+    ],
+  },
+  {
+    slug: "the-roadside",
+    keywords: [
+      "billboard",
+      "baliho",
+      "jpo",
+      "hop",
+      "neon box",
+      "rasuna said",
+      "videotron",
+      "outdoor",
+      "3d anamorphic",
+      "jalanan",
+      "thr",
+    ],
+  },
+  {
+    slug: "the-brain",
+    keywords: [
+      "programmatic",
+      "offline-to-online",
+      "offline to online",
+      "measurement",
+      "strategi",
+      "efektivitas",
+      "efektif",
+      "kenapa ooh",
+      "apa sih iklan ooh",
+      "relevan",
+      "key visual",
+      "branding in seongsu",
+      "penghargaan",
+      "ramadhan",
+      "pencangan",
+    ],
+  },
+];
+
+function detectSolutionSlug(title, slug, excerpt) {
+  const primaryText = `${title} ${slug}`.toLowerCase();
+  for (const rule of CATEGORY_RULES) {
+    if (rule.keywords.some((kw) => primaryText.includes(kw))) {
+      return rule.slug;
+    }
+  }
+  const fallbackText = excerpt.toLowerCase();
+  for (const rule of CATEGORY_RULES) {
+    if (rule.keywords.some((kw) => fallbackText.includes(kw))) {
+      return rule.slug;
+    }
+  }
+  return "the-brain";
+}
+
 function parseLegacyPosts() {
   if (!fs.existsSync(BLOG_HTML_DIR)) {
     throw new Error(`Folder HTML blog tidak ditemukan: ${BLOG_HTML_DIR}`);
@@ -212,6 +320,7 @@ function parseLegacyPosts() {
 
     const createdAt = metaJson?.created ? new Date(metaJson.created).toISOString() : new Date().toISOString();
     const updatedAt = metaJson?.updated ? new Date(metaJson.updated).toISOString() : createdAt;
+    const solutionSlug = detectSolutionSlug(title, slug, excerpt);
 
     posts.push({
       slug,
@@ -221,6 +330,7 @@ function parseLegacyPosts() {
       coverImage,
       seoTitle,
       seoDescription,
+      solutionSlug,
       published: true,
       createdAt,
       updatedAt,
@@ -258,10 +368,22 @@ async function main() {
     throw new Error("Tidak ada User di database untuk dijadikan authorId.");
   }
 
+  const solutionPages = await prisma.solutionPage.findMany({
+    select: { id: true, slug: true },
+  });
+  const solutionIdBySlug = new Map(solutionPages.map((s) => [s.slug, s.id]));
+  const countsByCategory = {};
+
   let created = 0;
   let updated = 0;
 
   for (const post of posts) {
+    const solutionPageId = post.solutionSlug
+      ? solutionIdBySlug.get(post.solutionSlug) ?? null
+      : null;
+    const catKey = post.solutionSlug || "uncategorized";
+    countsByCategory[catKey] = (countsByCategory[catKey] || 0) + 1;
+
     const existing = await prisma.post.findUnique({
       where: { slug: post.slug },
       select: { id: true },
@@ -277,6 +399,7 @@ async function main() {
           coverImage: post.coverImage,
           seoTitle: post.seoTitle,
           seoDescription: post.seoDescription,
+          solutionPageId,
           published: post.published,
         },
       });
@@ -291,6 +414,7 @@ async function main() {
           coverImage: post.coverImage,
           seoTitle: post.seoTitle,
           seoDescription: post.seoDescription,
+          solutionPageId,
           published: post.published,
           authorId: author.id,
           createdAt: new Date(post.createdAt),
@@ -300,6 +424,7 @@ async function main() {
     }
   }
 
+  console.log("Category breakdown:", countsByCategory);
   console.log(`Done! Created: ${created}, Updated: ${updated}, Total processed: ${posts.length}`);
 }
 
