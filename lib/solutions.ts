@@ -67,18 +67,8 @@ export async function getSolutionBySlug(slug: string) {
       mockupPreset: product.mockupPresetId ? presetMap.get(product.mockupPresetId) ?? null : null,
     })) as typeof page.products;
 
-    if (globalFaqs.length > 0) {
-      const seen = new Set(page.faqCategories.map((c) => c.id || c.key));
-      const merged = [...page.faqCategories];
-      for (const g of globalFaqs) {
-        const identifier = g.id || g.key;
-        if (!seen.has(identifier)) {
-          seen.add(identifier);
-          merged.push(g as unknown as (typeof page.faqCategories)[number]);
-        }
-      }
-      page.faqCategories = merged;
-    }
+    // Semua FAQ bersifat Global agar konsisten di seluruh halaman
+    page.faqCategories = globalFaqs as unknown as typeof page.faqCategories;
   }
 
   return page;

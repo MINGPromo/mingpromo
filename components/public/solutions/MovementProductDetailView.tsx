@@ -49,39 +49,23 @@ export function MovementProductDetailView({
     updateWorksScrollState();
   }, [product.caseStudies, product.slug]);
 
-  // FAQ: prefer product-specific FAQs (or solution-level fallback) and always include GLOBAL FAQs
-  const faqCategories = useMemo(() => {
-    const base =
-      product.faqCategories && product.faqCategories.length > 0
-        ? product.faqCategories
-        : solutionFaqCategories;
-    const globalFromSolution = solutionFaqCategories.filter(
-      (category) => category.scope === "GLOBAL"
-    );
-    const seen = new Set(base.map((category) => category.id || category.key));
-    const merged = [...base];
-    for (const globalCat of globalFromSolution) {
-      const identifier = globalCat.id || globalCat.key;
-      if (!seen.has(identifier)) {
-        seen.add(identifier);
-        merged.push(globalCat);
-      }
-    }
-    return merged;
-  }, [product.faqCategories, solutionFaqCategories]);
+  // Semua FAQ bersifat Global (mengambil langsung dari FAQ Global)
+  const faqCategories = solutionFaqCategories;
 
-  const [activeFaqCategory, setActiveFaqCategory] = useState(faqCategories[0]?.key ?? "");
+  const [activeFaqCategory, setActiveFaqCategory] = useState(
+    faqCategories[0]?.id ?? faqCategories[0]?.key ?? ""
+  );
   const [openFaqId, setOpenFaqId] = useState<string | null>(
     faqCategories[0]?.items?.[0]?.id ?? null
   );
 
   useEffect(() => {
-    setActiveFaqCategory(faqCategories[0]?.key ?? "");
+    setActiveFaqCategory(faqCategories[0]?.id ?? faqCategories[0]?.key ?? "");
     setOpenFaqId(faqCategories[0]?.items?.[0]?.id ?? null);
   }, [faqCategories, product.slug]);
 
   const activeFaq =
-    faqCategories.find((category) => category.key === activeFaqCategory) ?? faqCategories[0];
+    faqCategories.find((category) => (category.id ?? category.key) === activeFaqCategory) ?? faqCategories[0];
 
   const { localizePath } = useLanguage();
   const heroImage = product.detailHeroImage || product.imageUrl;
@@ -440,16 +424,18 @@ export function MovementProductDetailView({
             aria-label={t("FAQ categories", "Kategori FAQ")}
           >
             {faqCategories.map((category) => {
-              const isActive = category.key === activeFaq.key;
+              const categoryId = category.id ?? category.key;
+              const activeId = activeFaq.id ?? activeFaq.key;
+              const isActive = categoryId === activeId;
               return (
                 <button
                   type="button"
                   role="tab"
                   aria-selected={isActive}
                   className={isActive ? "active" : ""}
-                  key={category.id ?? category.key}
+                  key={categoryId}
                   onClick={() => {
-                    setActiveFaqCategory(category.key);
+                    setActiveFaqCategory(categoryId);
                     setOpenFaqId(category.items[0]?.id ?? null);
                   }}
                 >

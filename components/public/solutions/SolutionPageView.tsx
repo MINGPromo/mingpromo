@@ -44,7 +44,9 @@ export function SolutionPageView({
   const [mediaDropdownOpen, setMediaDropdownOpen] = useState(false);
   const mediaDropdownRef = useRef<HTMLDivElement>(null);
   const [activeProductSlug, setActiveProductSlug] = useState<string | null>(initialProductSlug);
-  const [activeFaqCategory, setActiveFaqCategory] = useState(page.faqCategories[0]?.key ?? "");
+  const [activeFaqCategory, setActiveFaqCategory] = useState(
+    page.faqCategories[0]?.id ?? page.faqCategories[0]?.key ?? "",
+  );
   const [openFaqId, setOpenFaqId] = useState<string | null>(page.faqCategories[0]?.items[0]?.id ?? null);
 
   useEffect(() => {
@@ -71,7 +73,9 @@ export function SolutionPageView({
     };
   }, [mediaDropdownOpen]);
 
-  const activeFaq = page.faqCategories.find((category) => category.key === activeFaqCategory) ?? page.faqCategories[0];
+  const activeFaq =
+    page.faqCategories.find((category) => (category.id ?? category.key) === activeFaqCategory) ??
+    page.faqCategories[0];
   const locationFilters = useMemo(
     () => page.filters.filter((f) => normalizeFilterGroup(f.group) === "location"),
     [page.filters],
@@ -307,15 +311,17 @@ export function SolutionPageView({
             <h2>{t(page.faqTitleEn || "Frequently Asked Questions", page.faqTitleId || "Pertanyaan yang Sering Diajukan")}</h2>
             <div className="solution-faq-pills" role="tablist" aria-label={t("FAQ categories", "Kategori FAQ")}>
               {page.faqCategories.map((category) => {
-                const isActive = category.key === activeFaq.key;
+                const categoryId = category.id ?? category.key;
+                const activeId = activeFaq.id ?? activeFaq.key;
+                const isActive = categoryId === activeId;
                 return (
                   <button
                     type="button"
                     role="tab"
                     aria-selected={isActive}
                     className={isActive ? "active" : ""}
-                    key={category.id ?? category.key}
-                    onClick={() => { setActiveFaqCategory(category.key); setOpenFaqId(category.items[0]?.id ?? null); }}
+                    key={categoryId}
+                    onClick={() => { setActiveFaqCategory(categoryId); setOpenFaqId(category.items[0]?.id ?? null); }}
                   >
                     {t(category.labelEn, category.labelId)}
                   </button>

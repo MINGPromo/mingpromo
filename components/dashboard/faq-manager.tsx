@@ -109,11 +109,11 @@ export function FaqManager({ initialCategories, solutions, products }: FaqManage
   };
 
   // Open Create Category Modal
-  const openCreateCategory = (prefillScope?: FaqScope, prefillSolutionId?: string) => {
+  const openCreateCategory = () => {
     setEditingCategory(null);
-    setCatScope(prefillScope || (scopeFilter !== "ALL" ? (scopeFilter as FaqScope) : "SOLUTION"));
-    setCatSolutionId(prefillSolutionId || (solutionFilter !== "ALL" ? solutionFilter : (solutions[0]?.id ?? "")));
-    setCatProductId(productFilter !== "ALL" ? productFilter : (products[0]?.id ?? ""));
+    setCatScope("GLOBAL");
+    setCatSolutionId("");
+    setCatProductId("");
     setCatKey("");
     setCatLabelEn("");
     setCatLabelId("");
@@ -166,9 +166,9 @@ export function FaqManager({ initialCategories, solutions, products }: FaqManage
       try {
         if (editingCategory) {
           await updateFaqCategory(editingCategory.id, {
-            scope: catScope,
-            solutionPageId: catScope === "SOLUTION" ? catSolutionId : null,
-            productId: catScope === "PRODUCT" ? catProductId : null,
+            scope: "GLOBAL",
+            solutionPageId: null,
+            productId: null,
             key: catKey || catLabelEn.toLowerCase().replace(/\s+/g, "-"),
             labelEn: catLabelEn,
             labelId: catLabelId,
@@ -176,9 +176,9 @@ export function FaqManager({ initialCategories, solutions, products }: FaqManage
           showToast("Kategori berhasil diperbarui");
         } else {
           await createFaqCategory({
-            scope: catScope,
-            solutionPageId: catScope === "SOLUTION" ? catSolutionId : null,
-            productId: catScope === "PRODUCT" ? catProductId : null,
+            scope: "GLOBAL",
+            solutionPageId: null,
+            productId: null,
             key: catKey || catLabelEn.toLowerCase().replace(/\s+/g, "-"),
             labelEn: catLabelEn,
             labelId: catLabelId,
@@ -259,15 +259,8 @@ export function FaqManager({ initialCategories, solutions, products }: FaqManage
     });
   };
 
-  // Filter Categories
+  // Filter Categories (semua kategori Global)
   const filteredCategories = initialCategories.filter((cat) => {
-    if (scopeFilter !== "ALL" && cat.scope !== scopeFilter) return false;
-    if (scopeFilter === "SOLUTION" && solutionFilter !== "ALL" && cat.solutionPageId !== solutionFilter) {
-      return false;
-    }
-    if (scopeFilter === "PRODUCT" && productFilter !== "ALL" && cat.productId !== productFilter) {
-      return false;
-    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const matchCat = cat.labelEn.toLowerCase().includes(q) || cat.labelId.toLowerCase().includes(q);
@@ -304,7 +297,7 @@ export function FaqManager({ initialCategories, solutions, products }: FaqManage
             FAQ Manager
           </h1>
           <p className="mt-1 text-sm text-zinc-400">
-            Kelola pertanyaan yang sering diajukan untuk skala Global, per Kategori Solusi, atau per Produk.
+            Kelola seluruh kategori & pertanyaan FAQ Global yang tampil di semua halaman website.
           </p>
         </div>
 
@@ -319,87 +312,11 @@ export function FaqManager({ initialCategories, solutions, products }: FaqManage
       </div>
 
       {/* Filters & Search Row */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-zinc-900/80 p-4 backdrop-blur">
-        {/* Scope Pill Filters */}
-        <div className="flex items-center gap-1 rounded-xl bg-black/40 p-1 border border-white/5">
-          <button
-            type="button"
-            onClick={() => setScopeFilter("ALL")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              scopeFilter === "ALL" ? "bg-[#00b2be] text-white" : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            Semua ({initialCategories.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setScopeFilter("GLOBAL")}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              scopeFilter === "GLOBAL" ? "bg-[#00b2be] text-white" : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <Globe className="h-3 w-3" />
-            Global ({initialCategories.filter((c) => c.scope === "GLOBAL").length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setScopeFilter("SOLUTION")}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              scopeFilter === "SOLUTION" ? "bg-[#00b2be] text-white" : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <Compass className="h-3 w-3" />
-            Solusi ({initialCategories.filter((c) => c.scope === "SOLUTION").length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setScopeFilter("PRODUCT")}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              scopeFilter === "PRODUCT" ? "bg-[#00b2be] text-white" : "text-zinc-400 hover:text-white"
-            }`}
-          >
-            <Box className="h-3 w-3" />
-            Produk ({initialCategories.filter((c) => c.scope === "PRODUCT").length})
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-zinc-900/80 p-4 backdrop-blur">
+        <div className="inline-flex items-center gap-2 rounded-xl bg-[#00b2be]/15 border border-[#00b2be]/30 px-3 py-1.5 text-xs font-semibold text-[#00b2be]">
+          <Globe className="h-3.5 w-3.5" />
+          <span>Semua FAQ Global ({initialCategories.length} Kategori)</span>
         </div>
-
-        {/* Specific Solution Selector when SOLUTION scope active */}
-        {scopeFilter === "SOLUTION" && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">Pilih Solusi:</span>
-            <select
-              value={solutionFilter}
-              onChange={(e) => setSolutionFilter(e.target.value)}
-              className="rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white outline-none focus:border-[#00b2be]"
-            >
-              <option value="ALL">Semua Solusi</option>
-              {solutions.map((sol) => (
-                <option key={sol.id} value={sol.id}>
-                  {sol.badgeText} ({sol.navLabelEn})
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* Specific Product Selector when PRODUCT scope active */}
-        {scopeFilter === "PRODUCT" && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">Pilih Produk:</span>
-            <select
-              value={productFilter}
-              onChange={(e) => setProductFilter(e.target.value)}
-              className="rounded-xl border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white outline-none focus:border-[#00b2be]"
-            >
-              <option value="ALL">Semua Produk</option>
-              {products.map((prod) => (
-                <option key={prod.id} value={prod.id}>
-                  {prod.nameEn}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
 
         {/* Search */}
         <div className="relative ml-auto min-w-[240px] flex-1 sm:flex-initial">
@@ -594,87 +511,10 @@ export function FaqManager({ initialCategories, solutions, products }: FaqManage
             </div>
 
             <form onSubmit={handleSaveCategory} className="mt-4 space-y-4">
-              {/* Target Scope */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
-                  Target Scope (Konteks Tampilan)
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setCatScope("GLOBAL")}
-                    className={`rounded-xl border p-2.5 text-xs font-bold text-center transition-all ${
-                      catScope === "GLOBAL"
-                        ? "border-[#00b2be] bg-[#00b2be]/20 text-[#00b2be]"
-                        : "border-white/10 bg-black/40 text-zinc-400 hover:text-white"
-                    }`}
-                  >
-                    Global (Umum)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCatScope("SOLUTION")}
-                    className={`rounded-xl border p-2.5 text-xs font-bold text-center transition-all ${
-                      catScope === "SOLUTION"
-                        ? "border-[#00b2be] bg-[#00b2be]/20 text-[#00b2be]"
-                        : "border-white/10 bg-black/40 text-zinc-400 hover:text-white"
-                    }`}
-                  >
-                    Halaman Solusi
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCatScope("PRODUCT")}
-                    className={`rounded-xl border p-2.5 text-xs font-bold text-center transition-all ${
-                      catScope === "PRODUCT"
-                        ? "border-[#00b2be] bg-[#00b2be]/20 text-[#00b2be]"
-                        : "border-white/10 bg-black/40 text-zinc-400 hover:text-white"
-                    }`}
-                  >
-                    Halaman Produk
-                  </button>
-                </div>
+              <div className="rounded-xl border border-[#00b2be]/30 bg-[#00b2be]/10 px-3.5 py-2.5 text-xs text-zinc-200 flex items-center gap-2">
+                <Globe className="h-4 w-4 text-[#00b2be] flex-shrink-0" />
+                <span>Kategori ini bersifat <strong>Global</strong> dan tampil di seluruh halaman yang memiliki section FAQ.</span>
               </div>
-
-              {/* Dynamic Solution Selector */}
-              {catScope === "SOLUTION" && (
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
-                    Pilih Target Solusi
-                  </label>
-                  <select
-                    value={catSolutionId}
-                    onChange={(e) => setCatSolutionId(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm text-white outline-none focus:border-[#00b2be]"
-                  >
-                    {solutions.map((sol) => (
-                      <option key={sol.id} value={sol.id}>
-                        {sol.badgeText} — {sol.navLabelEn} ({sol.slug})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {/* Dynamic Product Selector */}
-              {catScope === "PRODUCT" && (
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
-                    Pilih Target Produk
-                  </label>
-                  <select
-                    value={catProductId}
-                    onChange={(e) => setCatProductId(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-black/60 px-3 py-2 text-sm text-white outline-none focus:border-[#00b2be]"
-                  >
-                    {products.map((prod) => (
-                      <option key={prod.id} value={prod.id}>
-                        {prod.nameEn}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
 
               {/* Label EN */}
               <div>

@@ -341,7 +341,6 @@ export async function saveSolutionPage(input: SolutionPageInput) {
       await syncBenefits(tx, page.id, input.benefits);
       await syncFilters(tx, page.id, input.filters);
       await syncProducts(tx, page.id, input.products);
-      await syncFaqCategories(tx, page.id, input.faqCategories);
       return page;
     });
 

@@ -25,22 +25,14 @@ export async function getFaqContextOptions() {
   return { solutions, products };
 }
 
-export async function getFaqCategories(filter?: {
+export async function getFaqCategories(_filter?: {
   scope?: FaqScope | "ALL";
   solutionPageId?: string;
   productId?: string;
 }) {
-  const where: Record<string, unknown> = {};
-
-  if (filter?.scope && filter.scope !== "ALL") {
-    where.scope = filter.scope;
-  }
-  if (filter?.solutionPageId) {
-    where.solutionPageId = filter.solutionPageId;
-  }
-  if (filter?.productId) {
-    where.productId = filter.productId;
-  }
+  const where: Record<string, unknown> = {
+    scope: "GLOBAL",
+  };
 
   const categories = await prisma.faqCategory.findMany({
     where,
@@ -75,9 +67,9 @@ export async function createFaqCategory(input: {
   const highestOrder = await prisma.faqCategory.aggregate({
     _max: { order: true },
     where: {
-      scope: input.scope,
-      solutionPageId: input.solutionPageId || null,
-      productId: input.productId || null,
+      scope: "GLOBAL",
+      solutionPageId: null,
+      productId: null,
     },
   });
 
@@ -85,9 +77,9 @@ export async function createFaqCategory(input: {
 
   const category = await prisma.faqCategory.create({
     data: {
-      scope: input.scope,
-      solutionPageId: input.scope === "SOLUTION" ? input.solutionPageId : null,
-      productId: input.scope === "PRODUCT" ? input.productId : null,
+      scope: "GLOBAL",
+      solutionPageId: null,
+      productId: null,
       key,
       labelEn: input.labelEn.trim(),
       labelId: input.labelId.trim(),
@@ -95,7 +87,7 @@ export async function createFaqCategory(input: {
     },
   });
 
-  revalidateFaqPaths(input.solutionPageId);
+  revalidateFaqPaths(null);
   return { success: true as const, category };
 }
 
@@ -117,14 +109,11 @@ export async function updateFaqCategory(
     select: { solutionPageId: true },
   });
 
-  const updateData: Record<string, unknown> = {};
-  if (input.scope !== undefined) updateData.scope = input.scope;
-  if (input.solutionPageId !== undefined) {
-    updateData.solutionPageId = input.scope === "SOLUTION" ? input.solutionPageId : null;
-  }
-  if (input.productId !== undefined) {
-    updateData.productId = input.scope === "PRODUCT" ? input.productId : null;
-  }
+  const updateData: Record<string, unknown> = {
+    scope: "GLOBAL",
+    solutionPageId: null,
+    productId: null,
+  };
   if (input.key !== undefined) updateData.key = normalizeKey(input.key);
   if (input.labelEn !== undefined) updateData.labelEn = input.labelEn.trim();
   if (input.labelId !== undefined) updateData.labelId = input.labelId.trim();

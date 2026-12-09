@@ -522,13 +522,13 @@ export function SolutionPageManager({
             <Panel title="FAQ">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#00b2be]/30 bg-[#00b2be]/10 p-3.5">
                 <div>
-                  <p className="text-xs font-semibold text-white">Kelola Terpusat di FAQ Manager</p>
+                  <p className="text-xs font-semibold text-white">Kelola Terpusat di FAQ Manager (Global)</p>
                   <p className="text-[11px] text-zinc-300">
-                    Buka menu FAQ Manager dengan filter otomatis terkunci untuk solusi <span className="font-bold text-[#ffcf00]">{page.badgeText}</span>.
+                    Seluruh kategori & pertanyaan FAQ sekarang bersifat <strong>Global</strong> dan tampil seragam di semua halaman website. Edit pertanyaan di menu FAQ Manager.
                   </p>
                 </div>
                 <a
-                  href={`/dashboard/faq?scope=SOLUTION&solutionId=${page.id}`}
+                  href="/dashboard/faq"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#00b2be] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#009aa5] transition-colors self-start sm:self-auto flex-shrink-0"
@@ -538,22 +538,6 @@ export function SolutionPageManager({
                 </a>
               </div>
               <FieldPair label="Judul Section" valueEn={page.faqTitleEn} valueId={page.faqTitleId} onChangeEn={(value) => setField("faqTitleEn", value)} onChangeId={(value) => setField("faqTitleId", value)} />
-              {page.faqCategories.map((category, categoryIndex) => (
-                <div key={category.id ?? `category-${categoryIndex}`} className="rounded-xl border border-white/10 bg-black/30 p-4">
-                  <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold">Kategori {categoryIndex + 1}</h3><ItemActions index={categoryIndex} total={page.faqCategories.length} onMove={(from, to) => setField("faqCategories", moveItem(page.faqCategories, from, to))} onRemove={() => setField("faqCategories", page.faqCategories.filter((_, index) => index !== categoryIndex))} /></div>
-                  <div className="grid gap-4 md:grid-cols-3"><TextField label="Key" value={category.key} onChange={(value) => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, key: value } : entry))} /><TextField label="Label EN" value={category.labelEn} onChange={(value) => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, labelEn: value } : entry))} /><TextField label="Label ID" value={category.labelId} onChange={(value) => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, labelId: value } : entry))} /></div>
-                  <div className="mt-4 space-y-4">
-                    {category.items.map((item, itemIndex) => (
-                      <div key={item.id ?? `faq-${itemIndex}`} className="rounded-xl border border-white/10 bg-zinc-900 p-4">
-                        <div className="mb-3 flex justify-end"><ItemActions index={itemIndex} total={category.items.length} onMove={(from, to) => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, items: moveItem(entry.items, from, to) } : entry))} onRemove={() => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, items: entry.items.filter((_, faqIndex) => faqIndex !== itemIndex) } : entry))} /></div>
-                        <div className="space-y-4"><FieldPair label="Pertanyaan" valueEn={item.questionEn} valueId={item.questionId} onChangeEn={(value) => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, items: entry.items.map((faq, faqIndex) => faqIndex === itemIndex ? { ...faq, questionEn: value } : faq) } : entry))} onChangeId={(value) => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, items: entry.items.map((faq, faqIndex) => faqIndex === itemIndex ? { ...faq, questionId: value } : faq) } : entry))} /><FieldPair multiline label="Jawaban" valueEn={item.answerEn} valueId={item.answerId} onChangeEn={(value) => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, items: entry.items.map((faq, faqIndex) => faqIndex === itemIndex ? { ...faq, answerEn: value } : faq) } : entry))} onChangeId={(value) => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, items: entry.items.map((faq, faqIndex) => faqIndex === itemIndex ? { ...faq, answerId: value } : faq) } : entry))} /></div>
-                      </div>
-                    ))}
-                    <button type="button" onClick={() => setField("faqCategories", page.faqCategories.map((entry, index) => index === categoryIndex ? { ...entry, items: [...entry.items, { questionEn: "New question?", questionId: "Pertanyaan baru?", answerEn: "Add the answer.", answerId: "Tambahkan jawaban." }] } : entry))} className="inline-flex items-center gap-2 rounded-xl border border-dashed border-white/20 px-3 py-2 text-xs text-gray-300 hover:border-brand hover:text-brand"><Plus className="h-3 w-3" /> Tambah Pertanyaan</button>
-                  </div>
-                </div>
-              ))}
-              <button type="button" onClick={() => setField("faqCategories", [...page.faqCategories, { key: "new-category", labelEn: "New Category", labelId: "Kategori Baru", items: [] } satisfies SolutionFaqCategoryInput])} className="inline-flex items-center gap-2 rounded-xl border border-dashed border-white/20 px-4 py-2.5 text-sm text-gray-300 hover:border-brand hover:text-brand"><Plus className="h-4 w-4" /> Tambah Kategori</button>
             </Panel>
           )}
 
