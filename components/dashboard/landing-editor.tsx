@@ -574,7 +574,7 @@ export function LandingEditor({
                                 className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:border-brand focus:outline-none"
                             />
                             <p className="text-xs text-gray-500 mt-1">
-                                Default: <strong>INSIDE OUT OF HOME</strong>
+                                Default: <strong>INSIDE OUT OF HOME</strong>. Otomatis terbagi menjadi 3 baris (atau pisahkan manual dengan tanda <code>|</code>, misal: <code>INSIDE | OUT | OF HOME</code>).
                             </p>
                         </div>
 

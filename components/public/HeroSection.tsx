@@ -50,6 +50,24 @@ export function HeroSection({ heroData, metrics, tickers, forcedLang, typography
     const hasCustomHeroImage = Boolean(heroData?.heroImage);
     const heroImage = heroData?.heroImage || "/assets/media/aset-3d-hero.webp";
 
+    const rawTagline = (heroData?.tagline || "INSIDE OUT OF HOME").trim();
+    const displayRows = (() => {
+        if (rawTagline.includes("|")) {
+            const parts = rawTagline.split("|").map((p) => p.trim()).filter(Boolean);
+            return {
+                line1: parts[0] || "",
+                line2: parts[1] || "",
+                line3: parts.slice(2).join(" "),
+            };
+        }
+        const words = rawTagline.split(/\s+/).filter(Boolean);
+        return {
+            line1: words[0] || "",
+            line2: words[1] || "",
+            line3: words.slice(2).join(" "),
+        };
+    })();
+
     return (
         <section
             className={`snap-section hero-page-wrapper${hasCustomHeroImage ? " has-custom-hero-image" : ""}`}
@@ -70,17 +88,23 @@ export function HeroSection({ heroData, metrics, tickers, forcedLang, typography
             <main className="hero-section">
                 <div className="hero-inner-container">
                     <div className="hero-content-column">
-                        {/* BIG DISPLAY TYPOGRAPHY: "INSIDE OUT OF HOME" */}
-                        <div className="display-typography" aria-label="Inside Out of Home">
-                            <div className="type-row row-inside">
-                                <span className="hero-word word-inside">INSIDE</span>
-                            </div>
-                            <div className="type-row row-out">
-                                <span className="hero-word word-out">OUT</span>
-                            </div>
-                            <div className="type-row row-home">
-                                <span className="hero-word word-home">OF HOME</span>
-                            </div>
+                        {/* BIG DISPLAY TYPOGRAPHY */}
+                        <div className="display-typography" aria-label={rawTagline}>
+                            {displayRows.line1 && (
+                                <div className="type-row row-inside">
+                                    <span className="hero-word word-inside">{displayRows.line1}</span>
+                                </div>
+                            )}
+                            {displayRows.line2 && (
+                                <div className="type-row row-out">
+                                    <span className="hero-word word-out">{displayRows.line2}</span>
+                                </div>
+                            )}
+                            {displayRows.line3 && (
+                                <div className="type-row row-home">
+                                    <span className="hero-word word-home">{displayRows.line3}</span>
+                                </div>
+                            )}
                         </div>
 
                         {/* BOTTOM INTRO TEXT & VALUE PROPOSITION */}
