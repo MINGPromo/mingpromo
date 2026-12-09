@@ -10,80 +10,89 @@ export interface TypographyPresetItem {
   order: number;
 }
 
-export const defaultTypographyPresets: Array<Omit<TypographyPresetItem, "id">> = [
+const BASE_TYPOGRAPHY_SCALES = [
   {
     code: "3xl",
-    name: "3XL — Font Hero",
+    label: "3XL — Font Hero",
     sizePx: 52,
     mobileSizePx: 30,
-    fontFamily: "display",
     fontWeight: 800,
     lineHeight: "1.1",
-    order: 0,
   },
   {
     code: "2xl",
-    name: "2XL — Section Heading",
+    label: "2XL — Section Heading",
     sizePx: 38,
     mobileSizePx: 24,
-    fontFamily: "display",
     fontWeight: 800,
     lineHeight: "1.18",
-    order: 1,
   },
   {
     code: "xl",
-    name: "XL — Subheading / Card Title",
+    label: "XL — Subheading / Card Title",
     sizePx: 26,
     mobileSizePx: 22,
-    fontFamily: "sans",
     fontWeight: 700,
     lineHeight: "1.25",
-    order: 2,
   },
   {
     code: "lg",
-    name: "LG — Lead Paragraph",
+    label: "LG — Lead Paragraph",
     sizePx: 20,
     mobileSizePx: 17,
-    fontFamily: "sans",
     fontWeight: 400,
     lineHeight: "1.55",
-    order: 3,
   },
   {
     code: "md",
-    name: "MD — Body Regular",
+    label: "MD — Body Regular",
     sizePx: 16,
     mobileSizePx: 15,
-    fontFamily: "sans",
     fontWeight: 400,
     lineHeight: "1.65",
-    order: 4,
   },
   {
     code: "sm",
-    name: "SM — Body Small / Caption",
+    label: "SM — Body Small / Caption",
     sizePx: 14,
     mobileSizePx: 13,
-    fontFamily: "sans",
     fontWeight: 400,
     lineHeight: "1.6",
-    order: 5,
   },
   {
     code: "xs",
-    name: "XS — Eyebrow / Badge / Pill",
+    label: "XS — Eyebrow / Badge / Pill",
     sizePx: 12,
     mobileSizePx: 11,
-    fontFamily: "sans",
     fontWeight: 700,
     lineHeight: "1.3",
-    order: 6,
   },
-];
+] as const;
+
+const BRAND_FONT_VARIANTS = [
+  { key: "poppins", label: "Poppins", suffix: "" },
+  { key: "helvetica", label: "Helvetica", suffix: "-helvetica" },
+  { key: "futura", label: "Futura", suffix: "-futura" },
+] as const;
+
+export const defaultTypographyPresets: Array<Omit<TypographyPresetItem, "id">> =
+  BRAND_FONT_VARIANTS.flatMap((brand, brandIndex) =>
+    BASE_TYPOGRAPHY_SCALES.map((scale, scaleIndex) => ({
+      code: `${scale.code}${brand.suffix}`,
+      name: `${scale.label} (${brand.label})`,
+      sizePx: scale.sizePx,
+      mobileSizePx: scale.mobileSizePx,
+      fontFamily: brand.key,
+      fontWeight: scale.fontWeight,
+      lineHeight: scale.lineHeight,
+      order: brandIndex * BASE_TYPOGRAPHY_SCALES.length + scaleIndex,
+    }))
+  );
 
 export const FONT_FAMILY_OPTIONS = [
+  { value: "poppins", label: "Poppins (Brand Primary)" },
+  { value: "helvetica", label: "Helvetica (Brand Secondary)" },
+  { value: "futura", label: "Futura (Brand Geometric)" },
   { value: "sans", label: "Sans Serif (Plus Jakarta Sans / Inter)" },
   { value: "display", label: "Display Sans (Montserrat / Heading)" },
   { value: "serif", label: "Serif (Editorial Georgia / Times)" },
@@ -91,6 +100,9 @@ export const FONT_FAMILY_OPTIONS = [
 ] as const;
 
 export const FONT_FAMILY_CSS_MAP: Record<string, string> = {
+  poppins: 'var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif',
+  helvetica: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+  futura: 'Futura, var(--font-futura), "Century Gothic", sans-serif',
   sans: '"Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif',
   display: '"Montserrat", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
   serif: 'Georgia, Cambria, "Times New Roman", Times, serif',

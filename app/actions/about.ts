@@ -110,7 +110,9 @@ export async function getAboutPageData(includeInactiveJobs = false): Promise<{
           applyHref: j.applyHref,
           isActive: j.isActive,
         }))
-      : aboutJobOpeningDefaults;
+      : !row
+        ? aboutJobOpeningDefaults
+        : [];
 
   return { config, milestones, jobs };
 }

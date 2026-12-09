@@ -36,7 +36,7 @@ export function TypographyManager({
     name: "",
     sizePx: 24,
     mobileSizePx: 18,
-    fontFamily: "sans",
+    fontFamily: "poppins",
     fontWeight: 700,
     lineHeight: "1.3",
     order: initialPresets.length,

@@ -248,10 +248,6 @@ async function syncProducts(tx: Prisma.TransactionClient, pageId: string, items:
     await tx.solutionProductGallery.deleteMany({ where: { productId: product.id } });
     await tx.solutionProductFeature.deleteMany({ where: { productId: product.id } });
     await tx.solutionProductLocation.deleteMany({ where: { productId: product.id } });
-    const retainedCaseStudies = (item.caseStudies ?? []).flatMap((cs) => (cs.id ? [cs.id] : []));
-    await tx.solutionProductCaseStudy.deleteMany({
-      where: { productId: product.id, ...(retainedCaseStudies.length ? { id: { notIn: retainedCaseStudies } } : {}) },
-    });
     await tx.solutionProductInsight.deleteMany({ where: { productId: product.id } });
     for (const [childOrder, gallery] of (item.gallery ?? []).entries()) {
       if (!gallery.imageUrl.trim()) continue;
@@ -264,29 +260,6 @@ async function syncProducts(tx: Prisma.TransactionClient, pageId: string, items:
     for (const [childOrder, location] of (item.locations ?? []).entries()) {
       if (!location.labelEn.trim() && !location.labelId.trim()) continue;
       await tx.solutionProductLocation.create({ data: { productId: product.id, labelEn: location.labelEn.trim(), labelId: location.labelId.trim(), order: childOrder } });
-    }
-    for (const [childOrder, caseStudy] of (item.caseStudies ?? []).entries()) {
-      if (!caseStudy.titleEn.trim() && !caseStudy.titleId.trim()) continue;
-      const csData = {
-        clientName: caseStudy.clientName.trim(),
-        titleEn: caseStudy.titleEn.trim(),
-        titleId: caseStudy.titleId.trim(),
-        descriptionEn: caseStudy.descriptionEn.trim(),
-        descriptionId: caseStudy.descriptionId.trim(),
-        imageUrl: caseStudy.imageUrl.trim(),
-        href: caseStudy.href.trim() || "/#contact",
-        slug: caseStudy.slug?.trim() || null,
-        order: childOrder,
-        isActive: Boolean(caseStudy.isActive),
-      };
-      const existingCs = caseStudy.id
-        ? await tx.solutionProductCaseStudy.findFirst({ where: { id: caseStudy.id, productId: product.id }, select: { id: true } })
-        : null;
-      if (existingCs) {
-        await tx.solutionProductCaseStudy.update({ where: { id: existingCs.id }, data: csData });
-      } else {
-        await tx.solutionProductCaseStudy.create({ data: { ...csData, productId: product.id } });
-      }
     }
     for (const [childOrder, insight] of (item.insights ?? []).entries()) {
       if (!insight.postId) continue;

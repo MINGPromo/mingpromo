@@ -37,19 +37,15 @@ import {
   type SolutionFilterInput,
   type SolutionPageInput,
   type SolutionProductInput,
-  type SolutionProductGalleryInput,
-  type SolutionProductFeatureInput,
   type SolutionProductLocationInput,
-  type SolutionProductCaseStudyInput,
   type SolutionInsightPostInput,
 } from "@/lib/solution-types";
 
-type Tab = "general" | "hero" | "introduction" | "benefits" | "products" | "faq" | "cta";
+type Tab = "general" | "hero" | "benefits" | "products" | "faq" | "cta";
 
 const tabs: Array<{ key: Tab; label: string }> = [
   { key: "general", label: "General & SEO" },
   { key: "hero", label: "Hero" },
-  { key: "introduction", label: "Introduction" },
   { key: "benefits", label: "Benefits" },
   { key: "products", label: "Products & Filters" },
   { key: "faq", label: "FAQ" },
@@ -177,7 +173,7 @@ export function SolutionPageManager({
   const toggleProductSection = (num: number) =>
     setOpenProductSections((prev) => ({ ...prev, [num]: !prev[num] }));
   const expandAllProductSections = () =>
-    setOpenProductSections({ 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true });
+    setOpenProductSections({ 1: true, 2: true, 3: true, 4: true, 5: true, 6: true });
   const collapseAllProductSections = () => setOpenProductSections({});
 
   const getProductKey = (item: SolutionProductInput, index: number) => item.id ?? `product-${index}`;
@@ -409,23 +405,6 @@ export function SolutionPageManager({
               <TextField label="Primary CTA URL" value={page.primaryCtaHref} onChange={(value) => setField("primaryCtaHref", value)} />
               <div className="grid gap-4 md:grid-cols-2"><TextField label="Secondary CTA — EN" value={page.secondaryCtaLabelEn} onChange={(value) => setField("secondaryCtaLabelEn", value)} /><TextField label="Secondary CTA — ID" value={page.secondaryCtaLabelId} onChange={(value) => setField("secondaryCtaLabelId", value)} /></div>
               <TextField label="Secondary CTA URL" value={page.secondaryCtaHref} onChange={(value) => setField("secondaryCtaHref", value)} />
-            </Panel>
-          )}
-
-          {activeTab === "introduction" && (
-            <Panel title="Introduction">
-              <FieldPair label="Eyebrow" valueEn={page.introEyebrowEn} valueId={page.introEyebrowId} onChangeEn={(value) => setField("introEyebrowEn", value)} onChangeId={(value) => setField("introEyebrowId", value)} />
-              <FieldPair label="Judul" valueEn={page.introTitleEn} valueId={page.introTitleId} onChangeEn={(value) => setField("introTitleEn", value)} onChangeId={(value) => setField("introTitleId", value)} />
-              <FieldPair multiline label="Isi" valueEn={page.introBodyEn} valueId={page.introBodyId} onChangeEn={(value) => setField("introBodyEn", value)} onChangeId={(value) => setField("introBodyId", value)} />
-              <div className="grid gap-4 md:grid-cols-2">
-                <FontPresetSelect label="Font Judul Intro" value={page.introTitleFontId} defaultCode="2xl" presets={typographyPresets} onChange={(val) => setField("introTitleFontId", val)} />
-                <FontPresetSelect label="Font Isi Intro" value={page.introBodyFontId} defaultCode="md" presets={typographyPresets} onChange={(val) => setField("introBodyFontId", val)} />
-              </div>
-              <TextField label="Introduction Image URL" value={page.introImage} onChange={(value) => setField("introImage", value)} />
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm hover:bg-white/10"><ImagePlus className="h-4 w-4" />{uploading === "introImage" ? "Mengunggah..." : "Upload Introduction Image"}<input type="file" accept="image/*" className="hidden" onChange={(event) => event.target.files?.[0] && uploadToField("introImage", event.target.files[0])} /></label>
-                <button type="button" onClick={() => setMediaPicker({ title: "Pilih Introduction Image", onSelect: (url) => setField("introImage", url) })} className="inline-flex items-center gap-2 rounded-xl border border-[#00b2be]/40 bg-[#00b2be]/15 px-4 py-2.5 text-sm font-semibold text-[#00b2be] hover:bg-[#00b2be] hover:text-white transition-colors">Media Library</button>
-              </div>
             </Panel>
           )}
 
@@ -683,25 +662,21 @@ export function SolutionPageManager({
                       <div className="overflow-hidden">
                         <div className="space-y-4 border-t border-white/10 p-4 pt-4">
                       <FieldPair label="Nama" valueEn={item.nameEn} valueId={item.nameId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, nameEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, nameId: value } : entry))} />
-                      <div className="grid gap-4 md:grid-cols-2">
-                        <TextField
-                          label={`URL Slug Produk (/solutions/${page.slug}/${item.slug || "..."})`}
-                          value={item.slug ?? ""}
-                          onChange={(value) =>
-                            setField(
-                              "products",
-                              page.products.map((entry, itemIndex) =>
-                                itemIndex === index
-                                  ? { ...entry, slug: value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, "") }
-                                  : entry,
-                              ),
-                            )
-                          }
-                        />
-                        <TextField label="Target URL (Fallback / CTA)" value={item.href} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, href: value } : entry))} />
-                      </div>
+                      <TextField
+                        label={`URL Slug Produk (/solutions/${page.slug}/${item.slug || "..."})`}
+                        value={item.slug ?? ""}
+                        onChange={(value) =>
+                          setField(
+                            "products",
+                            page.products.map((entry, itemIndex) =>
+                              itemIndex === index
+                                ? { ...entry, slug: value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, "") }
+                                : entry,
+                            ),
+                          )
+                        }
+                      />
                       <FieldPair label="Tag" valueEn={item.tagLabelEn} valueId={item.tagLabelId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, tagLabelEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, tagLabelId: value } : entry))} />
-                      <TextField label="Image URL" value={item.imageUrl} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageUrl: value } : entry))} />
                       <FieldPair label="Image Alt" valueEn={item.imageAltEn} valueId={item.imageAltId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageAltEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, imageAltId: value } : entry))} />
                       <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-2.5">
@@ -854,20 +829,6 @@ export function SolutionPageManager({
                             onToggle={() => toggleProductSection(1)}
                             onFocusSection={() => focusPreviewSection(index, ".moled-hero", "1. Hero Banner")}
                           >
-                            <div className="grid gap-4 md:grid-cols-2">
-                              <TextField label="Product Slug / Anchor" value={item.slug ?? ""} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, slug: value } : entry))} hint="Contoh: mobile-led. URL: /solutions/[solution]/mobile-led" />
-                              <label className="block space-y-2">
-                                <span className="text-sm font-medium text-gray-300">Product Template</span>
-                                <select
-                                  value={item.templateVariant ?? "movement"}
-                                  onChange={(event) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, templateVariant: event.target.value } : entry))}
-                                  className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white"
-                                >
-                                  <option value="movement">Unified 8-Section (Default)</option>
-                                  <option value="standard">Standard (Fallback ke Unified 8-Section)</option>
-                                </select>
-                              </label>
-                            </div>
                             <FieldPair multiline label="Hero Subtitle (Detail Description)" valueEn={item.detailDescriptionEn ?? ""} valueId={item.detailDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailDescriptionId: value } : entry))} />
                             <div className="grid gap-4 md:grid-cols-2">
                               <FontPresetSelect label="Font Hero Title Produk" value={item.heroTitleFontId} defaultCode="3xl" presets={typographyPresets} onChange={(val) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroTitleFontId: val } : entry))} />
@@ -884,55 +845,14 @@ export function SolutionPageManager({
                             <TextField label="Secondary CTA URL" value={item.heroSecondaryCtaHref ?? "#guides"} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroSecondaryCtaHref: value } : entry))} />
                           </CollapsibleSection>
 
-                          {/* SECTION 2: GALLERY & METRO COVERAGE TABS */}
+                          {/* SECTION 2: PREVIEW / INTERACTIVE SHOWCASE */}
                           <CollapsibleSection
                             number={2}
-                            title="Gallery & Metro Coverage Tabs"
+                            title="Preview / Showcase Section"
                             isOpen={Boolean(openProductSections[2])}
                             isActive={activePreviewSection?.label.startsWith("2.")}
                             onToggle={() => toggleProductSection(2)}
-                            onFocusSection={() => focusPreviewSection(index, "#gallery", "2. Gallery & Metro Coverage Tabs")}
-                          >
-                            <FieldPair label="Section Heading (Detail Title)" valueEn={item.detailTitleEn ?? ""} valueId={item.detailTitleId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailTitleEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailTitleId: value } : entry))} />
-                            <FieldPair multiline label="Section Description (Detail Body)" valueEn={item.detailBodyEn ?? ""} valueId={item.detailBodyId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailBodyEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailBodyId: value } : entry))} />
-                            <div className="grid gap-4 md:grid-cols-2">
-                              <FontPresetSelect label="Font Section Heading Produk" value={item.detailTitleFontId} defaultCode="2xl" presets={typographyPresets} onChange={(val) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailTitleFontId: val } : entry))} />
-                              <FontPresetSelect label="Font Section Description Produk" value={item.detailBodyFontId} defaultCode="md" presets={typographyPresets} onChange={(val) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailBodyFontId: val } : entry))} />
-                            </div>
-                            <div className="space-y-3">
-                              <p className="text-sm font-medium text-gray-300">Product Gallery</p>
-                              {(item.gallery ?? []).map((gallery, galleryIndex) => <div key={gallery.id ?? `gallery-${galleryIndex}`} className="space-y-3 rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex justify-end"><button type="button" onClick={() => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, gallery: (entry.gallery ?? []).filter((_, childIndex) => childIndex !== galleryIndex) } : entry))} className="rounded-lg p-2 text-red-400 hover:bg-red-500/10" aria-label="Remove gallery image"><Trash2 className="h-4 w-4" /></button></div><TextField label="Image URL" value={gallery.imageUrl} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, gallery: (entry.gallery ?? []).map((child, childIndex) => childIndex === galleryIndex ? { ...child, imageUrl: value } : child) } : entry))} /><FieldPair label="Image Alt" valueEn={gallery.altEn} valueId={gallery.altId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, gallery: (entry.gallery ?? []).map((child, childIndex) => childIndex === galleryIndex ? { ...child, altEn: value } : child) } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, gallery: (entry.gallery ?? []).map((child, childIndex) => childIndex === galleryIndex ? { ...child, altId: value } : child) } : entry))} /><div className="flex flex-wrap items-center gap-2"><label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs"><ImagePlus className="h-3 w-3" />Upload<input type="file" accept="image/*" className="hidden" onChange={(event) => event.target.files?.[0] && uploadProductAsset(`product-${index}-gallery-${galleryIndex}`, event.target.files[0], (url) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, gallery: (entry.gallery ?? []).map((child, childIndex) => childIndex === galleryIndex ? { ...child, imageUrl: url } : child) } : entry)))} /></label><button type="button" onClick={() => setMediaPicker({ title: "Pilih Gallery Image", onSelect: (url) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, gallery: (entry.gallery ?? []).map((child, childIndex) => childIndex === galleryIndex ? { ...child, imageUrl: url } : child) } : entry)) })} className="inline-flex items-center gap-1.5 rounded-lg border border-[#00b2be]/40 bg-[#00b2be]/15 px-3 py-2 text-xs font-semibold text-[#00b2be] hover:bg-[#00b2be] hover:text-white transition-colors">Media Library</button></div></div>)}
-                              <button type="button" onClick={() => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, gallery: [...(entry.gallery ?? []), { imageUrl: entry.detailHeroImage || entry.imageUrl, altEn: entry.imageAltEn, altId: entry.imageAltId } satisfies SolutionProductGalleryInput] } : entry))} className="inline-flex items-center gap-2 rounded-lg border border-dashed border-white/20 px-3 py-2 text-xs text-gray-300 hover:border-brand hover:text-brand"><Plus className="h-3 w-3" /> Tambah gallery</button>
-                            </div>
-                            <div className="space-y-3">
-                              <p className="text-sm font-medium text-gray-300">Metro Coverage Tabs (Features + City Tags)</p>
-                              {(item.features ?? []).map((feature, featureIndex) => <div key={feature.id ?? `feature-${featureIndex}`} className="space-y-3 rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex justify-end"><button type="button" onClick={() => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).filter((_, childIndex) => childIndex !== featureIndex) } : entry))} className="rounded-lg p-2 text-red-400 hover:bg-red-500/10" aria-label="Remove feature"><Trash2 className="h-4 w-4" /></button></div><div className="grid gap-3 md:grid-cols-3"><TextField label="Feature Key" value={feature.key} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).map((child, childIndex) => childIndex === featureIndex ? { ...child, key: value } : child) } : entry))} /><TextField label="Tab Label EN" value={feature.labelEn} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).map((child, childIndex) => childIndex === featureIndex ? { ...child, labelEn: value } : child) } : entry))} /><TextField label="Tab Label ID" value={feature.labelId} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).map((child, childIndex) => childIndex === featureIndex ? { ...child, labelId: value } : child) } : entry))} /></div><FieldPair label="Feature Title" valueEn={feature.titleEn} valueId={feature.titleId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).map((child, childIndex) => childIndex === featureIndex ? { ...child, titleEn: value } : child) } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).map((child, childIndex) => childIndex === featureIndex ? { ...child, titleId: value } : child) } : entry))} /><FieldPair multiline label="Feature Body" valueEn={feature.bodyEn} valueId={feature.bodyId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).map((child, childIndex) => childIndex === featureIndex ? { ...child, bodyEn: value } : child) } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).map((child, childIndex) => childIndex === featureIndex ? { ...child, bodyId: value } : child) } : entry))} /><TextField label="City Tags (pisahkan koma)" value={feature.cityTags ?? ""} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: (entry.features ?? []).map((child, childIndex) => childIndex === featureIndex ? { ...child, cityTags: value } : child) } : entry))} hint="Contoh: JAKARTA, BANDUNG, BEKASI" /></div>)}
-                              <button type="button" onClick={() => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, features: [...(entry.features ?? []), { key: "new-feature", labelEn: "Feature", labelId: "Fitur", titleEn: "New feature", titleId: "Fitur baru", bodyEn: "Describe this feature.", bodyId: "Jelaskan fitur ini.", cityTags: "" } satisfies SolutionProductFeatureInput] } : entry))} className="inline-flex items-center gap-2 rounded-lg border border-dashed border-white/20 px-3 py-2 text-xs text-gray-300 hover:border-brand hover:text-brand"><Plus className="h-3 w-3" /> Tambah feature</button>
-                            </div>
-                          </CollapsibleSection>
-
-                          {/* SECTION 3: MIDDLE VALUE PROPOSITION BAR */}
-                          <CollapsibleSection
-                            number={3}
-                            title="Middle Value Proposition Bar"
-                            isOpen={Boolean(openProductSections[3])}
-                            isActive={activePreviewSection?.label.startsWith("3.")}
-                            onToggle={() => toggleProductSection(3)}
-                            onFocusSection={() => focusPreviewSection(index, ".moled-value-section", "3. Middle Value Bar")}
-                          >
-                            <FieldPair multiline label="Value Bar Text" valueEn={item.valueBarTextEn ?? ""} valueId={item.valueBarTextId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, valueBarTextEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, valueBarTextId: value } : entry))} />
-                            <FieldPair label="Value Bar Button Label" valueEn={item.valueBarCtaLabelEn ?? ""} valueId={item.valueBarCtaLabelId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, valueBarCtaLabelEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, valueBarCtaLabelId: value } : entry))} />
-                            <TextField label="Value Bar Button URL" value={item.valueBarCtaHref ?? "#contact"} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, valueBarCtaHref: value } : entry))} />
-                          </CollapsibleSection>
-
-                          {/* SECTION 4: PREVIEW / INTERACTIVE SHOWCASE */}
-                          <CollapsibleSection
-                            number={4}
-                            title="Preview / Showcase Section"
-                            isOpen={Boolean(openProductSections[4])}
-                            isActive={activePreviewSection?.label.startsWith("4.")}
-                            onToggle={() => toggleProductSection(4)}
-                            onFocusSection={() => focusPreviewSection(index, ".moled-interactive-section", "4. Preview / Showcase")}
+                            onFocusSection={() => focusPreviewSection(index, ".moled-interactive-section", "2. Preview / Showcase")}
                           >
                             <FieldPair label="Showcase Title" valueEn={item.showcaseTitleEn ?? ""} valueId={item.showcaseTitleId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseTitleEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseTitleId: value } : entry))} />
                             <FieldPair multiline label="Showcase Subtitle" valueEn={item.showcaseDescriptionEn ?? ""} valueId={item.showcaseDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseDescriptionId: value } : entry))} />
@@ -974,63 +894,28 @@ export function SolutionPageManager({
                             <FieldPair multiline label="Showcase Meta Description" valueEn={item.showcaseMetaDescEn ?? ""} valueId={item.showcaseMetaDescId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseMetaDescEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseMetaDescId: value } : entry))} />
                           </CollapsibleSection>
 
-                          {/* SECTION 5: FEATURED WORKS / CASE STUDIES */}
+                          {/* SECTION 3: FEATURED WORKS / CASE STUDIES */}
                           <CollapsibleSection
-                            number={5}
+                            number={3}
                             title="Featured Works / Case Studies"
-                            isOpen={Boolean(openProductSections[5])}
-                            isActive={activePreviewSection?.label.startsWith("5.")}
-                            onToggle={() => toggleProductSection(5)}
-                            onFocusSection={() => focusPreviewSection(index, "#works", "5. Featured Works")}
-                            headerExtra={
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="rounded-full bg-[#00b2be]/15 border border-[#00b2be]/30 px-2.5 py-0.5 text-[11px] font-semibold text-[#00b2be]">
-                                  {(item.caseStudies ?? []).length} Case Studies
-                                </span>
-                                {item.id && (
-                                  <a
-                                    href={`/dashboard/case-studies?productId=${item.id}&new=1`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 rounded-lg bg-[#ffcf00] px-2.5 py-1 text-xs font-bold text-black hover:opacity-90 transition-opacity"
-                                  >
-                                    <Plus className="h-3 w-3" /> Tambah Baru
-                                  </a>
-                                )}
-                              </div>
-                            }
+                            description="Daftar Case Study dikelola terpisah melalui menu Case Studies di sidebar."
+                            isOpen={Boolean(openProductSections[3])}
+                            isActive={activePreviewSection?.label.startsWith("3.")}
+                            onToggle={() => toggleProductSection(3)}
+                            onFocusSection={() => focusPreviewSection(index, "#works", "3. Featured Works")}
                           >
-                            {item.id && (item.caseStudies ?? []).length > 0 && (
-                              <div className="flex flex-wrap gap-2">
-                                {(item.caseStudies ?? []).map((study, idx) => (
-                                  <a
-                                    key={study.id ?? `cs-pill-${idx}`}
-                                    href={study.id ? `/dashboard/case-studies?productId=${item.id}&caseStudyId=${study.id}` : `/dashboard/case-studies?productId=${item.id}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1 text-xs text-gray-200 hover:border-[#00b2be] hover:text-white transition-colors"
-                                  >
-                                    <span className="font-semibold text-[#ffcf00]">{study.clientName}:</span>
-                                    <span>{study.titleEn}</span>
-                                    <ExternalLink className="h-3 w-3 text-[#00b2be]" />
-                                  </a>
-                                ))}
-                              </div>
-                            )}
                             <FieldPair label="Works Section Title" valueEn={item.worksTitleEn ?? ""} valueId={item.worksTitleId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, worksTitleEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, worksTitleId: value } : entry))} />
                             <FieldPair multiline label="Works Section Description" valueEn={item.worksDescriptionEn ?? ""} valueId={item.worksDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, worksDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, worksDescriptionId: value } : entry))} />
-                            {(item.caseStudies ?? []).map((study, studyIndex) => <div key={study.id ?? `case-${studyIndex}`} className="space-y-3 rounded-xl border border-white/10 bg-black/20 p-3"><div className="flex justify-end"><button type="button" onClick={() => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).filter((_, childIndex) => childIndex !== studyIndex) } : entry))} className="rounded-lg p-2 text-red-400 hover:bg-red-500/10" aria-label="Remove case study"><Trash2 className="h-4 w-4" /></button></div><div className="grid gap-3 md:grid-cols-2"><TextField label="Client" value={study.clientName} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, clientName: value } : child) } : entry))} /><TextField label="Case Study Slug" value={study.slug ?? ""} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, slug: value } : child) } : entry))} hint="Contoh: tiktok-salingjaga" /></div><FieldPair label="Case Title" valueEn={study.titleEn} valueId={study.titleId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, titleEn: value } : child) } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, titleId: value } : child) } : entry))} /><FieldPair multiline label="Case Description" valueEn={study.descriptionEn} valueId={study.descriptionId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, descriptionEn: value } : child) } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, descriptionId: value } : child) } : entry))} /><div className="grid gap-3 md:grid-cols-2"><TextField label="Image URL" value={study.imageUrl} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, imageUrl: value } : child) } : entry))} /><TextField label="Target URL" value={study.href} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, href: value } : child) } : entry))} /></div><div className="flex flex-wrap items-center gap-2"><label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs"><ImagePlus className="h-3 w-3" />Upload case image<input type="file" accept="image/*" className="hidden" onChange={(event) => event.target.files?.[0] && uploadProductAsset(`product-${index}-case-${studyIndex}`, event.target.files[0], (url) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, imageUrl: url } : child) } : entry)))} /></label><button type="button" onClick={() => setMediaPicker({ title: "Pilih Case Study Image", onSelect: (url) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: (entry.caseStudies ?? []).map((child, childIndex) => childIndex === studyIndex ? { ...child, imageUrl: url } : child) } : entry)) })} className="inline-flex items-center gap-1.5 rounded-lg border border-[#00b2be]/40 bg-[#00b2be]/15 px-3 py-2 text-xs font-semibold text-[#00b2be] hover:bg-[#00b2be] hover:text-white transition-colors">Media Library</button></div></div>)}
-                            <button type="button" onClick={() => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, caseStudies: [...(entry.caseStudies ?? []), { clientName: "Client", titleEn: "New case study", titleId: "Studi kasus baru", descriptionEn: "Describe the campaign.", descriptionId: "Jelaskan kampanye.", imageUrl: entry.detailHeroImage || entry.imageUrl, href: "/#contact", isActive: true } satisfies SolutionProductCaseStudyInput] } : entry))} className="inline-flex items-center gap-2 rounded-lg border border-dashed border-white/20 px-3 py-2 text-xs text-gray-300 hover:border-brand hover:text-brand"><Plus className="h-3 w-3" /> Tambah case study</button>
                           </CollapsibleSection>
 
-                          {/* SECTION 6: GUIDES & INSIGHTS */}
+                          {/* SECTION 4: GUIDES & INSIGHTS */}
                           <CollapsibleSection
-                            number={6}
+                            number={4}
                             title="Guides & Insights"
-                            isOpen={Boolean(openProductSections[6])}
-                            isActive={activePreviewSection?.label.startsWith("6.")}
-                            onToggle={() => toggleProductSection(6)}
-                            onFocusSection={() => focusPreviewSection(index, "#guides", "6. Guides & Insights")}
+                            isOpen={Boolean(openProductSections[4])}
+                            isActive={activePreviewSection?.label.startsWith("4.")}
+                            onToggle={() => toggleProductSection(4)}
+                            onFocusSection={() => focusPreviewSection(index, "#guides", "4. Guides & Insights")}
                           >
                             <FieldPair label="Guides Section Title" valueEn={item.guidesTitleEn ?? ""} valueId={item.guidesTitleId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, guidesTitleEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, guidesTitleId: value } : entry))} />
                             <FieldPair label="Guides Section Subtitle" valueEn={item.guidesDescriptionEn ?? ""} valueId={item.guidesDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, guidesDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, guidesDescriptionId: value } : entry))} />
@@ -1038,15 +923,15 @@ export function SolutionPageManager({
                             <select value="" onChange={(event) => { const post = availablePosts.find((candidate) => candidate.id === event.target.value); if (!post) return; setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, insights: [...(entry.insights ?? []), { postId: post.id, post }] } : entry)); }} className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white"><option value="">Pilih published blog post...</option>{availablePosts.filter((post) => !(item.insights ?? []).some((insight) => insight.postId === post.id)).map((post) => <option key={post.id} value={post.id}>{post.title}</option>)}</select>
                           </CollapsibleSection>
 
-                          {/* SECTION 7: PRODUCT FAQ */}
+                          {/* SECTION 5: PRODUCT FAQ */}
                           <CollapsibleSection
-                            number={7}
+                            number={5}
                             title="Product FAQ"
                             description="Otomatis mengambil FAQ Produk (fallback ke FAQ Solution/Global)."
-                            isOpen={Boolean(openProductSections[7])}
-                            isActive={activePreviewSection?.label.startsWith("7.")}
-                            onToggle={() => toggleProductSection(7)}
-                            onFocusSection={() => focusPreviewSection(index, "#faq", "7. Product FAQ")}
+                            isOpen={Boolean(openProductSections[5])}
+                            isActive={activePreviewSection?.label.startsWith("5.")}
+                            onToggle={() => toggleProductSection(5)}
+                            onFocusSection={() => focusPreviewSection(index, "#faq", "5. Product FAQ")}
                           >
                             <div className="flex items-center justify-between gap-3">
                               {item.id ? (
@@ -1065,21 +950,20 @@ export function SolutionPageManager({
                             </div>
                           </CollapsibleSection>
 
-                          {/* SECTION 8: WAVE FINAL CTA */}
+                          {/* SECTION 6: WAVE FINAL CTA */}
                           <CollapsibleSection
-                            number={8}
+                            number={6}
                             title="Wave Final CTA"
-                            isOpen={Boolean(openProductSections[8])}
-                            isActive={activePreviewSection?.label.startsWith("8.")}
-                            onToggle={() => toggleProductSection(8)}
-                            onFocusSection={() => focusPreviewSection(index, "#contact", "8. Wave Final CTA")}
+                            isOpen={Boolean(openProductSections[6])}
+                            isActive={activePreviewSection?.label.startsWith("6.")}
+                            onToggle={() => toggleProductSection(6)}
+                            onFocusSection={() => focusPreviewSection(index, "#contact", "6. Wave Final CTA")}
                           >
-                            <FieldPair label="CTA Badge" valueEn={item.ctaBadgeEn ?? ""} valueId={item.ctaBadgeId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaBadgeEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaBadgeId: value } : entry))} />
                             <FieldPair label="CTA Title (e.g. Your city,)" valueEn={item.ctaTitleEn ?? ""} valueId={item.ctaTitleId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaTitleEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaTitleId: value } : entry))} />
                             <FieldPair label="CTA Emphasis (e.g. our stage.)" valueEn={item.ctaEmphasisEn ?? ""} valueId={item.ctaEmphasisId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaEmphasisEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaEmphasisId: value } : entry))} />
                             <FieldPair multiline label="CTA Description" valueEn={item.ctaDescriptionEn ?? ""} valueId={item.ctaDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaDescriptionId: value } : entry))} />
                             <FieldPair label="CTA Button Label" valueEn={item.ctaButtonLabelEn ?? ""} valueId={item.ctaButtonLabelId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaButtonLabelEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaButtonLabelId: value } : entry))} />
-                            <div className="grid gap-3 md:grid-cols-2"><TextField label="CTA Button URL" value={item.ctaButtonHref ?? "/#contact"} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaButtonHref: value } : entry))} /><TextField label="CTA Image URL (Opsional)" value={item.ctaImage ?? ""} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaImage: value } : entry))} /></div>
+                            <TextField label="CTA Button URL" value={item.ctaButtonHref ?? "/#contact"} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, ctaButtonHref: value } : entry))} />
                           </CollapsibleSection>
                         </div>
                       </div>

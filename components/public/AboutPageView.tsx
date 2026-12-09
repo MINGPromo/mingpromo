@@ -46,6 +46,8 @@ export function AboutPageView({
     .map((p) => p.trim())
     .filter(Boolean);
 
+  const activeJobs = jobs.filter((job) => job.isActive);
+
   // Split milestones into S-curve rows: 3 + 3 + remaining (2)
   const rows: { items: AboutMilestoneInput[]; rowClass: string; kind: "first" | "mid" | "end" }[] = [];
   if (milestones.length > 0) {
@@ -285,10 +287,9 @@ export function AboutPageView({
               <h3>{t(config.careerOpeningsTitleEn, config.careerOpeningsTitleId)}</h3>
             </div>
 
-            <div className="about-jobs-grid">
-              {jobs
-                .filter((job) => job.isActive)
-                .map((job, idx) => {
+            {activeJobs.length > 0 ? (
+              <div className="about-jobs-grid">
+                {activeJobs.map((job, idx) => {
                   const jobKey = job.id ?? `${job.titleEn}-${idx}`;
                   const isSaved = Boolean(savedJobKeys[jobKey]);
                   const isHighlight = job.cardStyle === "highlight";
@@ -388,7 +389,23 @@ export function AboutPageView({
                     </article>
                   );
                 })}
-            </div>
+              </div>
+            ) : (
+              <div className="about-jobs-empty">
+                <div className="about-jobs-empty-icon" aria-hidden="true">
+                  <Briefcase size={24} />
+                </div>
+                <h4 className="about-jobs-empty-title">
+                  {t("No Open Positions Right Now", "Belum Ada Lowongan Tersedia Saat Ini")}
+                </h4>
+                <p className="about-jobs-empty-desc">
+                  {t(
+                    "There are currently no open positions available. Please check back later for future updates.",
+                    "Saat ini belum ada posisi lowongan yang tersedia. Silakan cek kembali di lain waktu."
+                  )}
+                </p>
+              </div>
+            )}
           </div>
         </section>
       </main>
