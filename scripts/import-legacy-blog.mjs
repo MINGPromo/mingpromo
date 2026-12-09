@@ -187,7 +187,9 @@ function parseLegacyPosts() {
     const headTitleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
     const h2TitleMatch = html.match(/<h2\b[^>]*u-text-1[^>]*>([\s\S]*?)<\/h2>/i);
     const metaDescMatch = html.match(/<meta\s+name=["']description["']\s+content=["']([\s\S]*?)["']/i);
-    const coverImgMatch = html.match(/<img\b[^>]*u-image-1[^>]*src=["']([^"']+)["']/i);
+    const coverTagMatch = html.match(/<img\b[^>]*class=["'][^"']*\bu-blog-control\b[^"']*\bu-image-1\b[^"']*["'][^>]*>/i)
+      || html.match(/<img\b[^>]*u-image-1[^>]*>/i);
+    const coverImgMatch = coverTagMatch?.[0]?.match(/\bsrc=["']([^"']+)["']/i);
 
     const rawBody = extractDivContent(html, "u-post-content");
     const content = cleanNicepageHtml(rawBody, imageLookup, copiedSet, missingSet);
