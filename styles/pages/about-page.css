@@ -190,6 +190,658 @@
   object-fit: cover;
 }
 
+/* SECTION 3: THE JOURNEY (S-CURVE MILESTONE TIMELINE) */
+.about-journey-section {
+  width: 100%;
+  padding: clamp(56px, 7vh, 88px) 0 clamp(76px, 10vh, 116px);
+  background: #ffffff;
+}
+
+.about-journey-inner {
+  width: min(1520px, calc(100% - clamp(32px, 5vw, 80px)));
+  margin: 0 auto;
+}
+
+.about-journey-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 32px;
+  align-items: end;
+  margin-bottom: clamp(40px, 6vh, 64px);
+}
+
+.about-journey-eyebrow {
+  margin: 0 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--about-teal);
+}
+
+.about-journey-eyebrow::after {
+  content: "";
+  display: inline-block;
+  width: 36px;
+  height: 1.5px;
+  background: var(--about-teal);
+}
+
+.about-journey-heading {
+  margin: 0;
+  font-size: clamp(30px, 3.3vw, 46px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--about-ink);
+}
+
+.about-journey-heading em {
+  color: var(--about-yellow);
+  font-style: normal;
+}
+
+.about-journey-desc {
+  margin: 0;
+  max-width: 440px;
+  justify-self: end;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--about-muted);
+}
+
+.about-timeline-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  padding: 0 56px;
+}
+
+.about-timeline-row {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  align-items: start;
+  padding-top: 34px;
+}
+
+.about-timeline-row-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.about-timeline-row-2 {
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
+  gap: 56px;
+}
+
+/* Horizontal teal rail positioned ABOVE cards at y = 14px */
+.about-timeline-rail {
+  position: absolute;
+  top: 14px;
+  height: 1.5px;
+  background: rgba(0, 178, 190, 0.52);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.about-timeline-row-1 .about-timeline-rail {
+  left: 16%;
+  right: 0;
+}
+
+.about-timeline-row-2-mid .about-timeline-rail {
+  left: 0;
+  right: 0;
+}
+
+.about-timeline-row-3-end .about-timeline-rail {
+  left: 0;
+  right: 48px;
+}
+
+/* Right U-turn from Row 1 rail (top: 14px) down to Row 2 rail (top: 14px across 44px gap) */
+.about-timeline-uturn-right {
+  position: absolute;
+  top: 14px;
+  bottom: -58px;
+  right: -54px;
+  width: 54px;
+  border: 1.5px solid rgba(0, 178, 190, 0.52);
+  border-left: 0;
+  border-radius: 0 999px 999px 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Left U-turn from Row 2 rail down to Row 3 rail */
+.about-timeline-uturn-left {
+  position: absolute;
+  top: 14px;
+  bottom: -58px;
+  left: -54px;
+  width: 54px;
+  border: 1.5px solid rgba(0, 178, 190, 0.52);
+  border-right: 0;
+  border-radius: 999px 0 0 999px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Right end curve + arrow on Row 3 */
+.about-timeline-end-tail {
+  position: absolute;
+  top: 14px;
+  right: -2px;
+  width: 50px;
+  height: 54px;
+  border-top: 1.5px solid rgba(0, 178, 190, 0.52);
+  border-right: 1.5px solid rgba(0, 178, 190, 0.52);
+  border-radius: 0 42px 0 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.about-timeline-end-arrow {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  width: 0;
+  height: 0;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-top: 6px solid rgba(0, 178, 190, 0.72);
+}
+
+.about-milestone-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 6px 4px;
+  background: transparent;
+  transition: transform 0.22s ease;
+}
+
+.about-milestone-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Node dot + stem anchored cleanly to the rail above the card */
+.about-milestone-node {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.about-milestone-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--about-teal);
+  box-shadow: 0 0 0 6px rgba(0, 178, 190, 0.18);
+}
+
+.about-milestone-stem {
+  width: 1.5px;
+  height: 15px;
+  background: rgba(0, 178, 190, 0.48);
+}
+
+.about-milestone-card.is-latest .about-milestone-dot {
+  background: var(--about-yellow);
+  box-shadow: 0 0 0 6px rgba(255, 207, 0, 0.26);
+}
+
+.about-milestone-card.is-latest .about-milestone-stem {
+  background: rgba(255, 207, 0, 0.75);
+}
+
+.about-milestone-card.is-latest .about-milestone-year {
+  color: var(--about-yellow);
+}
+
+.about-milestone-thumb {
+  position: relative;
+  width: 128px;
+  height: 92px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e5e7eb;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  flex-shrink: 0;
+}
+
+.about-milestone-thumb img {
+  object-fit: cover;
+}
+
+.about-milestone-body {
+  min-width: 0;
+}
+
+.about-milestone-year {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 1.9vw, 28px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--about-teal);
+}
+
+.about-milestone-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--about-muted);
+}
+
+@media (max-width: 1120px) {
+  .about-timeline-canvas {
+    padding: 0 42px;
+  }
+
+  .about-timeline-uturn-right {
+    right: -40px;
+    width: 40px;
+  }
+
+  .about-timeline-uturn-left {
+    left: -40px;
+    width: 40px;
+  }
+
+  .about-milestone-card {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .about-milestone-thumb {
+    width: 108px;
+    height: 82px;
+  }
+}
+
+@media (max-width: 960px) {
+  .about-journey-header {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .about-journey-desc {
+    justify-self: start;
+    max-width: none;
+  }
+
+  .about-timeline-rail,
+  .about-timeline-uturn-right,
+  .about-timeline-uturn-left,
+  .about-timeline-end-tail,
+  .about-milestone-node {
+    display: none;
+  }
+
+  .about-timeline-canvas {
+    gap: 16px;
+    padding: 0 0 0 22px;
+    border-left: 2px solid rgba(0, 178, 190, 0.35);
+  }
+
+  .about-timeline-row {
+    padding-top: 0;
+  }
+
+  .about-timeline-row-3,
+  .about-timeline-row-2 {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .about-milestone-card {
+    position: relative;
+  }
+
+  .about-milestone-card::before {
+    content: "";
+    position: absolute;
+    left: -29px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--about-teal);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px rgba(0, 178, 190, 0.25);
+  }
+
+  .about-milestone-card.is-latest::before {
+    background: var(--about-yellow);
+    box-shadow: 0 0 0 2px rgba(255, 207, 0, 0.35);
+  }
+}
+
+/* SECTION 4: CAREER AT MING */
+.about-career-section {
+  width: 100%;
+  padding: clamp(56px, 7vh, 88px) 0 clamp(80px, 10vh, 120px);
+  background: #ffffff;
+}
+
+.about-career-inner {
+  width: min(1520px, calc(100% - clamp(32px, 5vw, 80px)));
+  margin: 0 auto;
+}
+
+.about-career-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.about-career-heading {
+  margin: 0 0 14px;
+  font-size: clamp(32px, 3.4vw, 48px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--about-ink);
+}
+
+.about-career-heading em {
+  color: var(--about-yellow);
+  font-style: normal;
+}
+
+.about-career-desc {
+  margin: 0;
+  max-width: 520px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--about-muted);
+}
+
+.about-career-banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 650 / 222;
+  border-radius: 26px 8px 26px 8px;
+  overflow: hidden;
+  border: 2px solid rgba(0, 178, 190, 0.25);
+  box-shadow: 0 16px 38px rgba(0, 178, 190, 0.12);
+}
+
+.about-career-banner img {
+  object-fit: cover;
+}
+
+.about-openings-head {
+  margin-bottom: 24px;
+}
+
+.about-openings-head h3 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 800;
+  color: var(--about-ink);
+}
+
+.about-openings-head h3::after {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 2px;
+  background: var(--about-teal);
+}
+
+.about-jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.about-job-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.about-job-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.1);
+}
+
+.about-job-card.is-highlight {
+  background: linear-gradient(180deg, #ecfbfd 0%, #f5feff 55%, #ffffff 100%);
+  border-color: rgba(0, 178, 190, 0.22);
+  padding: 24px 22px 22px;
+}
+
+.about-job-cover {
+  position: relative;
+  width: 100%;
+  height: 148px;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.about-job-cover img {
+  object-fit: cover;
+}
+
+.about-job-highlight-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.about-job-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--about-teal);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(0, 178, 190, 0.28);
+}
+
+.about-job-highlight-head {
+  min-width: 0;
+}
+
+.about-job-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 18px 22px 22px;
+}
+
+.about-job-card.is-highlight .about-job-body {
+  padding: 0;
+}
+
+.about-job-dept {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 178, 190, 0.14);
+  color: #008b95;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.about-job-title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.22;
+  color: var(--about-ink);
+}
+
+.about-job-card.is-highlight .about-job-title {
+  margin-bottom: 0;
+}
+
+.about-job-desc {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--about-muted);
+}
+
+.about-job-highlights {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.about-job-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 178, 190, 0.12);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.about-job-check {
+  color: var(--about-teal);
+  flex-shrink: 0;
+}
+
+.about-job-meta {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.about-job-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.about-job-meta svg {
+  color: var(--about-teal);
+}
+
+.about-job-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.about-job-apply-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  background: var(--about-yellow);
+  color: #111111;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.about-job-apply-btn:hover {
+  transform: translateY(-1px);
+  background: #f5c400;
+  box-shadow: 0 8px 18px rgba(255, 207, 0, 0.35);
+}
+
+.about-job-bookmark-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  color: #374151;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.about-job-bookmark-btn:hover,
+.about-job-bookmark-btn.is-saved {
+  border-color: var(--about-teal);
+  color: var(--about-teal);
+  background: rgba(0, 178, 190, 0.08);
+}
+
+@media (max-width: 1024px) {
+  .about-jobs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .about-career-header {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .about-career-section {
+    padding: 44px 0 64px;
+  }
+
+  .about-jobs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 960px) {
   .about-who-grid {
     grid-template-columns: 1fr;

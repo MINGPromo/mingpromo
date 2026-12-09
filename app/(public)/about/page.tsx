@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
+import { getAboutPageData } from "@/app/actions/about";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getTypographyPresets } from "@/lib/typography";
 import { AboutPageView } from "@/components/public/AboutPageView";
@@ -8,26 +9,29 @@ import { buildBreadcrumbSchema, buildCollectionPageSchema } from "@/lib/seo-sche
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "About Us | MING Promotion",
-  description:
-    "Since 1999, MING Media Promotion has been connecting brands with audiences across Indonesia through innovative OOH, DOOH, mobile LED, and experiential media.",
-  openGraph: {
-    title: "About Us | MING Promotion",
-    description:
-      "Since 1999, MING Media Promotion has been connecting brands with audiences across Indonesia through innovative OOH, DOOH, mobile LED, and experiential media.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { config } = await getAboutPageData();
+  return {
+    title: config.seoTitleEn,
+    description: config.seoDescriptionEn,
+    openGraph: {
+      title: config.seoTitleEn,
+      description: config.seoDescriptionEn,
+    },
+  };
+}
 
 export default async function AboutPage() {
-  const [solutionLinks, settings, typographyPresets] = await Promise.all([
-    getPublishedSolutionLinks(),
-    prisma.setting.findMany({
-      where: { key: { in: ["footer_career_url", "footer_sitemap_url"] } },
-      select: { key: true, value: true },
-    }),
-    getTypographyPresets(),
-  ]);
+  const [{ config, milestones, jobs }, solutionLinks, settings, typographyPresets] =
+    await Promise.all([
+      getAboutPageData(),
+      getPublishedSolutionLinks(),
+      prisma.setting.findMany({
+        where: { key: { in: ["footer_career_url", "footer_sitemap_url"] } },
+        select: { key: true, value: true },
+      }),
+      getTypographyPresets(),
+    ]);
 
   const setting = Object.fromEntries(settings.map((item) => [item.key, item.value.trim()]));
 
@@ -36,9 +40,8 @@ export default async function AboutPage() {
       <JsonLd
         data={[
           buildCollectionPageSchema({
-            name: "About Us | MING Promotion",
-            description:
-              "Since 1999, MING Media Promotion has been connecting brands with audiences across Indonesia through innovative OOH & DOOH.",
+            name: config.seoTitleEn,
+            description: config.seoDescriptionEn,
             url: "/about",
           }),
           buildBreadcrumbSchema([
@@ -48,6 +51,9 @@ export default async function AboutPage() {
         ]}
       />
       <AboutPageView
+        config={config}
+        milestones={milestones}
+        jobs={jobs}
         solutionLinks={solutionLinks}
         typographyPresets={typographyPresets}
         careerHref={setting.footer_career_url || undefined}
