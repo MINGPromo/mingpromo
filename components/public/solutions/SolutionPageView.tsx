@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
+import { TheBrainSections } from "@/components/public/solutions/TheBrainSections";
 import { useLanguage } from "@/components/public/LanguageContext";
 import { SolutionProductDetailView } from "@/components/public/solutions/SolutionProductDetailView";
 import {
@@ -167,6 +168,10 @@ export function SolutionPageView({
             </div>
           </section>
 
+          {page.slug === "the-brain" ? (
+            <TheBrainSections />
+          ) : (
+            <>
           {/* SECTION 3: WHY CHOOSE / BENEFITS (Figma: Pitch Black background, Single White 5-Column Card) */}
           <section className="solution-benefits" data-nav-theme="dark" aria-labelledby="solution-benefits-title">
             <div className="solution-benefits-inner">
@@ -303,10 +308,12 @@ export function SolutionPageView({
               <p className="solution-empty">{t("No media matches this filter.", "Tidak ada media yang sesuai dengan filter ini.")}</p>
             )}
           </section>
+            </>
+          )}
         </>}
 
         {/* FAQ SECTION MATCHING FIGMA: Centered heading, Yellow active pill, Cyan inactive pills, clean accordion */}
-        {!activeProduct && activeFaq && (
+        {!activeProduct && page.slug !== "the-brain" && activeFaq && (
           <section className="solution-faq" id="faq">
             <h2>{t(page.faqTitleEn || "Frequently Asked Questions", page.faqTitleId || "Pertanyaan yang Sering Diajukan")}</h2>
             <div className="solution-faq-pills" role="tablist" aria-label={t("FAQ categories", "Kategori FAQ")}>
@@ -339,7 +346,11 @@ export function SolutionPageView({
                       <span><b>Q:</b> {t(item.questionEn, item.questionId)}</span>
                       <i aria-hidden="true">{isOpen ? "−" : "+"}</i>
                     </button>
-                    {isOpen && <div><p>{t(item.answerEn, item.answerId)}</p></div>}
+                    <div className="solution-faq-answer" aria-hidden={!isOpen}>
+                      <div className="solution-faq-answer-inner">
+                        <p>{t(item.answerEn, item.answerId)}</p>
+                      </div>
+                    </div>
                   </article>
                 );
               })}
@@ -348,7 +359,7 @@ export function SolutionPageView({
         )}
 
         {/* FINAL WAVE CTA MATCHING FIGMA */}
-        {!activeProduct && (
+        {!activeProduct && page.slug !== "the-brain" && (
           <section className="solution-final-cta" id="contact" data-nav-theme="dark">
             <h2 style={resolveTypographyStyle(page.ctaTitleFontId || "2xl", typographyPresets)}>
               {t(page.ctaTitleEn || "Your city,", page.ctaTitleId || "Kota Anda,")}<br />

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { LandingEditor } from "@/components/dashboard/landing-editor";
 import { getTypographyPresets } from "@/lib/typography";
+import { parseQuizResultsConfig } from "@/lib/quiz-results-defaults";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function LandingDashboardPage() {
         select: { id: true, slug: true, badgeText: true, published: true },
     });
 
-    const [milestones, quizQuestions, contactCta, sectionHeaders, typographyPresets] = await Promise.all([
+    const [milestones, quizQuestions, contactCta, sectionHeaders, typographyPresets, quizResultsSetting] = await Promise.all([
         prisma.landingMilestone.findMany({ orderBy: { order: "asc" } }),
         prisma.landingQuizQuestion.findMany({
             orderBy: { order: "asc" },
@@ -36,6 +37,7 @@ export default async function LandingDashboardPage() {
         prisma.landingContactCta.findUnique({ where: { id: "default" } }),
         prisma.landingSectionHeader.findMany(),
         getTypographyPresets(),
+        prisma.setting.findUnique({ where: { key: "quiz_results_config" } }),
     ]);
 
     return (
@@ -46,6 +48,7 @@ export default async function LandingDashboardPage() {
             initialLayers={layers}
             initialMilestones={milestones}
             initialQuiz={quizQuestions}
+            initialQuizResults={parseQuizResultsConfig(quizResultsSetting?.value)}
             initialContactCta={contactCta}
             initialSectionHeaders={sectionHeaders}
             solutions={solutions}

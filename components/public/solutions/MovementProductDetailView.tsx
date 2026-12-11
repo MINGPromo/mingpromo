@@ -119,7 +119,7 @@ export function MovementProductDetailView({
             <button type="button" onClick={onBackToSolution}>
               {solutionBadge}
             </button>
-            <span>-</span>
+            <span className="hero-breadcrumb-dash">-</span>
             <span className="active">{productName}</span>
           </nav>
 
@@ -143,7 +143,13 @@ export function MovementProductDetailView({
               )}
             </a>
             <a
-              href={product.heroSecondaryCtaHref || "#guides"}
+              href={
+                !product.heroSecondaryCtaHref ||
+                product.heroSecondaryCtaHref === "#gallery" ||
+                product.heroSecondaryCtaHref === "#specs"
+                  ? "#showcase"
+                  : product.heroSecondaryCtaHref
+              }
               className="btn-hero-secondary"
             >
               {t(
@@ -156,7 +162,7 @@ export function MovementProductDetailView({
       </section>
 
       {/* SECTION 4: 3D ROTATE ANIMATION / INTERACTIVE SHOWCASE */}
-      <section className="moled-interactive-section">
+      <section className="moled-interactive-section" id="showcase">
         <div className="interactive-inner">
           <h2 className="interactive-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>{showcaseTitle}</h2>
           <p className="interactive-sub" style={resolveTypographyStyle("lg", typographyPresets)}>{showcaseDescription}</p>
@@ -461,11 +467,11 @@ export function MovementProductDetailView({
                     </span>
                     <i aria-hidden="true">{isOpen ? "−" : "+"}</i>
                   </button>
-                  {isOpen && (
-                    <div>
+                  <div className="solution-faq-answer" aria-hidden={!isOpen}>
+                    <div className="solution-faq-answer-inner">
                       <p>{t(item.answerEn, item.answerId)}</p>
                     </div>
-                  )}
+                  </div>
                 </article>
               );
             })}

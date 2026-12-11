@@ -17,6 +17,7 @@ import { SectionNavDots } from "@/components/public/SectionNavDots";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
 import { getTypographyPresets } from "@/lib/typography";
+import { parseQuizResultsConfig } from "@/lib/quiz-results-defaults";
 import type { SolutionNavLink, FaqCategoryInput } from "@/lib/solution-types";
 import type { LandingSectionHeaderData } from "@/lib/landing-section-defaults";
 import type { HeroData } from "@/components/public/HeroSection";
@@ -189,7 +190,11 @@ export default async function PublicHomePage() {
     }
 
     const headerMap = new Map(sectionHeaders.map((h) => [h.id, h]));
-    const typographyPresets = await getTypographyPresets();
+    const [typographyPresets, quizResultsSetting] = await Promise.all([
+        getTypographyPresets(),
+        prisma.setting.findUnique({ where: { key: "quiz_results_config" } }).catch(() => null),
+    ]);
+    const quizResults = parseQuizResultsConfig(quizResultsSetting?.value);
     const faqItems = globalFaqs.flatMap((category) =>
         (category.items || []).map((item) => ({
             question: item.questionEn,
@@ -223,7 +228,7 @@ export default async function PublicHomePage() {
             <InsightEditorialSection posts={posts} />
 
             {/* Section 5: Solution Finder */}
-            <SolutionFinderSection questions={quizQuestions} header={headerMap.get("quiz")} typographyPresets={typographyPresets} />
+            <SolutionFinderSection questions={quizQuestions} quizResults={quizResults} header={headerMap.get("quiz")} typographyPresets={typographyPresets} />
 
             {/* Section 6: Clients, Testimonials & CTA */}
             <section

@@ -24,6 +24,7 @@ import {
 } from "@/app/actions/solutions";
 import { uploadImage } from "@/app/actions/upload";
 import { ProductLivePreview } from "@/components/dashboard/product-live-preview";
+import { SolutionPageLivePreview } from "@/components/dashboard/solution-page-live-preview";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import { CollapsibleSection, SectionBulkControls } from "@/components/dashboard/collapsible-section";
 import { FontPresetSelect } from "@/components/dashboard/font-preset-select";
@@ -35,6 +36,7 @@ import {
   type SolutionBenefitInput,
   type SolutionFaqCategoryInput,
   type SolutionFilterInput,
+  type SolutionNavLink,
   type SolutionPageInput,
   type SolutionProductInput,
   type SolutionProductLocationInput,
@@ -165,6 +167,7 @@ export function SolutionPageManager({
   const [deletePending, setDeletePending] = useState(false);
   const [notice, setNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [expandedProductKeys, setExpandedProductKeys] = useState<Record<string, boolean>>({});
+  const [pageLivePreviewOpen, setPageLivePreviewOpen] = useState(true);
   const [livePreviewOpen, setLivePreviewOpen] = useState(false);
   const [previewProductIndex, setPreviewProductIndex] = useState(0);
   const [activePreviewSection, setActivePreviewSection] = useState<{ selector: string; label: string } | null>(null);
@@ -175,6 +178,22 @@ export function SolutionPageManager({
   const expandAllProductSections = () =>
     setOpenProductSections({ 1: true, 2: true, 3: true, 4: true, 5: true, 6: true });
   const collapseAllProductSections = () => setOpenProductSections({});
+
+  const solutionLinks = useMemo<SolutionNavLink[]>(
+    () =>
+      pages.map((item) => ({
+        slug: item.slug,
+        badgeText: item.badgeText,
+        navLabelEn: item.navLabelEn,
+        navLabelId: item.navLabelId,
+        products: item.products.map((p) => ({
+          slug: p.slug ?? null,
+          nameEn: p.nameEn,
+          nameId: p.nameId,
+        })),
+      })),
+    [pages],
+  );
 
   const getProductKey = (item: SolutionProductInput, index: number) => item.id ?? `product-${index}`;
   const toggleProductOpen = (key: string, index: number) => {
@@ -201,7 +220,15 @@ export function SolutionPageManager({
 
   const selectedIndex = pages.findIndex((page) => page.id === selectedId);
   const page = pages[selectedIndex];
+  const isTheBrain = page?.slug === "the-brain";
+  const visibleTabs = isTheBrain ? tabs.filter((tab) => tab.key !== "products") : tabs;
   const publicUrl = page ? `/solutions/${page.slug}` : "";
+
+  useEffect(() => {
+    if (isTheBrain && activeTab === "products") {
+      setActiveTab("general");
+    }
+  }, [isTheBrain, activeTab]);
 
   const updatePage = (updater: (current: SolutionPageInput) => SolutionPageInput) => {
     if (selectedIndex < 0) return;
@@ -317,6 +344,18 @@ export function SolutionPageManager({
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={handleCreate} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium hover:bg-white/10"><Plus className="h-4 w-4" /> Baru</button>
           <button type="button" onClick={handleDuplicate} disabled={saving} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium hover:bg-white/10"><Copy className="h-4 w-4" /> Duplikat</button>
+          <button
+            type="button"
+            onClick={() => setPageLivePreviewOpen((prev) => !prev)}
+            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${
+              pageLivePreviewOpen
+                ? "border-[#00b2be]/40 bg-[#00b2be]/15 text-[#00b2be] hover:bg-[#00b2be]/25"
+                : "border-white/10 bg-white/5 text-gray-200 hover:bg-white/10"
+            }`}
+          >
+            {pageLivePreviewOpen ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {pageLivePreviewOpen ? "Tutup Live Preview" : "Live Preview"}
+          </button>
           <a href={`${publicUrl}?preview=1`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium hover:bg-white/10"><ExternalLink className="h-4 w-4" /> Preview</a>
           <button type="button" onClick={handleSave} disabled={saving} className="inline-flex min-w-28 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-black disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Simpan</button>
         </div>
@@ -338,7 +377,7 @@ export function SolutionPageManager({
         </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[260px_minmax(0,1fr)]">
+      <div className={`grid gap-6 ${pageLivePreviewOpen && activeTab !== "products" ? "xl:grid-cols-[220px_minmax(0,1fr)]" : "xl:grid-cols-[260px_minmax(0,1fr)]"}`}>
         <aside className="h-fit rounded-2xl border border-white/10 bg-zinc-900 p-3">
           <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Halaman</p>
           <div className="space-y-1">
@@ -353,10 +392,13 @@ export function SolutionPageManager({
 
         <div className="min-w-0 space-y-5">
           <nav className="flex gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-zinc-900 p-2">
-            {tabs.map((tab) => (
+            {visibleTabs.map((tab) => (
               <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)} className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition ${activeTab === tab.key ? "bg-brand text-black" : "text-gray-400 hover:bg-white/5 hover:text-white"}`}>{tab.label}</button>
             ))}
           </nav>
+
+          <div className={pageLivePreviewOpen && activeTab !== "products" ? "grid gap-6 xl:grid-cols-[minmax(380px,0.95fr)_minmax(0,1.05fr)] items-start" : ""}>
+            <div className="min-w-0 space-y-5">
 
           {activeTab === "general" && (
             <Panel title="General & SEO" description="Identitas halaman, status publikasi, dan metadata mesin pencari.">
@@ -422,7 +464,7 @@ export function SolutionPageManager({
             </Panel>
           )}
 
-          {activeTab === "products" && (
+          {!isTheBrain && activeTab === "products" && (
             <div className="space-y-5">
               <Panel title="Product Section">
                 <FieldPair label="Judul Section" valueEn={page.productsTitleEn} valueId={page.productsTitleId} onChangeEn={(value) => setField("productsTitleEn", value)} onChangeId={(value) => setField("productsTitleId", value)} />
@@ -534,10 +576,22 @@ export function SolutionPageManager({
             </Panel>
           )}
 
+            </div>
+
+            {pageLivePreviewOpen && activeTab !== "products" && (
+              <SolutionPageLivePreview
+                page={page}
+                solutionLinks={solutionLinks}
+                typographyPresets={typographyPresets}
+                activeTab={activeTab}
+              />
+            )}
+          </div>
+
         </div>
       </div>
 
-      {activeTab === "products" && (
+      {!isTheBrain && activeTab === "products" && (
         <section className="w-full">
               <div className={livePreviewOpen && page.products.length > 0 ? "grid gap-6 xl:grid-cols-[minmax(440px,0.9fr)_minmax(0,1.1fr)] items-start" : ""}>
               <Panel title="Products / Inventory" description={`Filter tersedia: ${availableFilterKeys || "belum ada"}`}>
@@ -842,7 +896,7 @@ export function SolutionPageManager({
                             <FieldPair label="Primary CTA Label" valueEn={item.heroPrimaryCtaLabelEn ?? ""} valueId={item.heroPrimaryCtaLabelId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroPrimaryCtaLabelEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroPrimaryCtaLabelId: value } : entry))} />
                             <TextField label="Primary CTA URL" value={item.heroPrimaryCtaHref ?? "#contact"} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroPrimaryCtaHref: value } : entry))} />
                             <FieldPair label="Secondary CTA Label" valueEn={item.heroSecondaryCtaLabelEn ?? ""} valueId={item.heroSecondaryCtaLabelId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroSecondaryCtaLabelEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroSecondaryCtaLabelId: value } : entry))} />
-                            <TextField label="Secondary CTA URL" value={item.heroSecondaryCtaHref ?? "#guides"} onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroSecondaryCtaHref: value } : entry))} />
+                            <TextField label="Secondary CTA URL" value={item.heroSecondaryCtaHref ?? "#showcase"} hint="Target section valid: #showcase, #works, #guides, #faq, #contact" onChange={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroSecondaryCtaHref: value } : entry))} />
                           </CollapsibleSection>
 
                           {/* SECTION 2: PREVIEW / INTERACTIVE SHOWCASE */}
@@ -852,7 +906,7 @@ export function SolutionPageManager({
                             isOpen={Boolean(openProductSections[2])}
                             isActive={activePreviewSection?.label.startsWith("2.")}
                             onToggle={() => toggleProductSection(2)}
-                            onFocusSection={() => focusPreviewSection(index, ".moled-interactive-section", "2. Preview / Showcase")}
+                            onFocusSection={() => focusPreviewSection(index, "#showcase", "2. Preview / Showcase")}
                           >
                             <FieldPair label="Showcase Title" valueEn={item.showcaseTitleEn ?? ""} valueId={item.showcaseTitleId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseTitleEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseTitleId: value } : entry))} />
                             <FieldPair multiline label="Showcase Subtitle" valueEn={item.showcaseDescriptionEn ?? ""} valueId={item.showcaseDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, showcaseDescriptionId: value } : entry))} />

@@ -258,6 +258,7 @@ export async function updateLandingQuiz(
             labelId: string;
             subEn: string;
             subId: string;
+            targetSolution?: string | null;
         }>;
     }>
 ) {
@@ -285,6 +286,7 @@ export async function updateLandingQuiz(
                         labelId: o.labelId || "",
                         subEn: o.subEn || "",
                         subId: o.subId || "",
+                        targetSolution: o.targetSolution || null,
                         order: j,
                     },
                 });
@@ -295,6 +297,23 @@ export async function updateLandingQuiz(
         return { success: true };
     } catch (error: any) {
         console.error("Failed to update Landing Quiz:", error);
+        return { success: false, error: error.message };
+    }
+}
+
+export async function updateQuizResultsConfig(resultsJson: string) {
+    await requireDashboardUser();
+    try {
+        await prisma.setting.upsert({
+            where: { key: "quiz_results_config" },
+            update: { value: resultsJson },
+            create: { key: "quiz_results_config", value: resultsJson },
+        });
+        revalidatePath("/");
+        revalidatePath("/dashboard/landing");
+        return { success: true };
+    } catch (error: any) {
+        console.error("Failed to update Quiz Results Config:", error);
         return { success: false, error: error.message };
     }
 }

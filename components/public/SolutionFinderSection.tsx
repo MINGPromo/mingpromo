@@ -7,6 +7,13 @@ import {
     type LandingSectionHeaderData,
 } from "@/lib/landing-section-defaults";
 import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
+import { submitQuizLead } from "@/app/actions/contact";
+import {
+    DEFAULT_QUIZ_RESULTS,
+    SOLUTION_RESULT_KEYS,
+    type QuizResultsConfigMap,
+    type SolutionResultKey,
+} from "@/lib/quiz-results-defaults";
 
 export interface QuizOptionItem {
     id?: string;
@@ -15,6 +22,7 @@ export interface QuizOptionItem {
     labelId: string;
     subEn: string;
     subId: string;
+    targetSolution?: string | null;
 }
 
 export interface QuizQuestionItem {
@@ -79,11 +87,13 @@ const QUESTIONS: QuizQuestionItem[] = [
 
 export function SolutionFinderSection({
     questions,
+    quizResults,
     header,
     forcedLang,
     typographyPresets = [],
 }: {
     questions?: QuizQuestionItem[];
+    quizResults?: QuizResultsConfigMap;
     header?: LandingSectionHeaderData | null;
     forcedLang?: "en" | "id";
     typographyPresets?: TypographyPresetItem[];
@@ -97,18 +107,21 @@ export function SolutionFinderSection({
     };
     const activeQuestions = questions && questions.length > 0 ? questions : QUESTIONS;
     const [step, setStep] = useState(0);
-    const [answers, setAnswers] = useState<Record<number, string>>({ 0: "launch" });
+    const [answers, setAnswers] = useState<Record<number, string>>({
+        0: activeQuestions[0]?.options?.[0]?.val ?? "launch",
+    });
     const [contact, setContact] = useState("");
     const [contactError, setContactError] = useState(false);
     const contactInputRef = useRef<HTMLInputElement>(null);
     const [showResult, setShowResult] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleSelectOption = (val: string) => {
         setAnswers((prev) => ({ ...prev, [step]: val }));
     };
 
-    const handleNext = () => {
-        if (!contact.trim()) {
+    const handleNext = async () => {
+        if (!contact.trim() || contact.trim().length < 4) {
             setContactError(true);
             contactInputRef.current?.focus();
             return;
@@ -117,7 +130,30 @@ export function SolutionFinderSection({
         if (step < activeQuestions.length - 1) {
             setStep(step + 1);
         } else {
-            setShowResult(true);
+            if (isSubmitting) return;
+            setIsSubmitting(true);
+            try {
+                const answersSummary = activeQuestions
+                    .map((q, idx) => {
+                        const chosen = q.options.find((opt) => opt.val === answers[idx]);
+                        const qLabel = q.titleEn;
+                        const aLabel = chosen ? chosen.labelEn : answers[idx] || "-";
+                        return `${idx + 1}. ${qLabel}: ${aLabel}`;
+                    })
+                    .join("\n");
+
+                await submitQuizLead({
+                    contact: contact.trim(),
+                    recommendedSolution: result.badge,
+                    recommendedFormat: result.formatEn,
+                    answersSummary,
+                });
+            } catch (err) {
+                console.error("Failed to submit quiz lead:", err);
+            } finally {
+                setIsSubmitting(false);
+                setShowResult(true);
+            }
         }
     };
 
@@ -138,90 +174,27 @@ export function SolutionFinderSection({
     const env = answers[2] || "mall";
     const format = answers[3] || "";
 
-    const SOLUTION_RESULTS = {
-        "the-inside": {
-            slug: "the-inside",
-            badge: "THE INSIDE",
-            imageUrl: "/assets/media/eco-the-inside.webp",
-            href: "/solutions/the-inside",
-            titleEn: "THE INSIDE: Premium Mall Inventory",
-            titleId: "THE INSIDE: Inventory Mall Premium",
-            descEn: "Suspended digital atriums, giant LED screens, and elevator wraps in Indonesia's top shopping malls capture high-intent audiences directly at the point of decision.",
-            descId: "Digital banner atrium gantung, giant LED, dan branding lift di pusat perbelanjaan terkemuka Indonesia menjangkau audiens tepat di titik pengambilan keputusan.",
-            roleEn: "Role: High-Impact Retail Dominance",
-            roleId: "Peran: Dominasi Ritel Berdampak Tinggi",
-            envEn: "Environment: Premier Shopping Malls",
-            envId: "Lingkungan: Pusat Perbelanjaan Premium",
-            formatEn: "Format: Atrium DOOH / Parapet LED",
-            formatId: "Format: DOOH Atrium / Parapet LED",
-        },
-        "the-roadside": {
-            slug: "the-roadside",
-            badge: "THE ROADSIDE",
-            imageUrl: "/assets/media/eco-the-roadside.webp",
-            href: "/solutions/the-roadside",
-            titleEn: "THE ROADSIDE: Roadside LED & Landmark Videotron",
-            titleId: "THE ROADSIDE: LED Jalan Protokol & Videotron Ikonik",
-            descEn: "High-visibility large format digital OOH positioned on prime commuter arteries and commercial corridors for continuous 24/7 city-wide impact.",
-            descId: "Layar digital LED format besar di jalan protokol strategis dan koridor komersial utama dengan jangkauan impresi masif tanpa henti 24/7.",
-            roleEn: "Role: Continuous Mass Reach",
-            roleId: "Peran: Jangkauan Massal 24/7",
-            envEn: "Environment: Prime Commuter Roads",
-            envId: "Lingkungan: Jalan Protokol Utama",
-            formatEn: "Format: Landmark DOOH / Static",
-            formatId: "Format: Billboard & Videotron",
-        },
-        "the-movement": {
-            slug: "the-movement",
-            badge: "THE MOVEMENT",
-            imageUrl: "/assets/media/eco-the-movement.webp",
-            href: "/solutions/the-movement",
-            titleEn: "THE MOVEMENT: Mobile LED & Dynamic Fleet",
-            titleId: "THE MOVEMENT: Mobile LED & Armada Dinamis",
-            descEn: "A roaming digital LED and experiential truck medium designed for dynamic city-wide reach, flexible route scheduling, and high-impact product launches.",
-            descId: "Media LED keliling dan armada truk interaktif fleksibel yang menjangkau seluruh penjuru kota secara masif, sangat ideal untuk momentum peluncuran produk baru.",
-            roleEn: "Role: Dynamic City Fleet",
-            roleId: "Peran: Armada Kota Bergerak",
-            envEn: "Environment: Multi-Route Urban",
-            envId: "Lingkungan: Rute Urban Tersebar",
-            formatEn: "Format: High-Impact Mobile LED",
-            formatId: "Format: Layar Digital Bergerak",
-        },
-        "the-experience": {
-            slug: "the-experience",
-            badge: "THE EXPERIENCE",
-            imageUrl: "/assets/media/eco-the-experience.webp",
-            href: "/solutions/the-experience",
-            titleEn: "THE EXPERIENCE: Experiential & Brand Activation",
-            titleId: "THE EXPERIENCE: Aktivasi & Pengalaman Brand",
-            descEn: "Interactive pop-up showcases, mobile stages, and immersive consumer encounters that turn public spaces into memorable hands-on brand hubs.",
-            descId: "Showroom pop-up interaktif, panggung mobile, dan aktivasi konsumen langsung yang mengubah ruang publik menjadi pengalaman brand yang berkesan.",
-            roleEn: "Role: Direct Consumer Engagement",
-            roleId: "Peran: Interaksi Konsumen Langsung",
-            envEn: "Environment: Plazas, Events & Malls",
-            envId: "Lingkungan: Plaza, Event & Mall",
-            formatEn: "Format: Pop-Up & Mobile Stage",
-            formatId: "Format: Pop-Up & Panggung Mobile",
-        },
-        "the-brain": {
-            slug: "the-brain",
-            badge: "THE BRAIN",
-            imageUrl: "/assets/media/eco-the-brain.webp",
-            href: "/solutions/the-brain",
-            titleEn: "THE BRAIN: Data-Driven OOH & Attribution",
-            titleId: "THE BRAIN: Pengukuran & Atribusi OOH Berbasis Data",
-            descEn: "Audience intelligence, traffic analytics, and mobile retargeting connecting real-world DOOH exposure with measurable digital campaign attribution.",
-            descId: "Analitik audiens, pengukuran impresi lalu lintas, dan retargeting seluler yang menghubungkan paparan DOOH dengan atribusi kampanye terukur.",
-            roleEn: "Role: Audience Intelligence & ROI",
-            roleId: "Peran: Analitik Audiens & ROI",
-            envEn: "Environment: Transit & Urban Corridors",
-            envId: "Lingkungan: Koridor Transit & Perkotaan",
-            formatEn: "Format: Programmatic & Attribution",
-            formatId: "Format: Programmatic & Atribusi",
-        },
-    } as const;
+    const SOLUTION_RESULTS = quizResults ?? DEFAULT_QUIZ_RESULTS;
 
-    let selectedKey: keyof typeof SOLUTION_RESULTS = "the-inside";
+    const scores: Record<SolutionResultKey, number> = {
+        "the-inside": 0,
+        "the-roadside": 0,
+        "the-movement": 0,
+        "the-experience": 0,
+        "the-brain": 0,
+    };
+    let hasExplicitTargets = false;
+    activeQuestions.forEach((q, idx) => {
+        const selectedVal = answers[idx];
+        if (!selectedVal) return;
+        const opt = q.options.find((o) => o.val === selectedVal);
+        if (opt?.targetSolution && SOLUTION_RESULT_KEYS.includes(opt.targetSolution as SolutionResultKey)) {
+            scores[opt.targetSolution as SolutionResultKey] += 1;
+            hasExplicitTargets = true;
+        }
+    });
+
+    let selectedKey: SolutionResultKey = "the-inside";
     if (format === "activation_full" || objective === "activation" || moment === "event") {
         selectedKey = "the-experience";
     } else if (format === "mobile_exp" || env === "mobile" || moment === "launch") {
@@ -230,6 +203,18 @@ export function SolutionFinderSection({
         selectedKey = "the-roadside";
     } else if (env === "transit" || (objective === "reach" && format === "dooh")) {
         selectedKey = "the-brain";
+    }
+
+    if (hasExplicitTargets) {
+        let bestKey = selectedKey;
+        let bestScore = scores[selectedKey];
+        for (const key of SOLUTION_RESULT_KEYS) {
+            if (scores[key] > bestScore) {
+                bestScore = scores[key];
+                bestKey = key;
+            }
+        }
+        selectedKey = bestKey;
     }
 
     const result = SOLUTION_RESULTS[selectedKey];
@@ -346,6 +331,8 @@ export function SolutionFinderSection({
                                 <div className="home-finder-controls">
                                     <div className="finder-contact-wrap">
                                         <input
+                                            id="finderContactInput"
+                                            name="contact"
                                             ref={contactInputRef}
                                             type="text"
                                             required
@@ -363,16 +350,18 @@ export function SolutionFinderSection({
                                                 }
                                             }}
                                         />
-                                        <p
-                                            className={`finder-contact-hint ${contactError ? "is-error" : ""}`}
-                                            role={contactError ? "alert" : undefined}
-                                        >
-                                            <span className="finder-asterisk">*</span>{" "}
-                                            {t(
-                                                "Please fill in your email / phone number first",
-                                                "Harap isi email / no. HP terlebih dahulu"
-                                            )}
-                                        </p>
+                                        {(!contact.trim() || contactError) && (
+                                            <p
+                                                className={`finder-contact-hint ${contactError ? "is-error" : ""}`}
+                                                role={contactError ? "alert" : undefined}
+                                            >
+                                                <span className="finder-asterisk">*</span>{" "}
+                                                {t(
+                                                    "Please fill in your email / phone number first",
+                                                    "Harap isi email / no. HP terlebih dahulu"
+                                                )}
+                                            </p>
+                                        )}
                                     </div>
                                     <div className="finder-nav-actions">
                                         {step > 0 && (
@@ -384,11 +373,13 @@ export function SolutionFinderSection({
                                             type="button"
                                             className="btn-finder-next"
                                             onClick={handleNext}
-                                            disabled={!answers[step]}
+                                            disabled={!answers[step] || isSubmitting}
                                         >
-                                            {step === activeQuestions.length - 1
-                                                ? t("See Recommendation →", "Lihat Rekomendasi →")
-                                                : t("Next →", "Lanjut →")}
+                                            {isSubmitting
+                                                ? t("Saving...", "Menyimpan...")
+                                                : step === activeQuestions.length - 1
+                                                    ? t("See Recommendation →", "Lihat Rekomendasi →")
+                                                    : t("Next →", "Lanjut →")}
                                         </button>
                                     </div>
                                 </div>

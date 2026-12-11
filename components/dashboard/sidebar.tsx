@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Settings, Layers, Star, Users, LogOut, FileText, UserCog, Image as ImageIcon, Home, Compass, HelpCircle, Briefcase, Sparkles, Mail, Type, MonitorPlay, Info } from "lucide-react";
+import { LayoutDashboard, Settings, Layers, Star, Users, LogOut, FileText, UserCog, Image as ImageIcon, Home, Compass, HelpCircle, Briefcase, Sparkles, Mail, Type, MonitorPlay, Info, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/actions/auth";
 
@@ -15,6 +15,7 @@ const menuItems = [
     { name: "Case Studies", href: "/dashboard/case-studies", icon: Briefcase },
     { name: "Insight Overview", href: "/dashboard/insight-overview", icon: Sparkles },
     { name: "Contact Us", href: "/dashboard/contact", icon: Mail },
+    { name: "Inquiry Leads", href: "/dashboard/leads", icon: Inbox },
     { name: "FAQ Manager", href: "/dashboard/faq", icon: HelpCircle },
     { name: "Media Library", href: "/dashboard/media", icon: ImageIcon },
     { name: "Services", href: "/dashboard/services", icon: Layers },

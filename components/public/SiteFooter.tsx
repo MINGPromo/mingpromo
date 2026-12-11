@@ -115,6 +115,9 @@ export function SiteFooter({ solutionLinks, footerLinks }: { solutionLinks?: Sol
                         <div className="footer-nav-col footer-col">
                             <h4>{t("RESOURCES", "SUMBER DAYA")}</h4>
                             <ul>
+                                <li><Link href={localizePath("/our-client")} className="footer-nav-link footer-link">{t("OUR CLIENT", "KLIEN KAMI")}</Link></li>
+                                <li><Link href={localizePath("/about")} className="footer-nav-link footer-link">{t("ABOUT US", "TENTANG KAMI")}</Link></li>
+                                <li><Link href={localizePath("/blog")} className="footer-nav-link footer-link">{t("INSIGHT", "WAWASAN")}</Link></li>
                                 <li><Link href={localizePath("/contact")} className="footer-nav-link footer-link">{t("CONTACT US", "HUBUNGI KAMI")}</Link></li>
                                 <li><Link href={localizePath("/#faq")} className="footer-nav-link footer-link">{t("FAQ", "TANYA JAWAB")}</Link></li>
                                 {footerLinks?.careerUrl && <li><Link href={localizePath(footerLinks.careerUrl)} className="footer-nav-link footer-link">{t("CAREER", "KARIER")}</Link></li>}

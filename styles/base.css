@@ -243,3 +243,282 @@ body {
   margin-top: clamp(10px, 1.5vh, 14px);
 }
 
+
+/* ============================================================
+   PAGE NAVIGATION PROGRESS BAR & ROUTE SKELETON (DESKTOP + MOBILE)
+   ============================================================ */
+
+.ming-nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 10050;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.ming-nav-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #00b2be 0%, #2dd4bf 55%, #ffcf00 100%);
+  box-shadow: 0 0 10px rgba(0, 178, 190, 0.55), 0 0 4px rgba(255, 207, 0, 0.45);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.ming-nav-progress--after-skeleton {
+  opacity: 0;
+  animation: mingProgressFadeIn 0.18s ease-out 0.12s forwards;
+}
+
+.ming-nav-progress-bar--auto {
+  transform: scaleX(0.08);
+  animation: mingProgressAutoFill 2.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+}
+
+@keyframes mingProgressFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mingProgressAutoFill {
+  0% {
+    transform: scaleX(0.08);
+  }
+  45% {
+    transform: scaleX(0.65);
+  }
+  100% {
+    transform: scaleX(0.92);
+  }
+}
+
+@media (max-width: 640px) {
+  .ming-nav-progress {
+    height: 3.5px;
+  }
+}
+
+.ming-route-skeleton {
+  min-height: 100dvh;
+  background: #ffffff;
+  padding: 20px clamp(16px, 4vw, 48px) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vh, 32px);
+}
+
+.ming-route-skeleton--overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  overflow-y: auto;
+  opacity: 1;
+  transition: opacity 0.18s ease-out;
+}
+
+.ming-route-skeleton--overlay.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ming-sk-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.ming-sk-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  animation: mingSkeletonShimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes mingSkeletonShimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.ming-sk-nav {
+  width: min(1180px, 100%);
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ming-sk-logo {
+  width: 112px;
+  height: 28px;
+  border-radius: 9999px;
+}
+
+.ming-sk-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ming-sk-nav-link {
+  width: 72px;
+  height: 14px;
+  border-radius: 9999px;
+}
+
+.ming-sk-nav-cta {
+  width: 110px;
+  height: 36px;
+  border-radius: 9999px;
+}
+
+.ming-sk-hero {
+  width: min(1180px, 100%);
+  min-height: clamp(240px, 36vh, 380px);
+  margin: 0 auto;
+  border-radius: 28px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: clamp(24px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ming-sk-pill {
+  width: 128px;
+  height: 26px;
+  border-radius: 9999px;
+}
+
+.ming-sk-title {
+  width: min(560px, 90%);
+  height: clamp(28px, 4vw, 44px);
+  border-radius: 12px;
+}
+
+.ming-sk-subtitle {
+  width: min(440px, 78%);
+  height: 16px;
+  border-radius: 8px;
+}
+
+.ming-sk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.ming-sk-btn {
+  width: 144px;
+  height: 42px;
+  border-radius: 9999px;
+}
+
+.ming-sk-grid {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ming-sk-card {
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ming-sk-card-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+}
+
+.ming-sk-card-line {
+  width: 82%;
+  height: 16px;
+  border-radius: 8px;
+}
+
+.ming-sk-card-line.short {
+  width: 56%;
+  height: 13px;
+}
+
+@media (max-width: 1024px) {
+  .ming-sk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .ming-route-skeleton {
+    padding: 14px 16px 48px;
+    gap: 16px;
+  }
+
+  .ming-sk-nav {
+    height: 56px;
+    padding: 0 16px;
+  }
+
+  .ming-sk-nav-links {
+    display: none;
+  }
+
+  .ming-sk-nav-cta {
+    width: 40px;
+    height: 32px;
+  }
+
+  .ming-sk-hero {
+    min-height: 220px;
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  .ming-sk-btn {
+    width: 100%;
+    max-width: 220px;
+    height: 38px;
+  }
+
+  .ming-sk-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ming-sk-shimmer::after {
+    animation: none;
+  }
+}

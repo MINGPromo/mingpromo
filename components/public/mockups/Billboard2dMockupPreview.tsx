@@ -128,7 +128,7 @@ export function Billboard2dMockupPreview({
       video.loop = true;
       video.muted = true;
       video.playsInline = true;
-      video.play().catch(() => {});
+      video.play().catch(() => { });
       adVideoRef.current = video;
       adImgRef.current = null;
       setMediaType("video");
@@ -235,9 +235,9 @@ export function Billboard2dMockupPreview({
       }
 
       if (scanlines) {
-        offCtx.fillStyle = "rgba(0, 0, 0, 0.24)";
-        for (let y = 0; y < oh; y += 5) offCtx.fillRect(0, y, ow, 1);
-        for (let x = 0; x < ow; x += 5) offCtx.fillRect(x, 0, 1, oh);
+        offCtx.fillStyle = "rgba(0, 0, 0, 0.065)";
+        for (let y = 0; y < oh; y += 6) offCtx.fillRect(0, y, ow, 1);
+        for (let x = 0; x < ow; x += 6) offCtx.fillRect(x, 0, 1, oh);
       }
 
       const pxCorners = corners.map((pt) => ({
@@ -304,15 +304,11 @@ export function Billboard2dMockupPreview({
   };
 
   return (
-    <div className="w-full rounded-2xl border border-slate-200 bg-slate-950 text-white overflow-hidden shadow-xl">
+    <div className="ming-mockup-card">
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/90 px-4 py-3">
-        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
-          <ShieldCheck className="h-4 w-4" />
-          <span>{t("100% Private in Browser — Files stay on your device", "100% Privat di Browser — File tidak diunggah ke server")}</span>
-        </div>
+      <div className="ming-mockup-toolbar">
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="ming-mockup-actions">
           <input
             ref={fileInputRef}
             type="file"
@@ -323,18 +319,18 @@ export function Billboard2dMockupPreview({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#00b2be] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#009aa6] transition-colors"
+            className="ming-mockup-btn ming-mockup-btn--upload"
           >
-            <Upload className="h-3.5 w-3.5" />
-            {t("Upload Ad Image / Video", "Upload Gambar / Video Iklan")}
+            <Upload className="h-3.5 w-3.5 shrink-0" />
+            <span>{t("Upload Ad Image / Video", "Upload Gambar / Video Iklan")}</span>
           </button>
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#fccd03] px-3.5 py-2 text-xs font-bold text-slate-900 hover:bg-[#e5b900] transition-colors"
+            className="ming-mockup-btn ming-mockup-btn--download"
           >
-            <Download className="h-3.5 w-3.5" />
-            {t("Download PNG", "Unduh PNG")}
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            <span>{t("Download PNG", "Unduh PNG")}</span>
           </button>
         </div>
       </div>
@@ -358,22 +354,22 @@ export function Billboard2dMockupPreview({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-black"
+            className="ming-mockup-drop-badge"
           >
-            <ImagePlus className="h-3.5 w-3.5 text-[#fccd03]" />
-            {t("Drop or click to test your artwork", "Tarik atau klik untuk uji materi iklan")}
+            <ImagePlus className="h-3.5 w-3.5 shrink-0 text-[#fccd03]" />
+            <span>{t("Drop or click to test your artwork", "Tarik atau klik untuk uji materi iklan")}</span>
           </button>
         )}
       </div>
 
       {/* Controls Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 border-t border-white/10 bg-slate-900/90 px-4 py-3 text-xs">
-        <label className="space-y-1">
-          <span className="text-slate-400">Fit Mode</span>
+      <div className="ming-mockup-controls">
+        <label className="ming-mockup-control">
+          <span className="ming-mockup-control-label">Fit Mode</span>
           <select
             value={fitMode}
             onChange={(e) => setFitMode(e.target.value as "cover" | "contain" | "stretch")}
-            className="w-full rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-white"
+            className="ming-mockup-select"
           >
             <option value="cover">Cover (Fill)</option>
             <option value="contain">Contain (Fit)</option>
@@ -381,51 +377,60 @@ export function Billboard2dMockupPreview({
           </select>
         </label>
 
-        <label className="space-y-1">
-          <span className="text-slate-400">Zoom ({zoom}%)</span>
+        <label className="ming-mockup-control">
+          <span className="ming-mockup-control-head">
+            <span className="ming-mockup-control-label">Zoom</span>
+            <span className="ming-mockup-control-val">{zoom}%</span>
+          </span>
           <input
             type="range"
             min={50}
             max={200}
             value={zoom}
             onChange={(e) => setZoom(Number(e.target.value))}
-            className="w-full accent-[#00b2be]"
+            className="ming-mockup-range"
           />
         </label>
 
-        <label className="space-y-1">
-          <span className="text-slate-400">Pan X ({panX}%)</span>
+        <label className="ming-mockup-control">
+          <span className="ming-mockup-control-head">
+            <span className="ming-mockup-control-label">Pan X</span>
+            <span className="ming-mockup-control-val">{panX}%</span>
+          </span>
           <input
             type="range"
             min={-50}
             max={50}
             value={panX}
             onChange={(e) => setPanX(Number(e.target.value))}
-            className="w-full accent-[#00b2be]"
+            className="ming-mockup-range"
           />
         </label>
 
-        <label className="space-y-1">
-          <span className="text-slate-400">Pan Y ({panY}%)</span>
+        <label className="ming-mockup-control">
+          <span className="ming-mockup-control-head">
+            <span className="ming-mockup-control-label">Pan Y</span>
+            <span className="ming-mockup-control-val">{panY}%</span>
+          </span>
           <input
             type="range"
             min={-50}
             max={50}
             value={panY}
             onChange={(e) => setPanY(Number(e.target.value))}
-            className="w-full accent-[#00b2be]"
+            className="ming-mockup-range"
           />
         </label>
 
-        <div className="flex items-end justify-between gap-2">
-          <label className="inline-flex items-center gap-1.5 cursor-pointer py-1.5">
+        <div className="ming-mockup-footer-actions">
+          <label className="ming-mockup-checkbox">
             <input
               type="checkbox"
               checked={scanlines}
               onChange={(e) => setScanlines(e.target.checked)}
               className="accent-[#00b2be]"
             />
-            <Sparkles className="h-3.5 w-3.5 text-[#fccd03]" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#fccd03]" />
             <span>LED Grid</span>
           </label>
           <button
@@ -435,9 +440,10 @@ export function Billboard2dMockupPreview({
               setPanX(0);
               setPanY(0);
             }}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-slate-300 hover:bg-white/5"
+            className="ming-mockup-reset-btn"
           >
-            <RotateCcw className="h-3 w-3" /> Reset
+            <RotateCcw className="h-3 w-3 shrink-0" />
+            <span>Reset</span>
           </button>
         </div>
       </div>

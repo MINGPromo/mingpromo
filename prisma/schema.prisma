@@ -583,15 +583,16 @@ model LandingQuizQuestion {
 }
 
 model LandingQuizOption {
-  id         String              @id @default(cuid())
-  questionId String
-  question   LandingQuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  val        String
-  labelEn    String
-  labelId    String
-  subEn      String
-  subId      String
-  order      Int                 @default(0)
+  id             String              @id @default(cuid())
+  questionId     String
+  question       LandingQuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  val            String
+  labelEn        String
+  labelId        String
+  subEn          String
+  subId          String
+  targetSolution String?
+  order          Int                 @default(0)
 
   @@index([questionId])
 }

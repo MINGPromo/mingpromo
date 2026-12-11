@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { headers } from "next/headers";
 import "@/styles/base.css";
 import "@/styles/header.css";
@@ -8,6 +8,7 @@ import "@/styles/pages/landing-hero.css";
 import "@/styles/pages/solution-page.css";
 import { LanguageProvider } from "@/components/public/LanguageContext";
 import { CinematicIntro } from "@/components/public/CinematicIntro";
+import { RouteTransitionSkeleton } from "@/components/public/RouteTransitionSkeleton";
 
 const INTRO_PREPAINT_SCRIPT = `
 (function() {
@@ -38,6 +39,9 @@ export default async function PublicLayout({
     return (
         <LanguageProvider initialLocale={initialLocale}>
             <script dangerouslySetInnerHTML={{ __html: INTRO_PREPAINT_SCRIPT }} />
+            <Suspense fallback={null}>
+                <RouteTransitionSkeleton />
+            </Suspense>
             <CinematicIntro />
             {children}
         </LanguageProvider>

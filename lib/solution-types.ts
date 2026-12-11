@@ -331,7 +331,7 @@ export function createDefaultProductTemplate(page: SolutionPageInput): SolutionP
     heroPrimaryCtaHref: "#contact",
     heroSecondaryCtaLabelEn: "View Specs",
     heroSecondaryCtaLabelId: "Lihat Spesifikasi",
-    heroSecondaryCtaHref: "#guides",
+    heroSecondaryCtaHref: "#showcase",
     valueBarTextEn:
       "Not sure which setup fits your goal and budget? Tell us your target cities and dates. We'll recommend the most efficient plan.",
     valueBarTextId:

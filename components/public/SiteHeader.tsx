@@ -30,6 +30,8 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
     const [expandedCategorySlug, setExpandedCategorySlug] = useState<string | null>(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const headerRef = useRef<HTMLElement>(null);
+    const mobileOurSolutionBtnRef = useRef<HTMLButtonElement>(null);
+    const mobileSolutionsBackBtnRef = useRef<HTMLButtonElement>(null);
     const links = solutionLinks && solutionLinks.length > 0 ? solutionLinks : fallbackSolutions;
     const hasPublishedLinks = Boolean(solutionLinks?.length);
 
@@ -211,9 +213,9 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
 
                         {/* Mobile Hamburger Toggle */}
                         <button
-                            className="mobile-toggle"
+                            className={`mobile-toggle${mobileOpen ? " is-open" : ""}`}
                             id="mobileToggle"
-                            aria-label="Open menu"
+                            aria-label={mobileOpen ? "Close menu" : "Open menu"}
                             aria-expanded={mobileOpen}
                             onClick={() => {
                                 if (mobileOpen) closeMobileDrawer();
@@ -241,15 +243,21 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                         }}
                     >
                         {/* Panel 1: Main Menu */}
-                        <div className="mobile-drawer-panel" aria-hidden={mobileMenuView !== "main"}>
+                        <div className="mobile-drawer-panel" aria-hidden={!mobileOpen || mobileMenuView !== "main"}>
                             <div className="mobile-main-links">
                                 <Link href={localizePath("/")} className="mobile-nav-link" onClick={closeMobileDrawer}>
                                     {t("Home", "Beranda")}
                                 </Link>
                                 <button
+                                    ref={mobileOurSolutionBtnRef}
                                     type="button"
                                     className="mobile-nav-trigger"
-                                    onClick={() => setMobileMenuView("solutions")}
+                                    onClick={() => {
+                                        setMobileMenuView("solutions");
+                                        requestAnimationFrame(() =>
+                                            mobileSolutionsBackBtnRef.current?.focus({ preventScroll: true })
+                                        );
+                                    }}
                                 >
                                     <span>{t("Our Solution", "Solusi Kami")}</span>
                                     <ChevronRight size={20} aria-hidden="true" />
@@ -295,14 +303,18 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                         </div>
 
                         {/* Panel 2: Our Solution Submenu */}
-                        <div className="mobile-drawer-panel" aria-hidden={mobileMenuView !== "solutions"}>
+                        <div className="mobile-drawer-panel" aria-hidden={!mobileOpen || mobileMenuView !== "solutions"}>
                             <div className="mobile-submenu-header">
                                 <button
+                                    ref={mobileSolutionsBackBtnRef}
                                     type="button"
                                     className="mobile-back-btn"
                                     onClick={() => {
                                         setMobileMenuView("main");
                                         setExpandedCategorySlug(null);
+                                        requestAnimationFrame(() =>
+                                            mobileOurSolutionBtnRef.current?.focus({ preventScroll: true })
+                                        );
                                     }}
                                 >
                                     <ChevronLeft size={18} aria-hidden="true" />

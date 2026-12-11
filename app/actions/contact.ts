@@ -98,6 +98,45 @@ export async function submitContactInquiry(payload: {
   return { success: true as const };
 }
 
+export async function submitQuizLead(payload: {
+  contact: string;
+  recommendedSolution: string;
+  recommendedFormat: string;
+  answersSummary: string;
+}) {
+  const contact = payload.contact.trim();
+  if (!contact || contact.length < 4) {
+    return {
+      success: false as const,
+      error: "Please enter a valid phone/WhatsApp number or email.",
+    };
+  }
+
+  const isEmail = contact.includes("@");
+
+  await prisma.contactInquiry.create({
+    data: {
+      email: isEmail ? contact : "-",
+      name: "OOH Mix Finder Lead",
+      whatsapp: isEmail ? "-" : contact,
+      company: "Landing Page Quiz",
+      interests: payload.recommendedSolution.trim() || "General",
+      preferredArea: "-",
+      campaignNeeds: [
+        `Recommendation: ${payload.recommendedSolution}`,
+        payload.recommendedFormat ? `Format: ${payload.recommendedFormat}` : "",
+        payload.answersSummary ? `\n${payload.answersSummary}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      status: "NEW",
+    },
+  });
+
+  revalidatePath("/dashboard/contact");
+  return { success: true as const };
+}
+
 export async function getContactInquiries() {
   await requireDashboardUser();
   return prisma.contactInquiry.findMany({

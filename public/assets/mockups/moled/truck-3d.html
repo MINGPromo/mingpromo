@@ -693,8 +693,37 @@
         box-sizing: border-box;
       }
       #btnUpload,
-      #btnDownload {
+      #btnToggleAdjust,
+      #screenTargetSelect,
+      #fitSelect,
+      .driving-toggle-box,
+      .speed-control-box {
         grid-column: 1 / -1;
+      }
+      #btnDownload,
+      #btnReset {
+        grid-column: span 1;
+        min-height: 42px;
+      }
+      .controls-group .toggle-label {
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        height: 100%;
+      }
+      .speed-control-box {
+        justify-content: space-between !important;
+        padding: 10px 12px;
+      }
+      .speed-control-box #sliderSpeed {
+        flex: 1 1 auto;
+        width: auto !important;
+        min-width: 0;
+      }
+      .speed-control-box #valSpeed {
+        min-width: 52px !important;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
       .adjust-grid {
         grid-template-columns: 1fr;
@@ -785,12 +814,12 @@
           <option value="stretch">Ukuran: Rentangkan (Stretch)</option>
         </select>
 
-        <label class="toggle-label" title="Animasikan roda berputar dan jalan bergerak">
+        <label class="toggle-label driving-toggle-box" title="Animasikan roda berputar dan jalan bergerak">
           <input type="checkbox" id="toggleDriving" checked>
           Truk Berjalan
         </label>
 
-        <div class="toggle-label" style="gap: 10px;" title="Atur kecepatan jalan semua truk dan mobil (0 - 90 km/h)">
+        <div class="toggle-label speed-control-box" style="gap: 10px;" title="Atur kecepatan jalan semua truk dan mobil (0 - 90 km/h)">
           <span>⚡ Kecepatan:</span>
           <input type="range" class="slider-input" id="sliderSpeed" min="0" max="90" step="1" value="45" style="width: 110px;">
           <span class="adjust-value" id="valSpeed" style="min-width: 56px; text-align: right;">45 km/h</span>

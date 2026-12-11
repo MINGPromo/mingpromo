@@ -71,6 +71,32 @@ export function LanguageProvider({
     );
 }
 
+export function PreviewLanguageProvider({
+    children,
+    locale,
+    onChangeLocale,
+}: {
+    children: React.ReactNode;
+    locale: Locale;
+    onChangeLocale?: (locale: Locale) => void;
+}) {
+    const t = (en: string, id?: string) => {
+        if (locale === "id" && id) return id;
+        return en;
+    };
+
+    const localizePath = (href: string) => localizeHref(href, locale);
+    const setLocale = (nextLocale: Locale) => {
+        onChangeLocale?.(nextLocale);
+    };
+
+    return (
+        <LanguageContext.Provider value={{ locale, setLocale, t, localizePath }}>
+            {children}
+        </LanguageContext.Provider>
+    );
+}
+
 export function useLanguage() {
     return useContext(LanguageContext);
 }

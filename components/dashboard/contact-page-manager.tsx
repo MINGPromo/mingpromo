@@ -4,14 +4,17 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
+  Download,
   ExternalLink,
   Eye,
   EyeOff,
   Image as ImageIcon,
   Inbox,
   Mail,
+  MessageCircle,
   Monitor,
   Phone,
+  RefreshCw,
   Save,
   Smartphone,
   Trash2,
@@ -54,6 +57,14 @@ interface ContactPageManagerProps {
   initialInquiries: ContactInquiryRecord[];
   solutions: ContactSolutionOption[];
   solutionLinks: SolutionNavLink[];
+  initialMode?: "editor" | "leads";
+}
+
+function formatWhatsappHref(raw: string): string | null {
+  const digits = raw.replace(/\D+/g, "");
+  if (digits.length < 6) return null;
+  const normalized = digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
+  return `https://wa.me/${normalized}`;
 }
 
 export function ContactPageManager({
@@ -61,12 +72,14 @@ export function ContactPageManager({
   initialInquiries,
   solutions,
   solutionLinks,
+  initialMode = "editor",
 }: ContactPageManagerProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [mode, setMode] = useState<"editor" | "leads">("editor");
+  const [mode, setMode] = useState<"editor" | "leads">(initialMode);
   const [form, setForm] = useState<ContactPageConfigInput>(initialConfig);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [sourceFilter, setSourceFilter] = useState<"ALL" | "QUIZ" | "FORM">("ALL");
 
   const [livePreviewOpen, setLivePreviewOpen] = useState(true);
   const [locale, setLocale] = useState<"en" | "id">("en");
@@ -157,9 +170,39 @@ export function ContactPageManager({
   };
 
   const filteredInquiries = useMemo(() => {
-    if (statusFilter === "ALL") return initialInquiries;
-    return initialInquiries.filter((inq) => inq.status === statusFilter);
-  }, [initialInquiries, statusFilter]);
+    return initialInquiries.filter((inq) => {
+      if (statusFilter !== "ALL" && inq.status !== statusFilter) return false;
+      const isQuiz = inq.company === "Landing Page Quiz";
+      if (sourceFilter === "QUIZ" && !isQuiz) return false;
+      if (sourceFilter === "FORM" && isQuiz) return false;
+      return true;
+    });
+  }, [initialInquiries, statusFilter, sourceFilter]);
+
+  const handleExportCsv = () => {
+    const headers = ["Date", "Source", "Status", "Name", "Company", "Email", "WhatsApp", "Area", "Interests", "Details"];
+    const escapeCsv = (val: string) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const rows = filteredInquiries.map((inq) => [
+      new Date(inq.createdAt).toISOString(),
+      inq.company === "Landing Page Quiz" ? "OOH Mix Quiz" : "Contact Form",
+      inq.status,
+      inq.name,
+      inq.company,
+      inq.email,
+      inq.whatsapp,
+      inq.preferredArea,
+      inq.interests,
+      inq.campaignNeeds,
+    ].map(escapeCsv).join(","));
+    const csv = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `ming-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const effectiveWidth = device === "desktop" ? `${100 / scale}%` : "390px";
 
@@ -636,21 +679,60 @@ export function ContactPageManager({
       {/* MODE 2: INQUIRY LEADS */}
       {mode === "leads" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900/80 p-4">
-            {["ALL", "NEW", "CONTACTED", "ARCHIVED"].map((status) => (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-zinc-900/80 p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {["ALL", "NEW", "CONTACTED", "ARCHIVED"].map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setStatusFilter(status)}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                    statusFilter === status
+                      ? "bg-[#00b2be] text-white"
+                      : "bg-black/40 text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+              <span className="mx-1 h-4 w-px bg-white/10" aria-hidden="true" />
+              {[
+                { key: "ALL" as const, label: "Semua Sumber" },
+                { key: "QUIZ" as const, label: "OOH Mix Quiz" },
+                { key: "FORM" as const, label: "Contact Form" },
+              ].map((src) => (
+                <button
+                  key={src.key}
+                  type="button"
+                  onClick={() => setSourceFilter(src.key)}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                    sourceFilter === src.key
+                      ? "bg-[#ffcf00] text-black"
+                      : "bg-black/40 text-zinc-400 hover:text-white"
+                  }`}
+                >
+                  {src.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
               <button
-                key={status}
                 type="button"
-                onClick={() => setStatusFilter(status)}
-                className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                  statusFilter === status
-                    ? "bg-[#00b2be] text-white"
-                    : "bg-black/40 text-zinc-400 hover:text-white"
-                }`}
+                onClick={() => router.refresh()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10"
               >
-                {status}
+                <RefreshCw className="h-3.5 w-3.5" /> Refresh
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={filteredInquiries.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#00b2be]/40 bg-[#00b2be]/15 px-3 py-1.5 text-xs font-semibold text-[#00b2be] hover:bg-[#00b2be] hover:text-white disabled:opacity-40"
+              >
+                <Download className="h-3.5 w-3.5" /> Export CSV
+              </button>
+            </div>
           </div>
 
           {filteredInquiries.length === 0 ? (
@@ -658,20 +740,34 @@ export function ContactPageManager({
               <Inbox className="mx-auto h-10 w-10 text-zinc-600 mb-3" />
               <p className="text-sm font-semibold text-white">Belum ada inquiry masuk</p>
               <p className="text-xs text-zinc-400 mt-1">
-                Pesan yang dikirim melalui form /contact akan otomatis tampil di sini.
+                Pesan dari form /contact dan OOH Mix Quiz di landing page akan otomatis tampil di sini.
               </p>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
-              {filteredInquiries.map((inq) => (
+              {filteredInquiries.map((inq) => {
+                const isQuiz = inq.company === "Landing Page Quiz";
+                const waHref = formatWhatsappHref(inq.whatsapp);
+                return (
                 <div
                   key={inq.id}
                   className="rounded-2xl border border-white/10 bg-zinc-900/90 p-5 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-base font-bold text-white">{inq.name}</h3>
-                      <p className="text-xs text-[#00b2be] font-semibold">{inq.company}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-bold text-white">{inq.name}</h3>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            isQuiz
+                              ? "bg-[#ffcf00]/20 text-[#ffcf00]"
+                              : "bg-[#00b2be]/20 text-[#00b2be]"
+                          }`}
+                        >
+                          {isQuiz ? "OOH Mix Quiz" : "Contact Form"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#00b2be] font-semibold mt-0.5">{inq.company}</p>
                     </div>
                     <select
                       value={inq.status}
@@ -696,30 +792,45 @@ export function ContactPageManager({
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
-                    <span className="rounded-full bg-[#00b2be]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#00b2be]">
-                      Area: {inq.preferredArea}
-                    </span>
+                    {inq.preferredArea && inq.preferredArea !== "-" && (
+                      <span className="rounded-full bg-[#00b2be]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#00b2be]">
+                        Area: {inq.preferredArea}
+                      </span>
+                    )}
                     <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-200">
                       {inq.interests}
                     </span>
                   </div>
 
-                  <p className="rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-zinc-300 leading-relaxed">
+                  <p className="whitespace-pre-line rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-zinc-300 leading-relaxed">
                     {inq.campaignNeeds}
                   </p>
 
                   <div className="flex items-center justify-between pt-1 text-[11px] text-zinc-500">
                     <span>{new Date(inq.createdAt).toLocaleString()}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteInquiry(inq.id)}
-                      className="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" /> Hapus
-                    </button>
+                    <div className="flex items-center gap-3">
+                      {waHref && (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:text-emerald-300"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" /> Chat WA
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteInquiry(inq.id)}
+                        className="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Hapus
+                      </button>
+                    </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Lock } from "lucide-react";
 import type { FaqCategoryInput, SolutionProductCaseStudyInput } from "@/lib/solution-types";
 import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 import { useLanguage } from "@/components/public/LanguageContext";
+import { BlurredInsightGateCard } from "@/components/public/solutions/BlurredInsightGateCard";
 
 type Translate = (english: string, indonesian: string) => string;
 
@@ -225,90 +225,23 @@ export function CaseStudyDetailView({
             </p>
           </div>
 
-          <div className="cs-outcomes-card">
-            {/* Blurred Metrics & Charts Background */}
-            <div className="cs-outcomes-blur-layer" aria-hidden="true">
-              <div className="cs-metrics-row">
-                <div className="cs-metric-box">
-                  <strong>{caseStudy.metric1Value || "1.24M"}</strong>
-                  <span>{t(caseStudy.metric1LabelEn || "Estimated Impressions", caseStudy.metric1LabelId || "Estimasi Impresi")}</span>
-                </div>
-                <div className="cs-metric-box">
-                  <strong>{caseStudy.metric2Value || "425K"}</strong>
-                  <span>{t(caseStudy.metric2LabelEn || "Unique Reach", caseStudy.metric2LabelId || "Jangkauan Unik")}</span>
-                </div>
-                <div className="cs-metric-box">
-                  <strong>{caseStudy.metric3Value || "425K"}</strong>
-                  <span>{t(caseStudy.metric3LabelEn || "Route Touchpoints", caseStudy.metric3LabelId || "Titik Temu Rute")}</span>
-                </div>
-              </div>
-              <div className="cs-chart-mock-row">
-                <div className="cs-chart-mock-block cs-chart-mock-line">
-                  <div className="cs-chart-mock-header">
-                    <span className="cs-chart-mock-title" />
-                    <span className="cs-chart-mock-pill" />
-                  </div>
-                  <svg viewBox="0 0 420 140" fill="none" className="cs-chart-svg" preserveAspectRatio="none">
-                    <defs>
-                      <linearGradient id="csLineGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#00b2be" stopOpacity="0.32" />
-                        <stop offset="100%" stopColor="#00b2be" stopOpacity="0.02" />
-                      </linearGradient>
-                    </defs>
-                    <line x1="0" y1="30" x2="420" y2="30" stroke="#e2e8f0" strokeWidth="1" />
-                    <line x1="0" y1="70" x2="420" y2="70" stroke="#e2e8f0" strokeWidth="1" />
-                    <line x1="0" y1="110" x2="420" y2="110" stroke="#e2e8f0" strokeWidth="1" />
-                    <path d="M 10 105 C 75 95, 110 72, 160 66 C 215 60, 260 42, 315 36 C 355 32, 388 22, 410 18 L 410 130 L 10 130 Z" fill="url(#csLineGrad)" />
-                    <path d="M 10 105 C 75 95, 110 72, 160 66 C 215 60, 260 42, 315 36 C 355 32, 388 22, 410 18" stroke="#00b2be" strokeWidth="4" strokeLinecap="round" />
-                    <circle cx="10" cy="105" r="5" fill="#00b2be" />
-                    <circle cx="115" cy="76" r="5" fill="#00b2be" />
-                    <circle cx="220" cy="58" r="5" fill="#00b2be" />
-                    <circle cx="315" cy="36" r="5" fill="#00b2be" />
-                    <circle cx="410" cy="18" r="5" fill="#00b2be" />
-                  </svg>
-                </div>
-                <div className="cs-chart-mock-block cs-chart-mock-bars">
-                  <div className="cs-chart-mock-header">
-                    <span className="cs-chart-mock-title" />
-                    <span className="cs-chart-mock-pill" />
-                  </div>
-                  <div className="cs-bar-list">
-                    <div className="cs-bar-row"><span className="cs-bar-label" /><div className="cs-bar-track"><div className="cs-bar-fill" style={{ width: "86%" }} /></div></div>
-                    <div className="cs-bar-row"><span className="cs-bar-label" /><div className="cs-bar-track"><div className="cs-bar-fill" style={{ width: "68%" }} /></div></div>
-                    <div className="cs-bar-row"><span className="cs-bar-label" /><div className="cs-bar-track"><div className="cs-bar-fill" style={{ width: "54%" }} /></div></div>
-                    <div className="cs-bar-row"><span className="cs-bar-label" /><div className="cs-bar-track"><div className="cs-bar-fill" style={{ width: "38%" }} /></div></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Lock Gate Overlay */}
-            <div className="cs-outcomes-gate">
-              <div className="cs-lock-badge">
-                <Lock className="w-5 h-5" />
-              </div>
-              <h3>
-                {t(
-                  caseStudy.lockTitleEn || "Want to see complete insight?",
-                  caseStudy.lockTitleId || "Ingin melihat insight lengkapnya?"
-                )}
-              </h3>
-              <p>
-                {t(
-                  caseStudy.lockDescEn ||
-                    "Discuss with our team to explore available campaign data, audience insights, and how a similar strategy can work for your brand.",
-                  caseStudy.lockDescId ||
-                    "Diskusikan dengan tim kami untuk mengeksplorasi data kampanye, insight audiens, dan strategi serupa untuk brand Anda."
-                )}
-              </p>
-              <a href={localizePath(caseStudy.lockCtaHref || "/#contact")} className="cs-btn-gate">
-                {t(
-                  caseStudy.lockCtaLabelEn || "Request Campaign Insight",
-                  caseStudy.lockCtaLabelId || "Minta Insight Kampanye"
-                )}
-              </a>
-            </div>
-          </div>
+          <BlurredInsightGateCard
+            metric1Value={caseStudy.metric1Value || "1.24M"}
+            metric1Label={t(caseStudy.metric1LabelEn || "Estimated Impressions", caseStudy.metric1LabelId || "Estimasi Impresi")}
+            metric2Value={caseStudy.metric2Value || "425K"}
+            metric2Label={t(caseStudy.metric2LabelEn || "Unique Reach", caseStudy.metric2LabelId || "Jangkauan Unik")}
+            metric3Value={caseStudy.metric3Value || "425K"}
+            metric3Label={t(caseStudy.metric3LabelEn || "Route Touchpoints", caseStudy.metric3LabelId || "Titik Temu Rute")}
+            lockTitle={t(caseStudy.lockTitleEn || "Want to see complete insight?", caseStudy.lockTitleId || "Ingin melihat insight lengkapnya?")}
+            lockDescription={t(
+              caseStudy.lockDescEn ||
+                "Discuss with our team to explore available campaign data, audience insights, and how a similar strategy can work for your brand.",
+              caseStudy.lockDescId ||
+                "Diskusikan dengan tim kami untuk mengeksplorasi data kampanye, insight audiens, dan strategi serupa untuk brand Anda."
+            )}
+            ctaLabel={t(caseStudy.lockCtaLabelEn || "Request Campaign Insight", caseStudy.lockCtaLabelId || "Minta Insight Kampanye")}
+            ctaHref={caseStudy.lockCtaHref || "/#contact"}
+          />
 
           <p className="cs-outcomes-footnote">
             {t(
@@ -364,11 +297,11 @@ export function CaseStudyDetailView({
                     </span>
                     <i aria-hidden="true">{isOpen ? "−" : "+"}</i>
                   </button>
-                  {isOpen && (
-                    <div>
+                  <div className="solution-faq-answer" aria-hidden={!isOpen}>
+                    <div className="solution-faq-answer-inner">
                       <p>{t(item.answerEn, item.answerId)}</p>
                     </div>
-                  )}
+                  </div>
                 </article>
               );
             })}

@@ -275,9 +275,9 @@ nextjs-portal,
   transform: scale(0.9);
   opacity: 0.72;
   transition: transform 0.35s cubic-bezier(0.2, 0, 0, 1),
-              opacity 0.35s ease,
-              box-shadow 0.35s ease,
-              border-color 0.35s ease;
+    opacity 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
   cursor: pointer;
   -webkit-user-drag: none;
   transform-origin: center center;
@@ -661,13 +661,11 @@ nextjs-portal,
 .solution-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(8, 12, 18, 0.90) 0%,
-    rgba(8, 12, 18, 0.74) 40%,
-    rgba(8, 12, 18, 0.30) 72%,
-    rgba(8, 12, 18, 0.05) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(8, 12, 18, 0.90) 0%,
+      rgba(8, 12, 18, 0.74) 40%,
+      rgba(8, 12, 18, 0.30) 72%,
+      rgba(8, 12, 18, 0.05) 100%);
   z-index: 1;
   pointer-events: none;
 }
@@ -678,19 +676,25 @@ nextjs-portal,
   z-index: 2;
   width: min(1520px, calc(100% - clamp(32px, 5vw, 80px)));
   margin: 0 auto;
-  padding-top: 140px; /* Ruang bernapas di bawah floating navbar */
+  padding-top: 140px;
+  /* Ruang bernapas di bawah floating navbar */
 }
 
 /* BREADCRUMB FIGMA: X: 94px, Font 12px Tracking 0.08em */
 .solution-breadcrumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   margin-bottom: 20px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.solution-breadcrumb > * {
+  white-space: nowrap;
 }
 
 .solution-breadcrumb a {
@@ -747,7 +751,7 @@ nextjs-portal,
 }
 
 /* HERO DESCRIPTION PARAGRAPH: Max-width 480px, Font 16px */
-.solution-hero-content > p {
+.solution-hero-content>p {
   max-width: 480px;
   margin: 0 0 34px;
   color: rgba(255, 255, 255, 0.92);
@@ -868,7 +872,7 @@ nextjs-portal,
   color: #0b0c0d;
 }
 
-.solution-intro-copy > p:not(.solution-eyebrow) {
+.solution-intro-copy>p:not(.solution-eyebrow) {
   margin: 0 0 16px;
   color: #4b5563;
   font-size: 15px;
@@ -876,7 +880,7 @@ nextjs-portal,
   font-weight: 400;
 }
 
-.solution-intro-copy > p:not(.solution-eyebrow):last-child {
+.solution-intro-copy>p:not(.solution-eyebrow):last-child {
   margin-bottom: 0;
 }
 
@@ -1119,6 +1123,7 @@ nextjs-portal,
     opacity: 0;
     transform: translateY(-4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1338,14 +1343,32 @@ nextjs-portal,
   font-style: normal;
   font-weight: 700;
   line-height: 1;
+  transition: transform 0.25s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
-.solution-faq-list article>div {
-  padding: 0 24px 22px;
+.solution-faq-list article.open>button i {
+  transform: rotate(180deg);
 }
 
-.solution-faq-list article>div p {
+.solution-faq-list article>.solution-faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+}
+
+.solution-faq-list article.open>.solution-faq-answer {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.solution-faq-list article>.solution-faq-answer>.solution-faq-answer-inner {
+  overflow: hidden;
+}
+
+.solution-faq-list article>.solution-faq-answer p {
   margin: 0;
+  padding: 0 24px 22px;
   color: #4b5563;
   font-size: 14.5px;
   line-height: 24px;
@@ -1993,7 +2016,7 @@ nextjs-portal,
     line-height: 1.15;
   }
 
-  .solution-hero-content > p {
+  .solution-hero-content>p {
     font-size: 14px;
     line-height: 24px;
     max-width: 100%;
@@ -2137,13 +2160,11 @@ nextjs-portal,
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to right,
-    rgba(11, 15, 25, 0.95) 0%,
-    rgba(11, 15, 25, 0.82) 40%,
-    rgba(11, 15, 25, 0.35) 70%,
-    rgba(11, 15, 25, 0.05) 100%
-  );
+  background: linear-gradient(to right,
+      rgba(11, 15, 25, 0.95) 0%,
+      rgba(11, 15, 25, 0.82) 40%,
+      rgba(11, 15, 25, 0.35) 70%,
+      rgba(11, 15, 25, 0.05) 100%);
   z-index: 1;
 }
 
@@ -2158,14 +2179,19 @@ nextjs-portal,
 
 .moled-hero .hero-breadcrumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: rgba(255, 255, 255, 0.7);
   margin-bottom: 20px;
   text-transform: uppercase;
+}
+
+.moled-hero .hero-breadcrumb > * {
+  white-space: nowrap;
 }
 
 .moled-hero .hero-breadcrumb a,
@@ -2190,6 +2216,16 @@ nextjs-portal,
 
 .moled-hero .hero-breadcrumb .active {
   color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .moled-hero .hero-breadcrumb-dash {
+    display: none;
+  }
+
+  .moled-hero .hero-breadcrumb .active {
+    flex-basis: 100%;
+  }
 }
 
 .moled-hero .hero-badge {
@@ -2976,13 +3012,11 @@ nextjs-portal,
 .cs-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(11, 15, 25, 0.94) 0%,
-    rgba(11, 15, 25, 0.78) 44%,
-    rgba(11, 15, 25, 0.28) 76%,
-    rgba(11, 15, 25, 0.08) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(11, 15, 25, 0.94) 0%,
+      rgba(11, 15, 25, 0.78) 44%,
+      rgba(11, 15, 25, 0.28) 76%,
+      rgba(11, 15, 25, 0.08) 100%);
   z-index: 1;
 }
 
@@ -2998,13 +3032,17 @@ nextjs-portal,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   margin-bottom: 18px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.72);
+}
+
+.cs-breadcrumb > * {
+  white-space: nowrap;
 }
 
 .cs-breadcrumb a {
@@ -3551,5 +3589,590 @@ nextjs-portal,
     width: 100%;
     text-align: center;
     justify-content: center;
+  }
+}
+
+/* ========================================================
+   THE BRAIN CUSTOM SECTIONS (figma/The Brain.png)
+   ======================================================== */
+.brain-works-section {
+  background: #000000;
+  color: #ffffff;
+  padding: 68px 0 64px;
+}
+
+.brain-works-inner {
+  width: min(1440px, calc(100% - clamp(32px, 5vw, 80px)));
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.brain-works-heading {
+  margin: 0 0 38px;
+  font-size: clamp(28px, 2.8vw, 40px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #ffffff;
+}
+
+.brain-works-card {
+  width: 100%;
+  background: #ffffff;
+  color: #0b0c0d;
+  border-radius: 22px;
+  padding: clamp(30px, 3.6vw, 46px) clamp(24px, 3.4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.brain-works-step {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.brain-works-phase {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+.brain-works-title {
+  margin: 2px 0 4px;
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 800;
+  color: #0b0c0d;
+  line-height: 1.2;
+}
+
+.brain-works-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #475569;
+  max-width: 26ch;
+}
+
+.brain-works-arrow {
+  flex-shrink: 0;
+  color: #0b0c0d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brain-works-loop {
+  margin-top: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.brain-works-loop svg {
+  animation: brainLoopSpin 2s linear infinite;
+}
+
+@keyframes brainLoopSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* SECTION 3: 3-CHANNEL DATA ECOSYSTEM & FLOWCHART */
+.brain-ecosystem-section {
+  background: #ffffff;
+  color: #0b0c0d;
+  padding: 64px 0 36px;
+}
+
+.brain-ecosystem-inner {
+  --brain-gap: clamp(20px, 2.4vw, 32px);
+  width: min(1440px, calc(100% - clamp(32px, 5vw, 80px)));
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.brain-pillars-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--brain-gap);
+}
+
+.brain-pillar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.brain-pillar-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4.2;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0f172a;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+}
+
+.brain-pillar-media img {
+  object-fit: cover;
+}
+
+.brain-pillar-caption {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.brain-pillar-caption h3 {
+  margin: 0 0 4px;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 800;
+  color: var(--solution-teal, #00b2be);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.brain-pillar-sub {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--solution-teal, #00b2be);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.brain-pillar-tech {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--solution-teal, #00b2be);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Flowchart Connectors */
+.brain-flow-connectors {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.brain-flow-branch-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--brain-gap);
+}
+
+.brain-flow-drop {
+  width: 1.5px;
+  height: 28px;
+  background: var(--solution-teal, #00b2be);
+  justify-self: center;
+}
+
+.brain-flow-horizontal {
+  width: calc(66.6667% + var(--brain-gap) * 0.6667 + 1.5px);
+  height: 1.5px;
+  background: var(--solution-teal, #00b2be);
+}
+
+.brain-flow-stem {
+  position: relative;
+  width: 1.5px;
+  height: 36px;
+  background: var(--solution-teal, #00b2be);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.brain-flow-arrowhead {
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--solution-teal, #00b2be);
+  border-bottom: 1.5px solid var(--solution-teal, #00b2be);
+  transform: rotate(45deg);
+  margin-bottom: 1px;
+}
+
+.brain-flow-box {
+  width: min(780px, 100%);
+  padding: 26px 36px;
+  border-radius: 18px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.brain-flow-box h3 {
+  margin: 0 0 6px;
+  font-size: clamp(18px, 1.6vw, 23px);
+  font-weight: 700;
+}
+
+.brain-flow-box p {
+  margin: 0;
+  font-size: clamp(14px, 1.15vw, 16.5px);
+  line-height: 1.5;
+}
+
+.brain-flow-box.is-outline {
+  background: #ffffff;
+  border: 1.5px solid var(--solution-teal, #00b2be);
+  color: #0b0c0d;
+}
+
+.brain-flow-box.is-outline p {
+  color: #334155;
+}
+
+.brain-flow-box.is-solid {
+  background: var(--solution-teal, #00b2be);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(0, 178, 190, 0.24);
+}
+
+.brain-flow-box.is-solid p {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.brain-flow-mid-arrow {
+  position: relative;
+  height: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.brain-flow-mid-line {
+  width: 1.5px;
+  flex: 1 1 auto;
+  background: var(--solution-teal, #00b2be);
+}
+
+/* SECTION 4: BLURRED INSIGHT PREVIEW */
+.brain-outcomes-section {
+  background: #ffffff;
+  padding: 20px 0 84px;
+}
+
+.brain-outcomes-inner {
+  width: min(1440px, calc(100% - clamp(32px, 5vw, 80px)));
+  margin: 0 auto;
+}
+
+.brain-outcomes-inner .cs-outcomes-card {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .brain-works-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .brain-works-arrow {
+    transform: rotate(90deg);
+  }
+
+  .brain-pillars-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .brain-pillar-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .brain-flow-branch-row,
+  .brain-flow-horizontal {
+    display: none;
+  }
+}
+
+/* ============================================================
+   2D MOCKUP STUDIO (DESKTOP + MOBILE FRIENDLY)
+   ============================================================ */
+
+.ming-mockup-card {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid #cbd5e1;
+  background: #020617;
+  color: #ffffff;
+  overflow: hidden;
+  text-align: left;
+  box-shadow: 0 20px 35px -15px rgba(15, 23, 42, 0.35);
+}
+
+.ming-mockup-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.ming-mockup-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #34d399;
+}
+
+.ming-mockup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ming-mockup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.ming-mockup-btn--upload {
+  background: #00b2be;
+  color: #ffffff;
+}
+
+.ming-mockup-btn--upload:hover {
+  background: #009aa6;
+}
+
+.ming-mockup-btn--download {
+  background: #fccd03;
+  color: #0f172a;
+}
+
+.ming-mockup-btn--download:hover {
+  background: #e5b900;
+}
+
+.ming-mockup-drop-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  max-width: calc(100% - 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.78);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ming-mockup-controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.92);
+  font-size: 12px;
+  align-items: end;
+}
+
+.ming-mockup-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ming-mockup-control-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ming-mockup-control-label {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.ming-mockup-control-val {
+  color: #e2e8f0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ming-mockup-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.ming-mockup-range {
+  width: 100%;
+  height: 24px;
+  accent-color: #00b2be;
+  cursor: pointer;
+}
+
+.ming-mockup-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ming-mockup-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  cursor: pointer;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.ming-mockup-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ming-mockup-reset-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 900px) {
+  .ming-mockup-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ming-mockup-footer-actions {
+    grid-column: 1 / -1;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+@media (max-width: 640px) {
+  .moled-interactive-section {
+    padding: 36px 14px;
+  }
+
+  .ming-mockup-toolbar {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .ming-mockup-privacy {
+    font-size: 11px;
+  }
+
+  .ming-mockup-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .ming-mockup-btn {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .ming-mockup-drop-badge {
+    bottom: 8px;
+    right: 8px;
+    left: 8px;
+    max-width: none;
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 10.5px;
+  }
+
+  .ming-mockup-controls {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .ming-mockup-select {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .ming-mockup-footer-actions {
+    padding-top: 10px;
   }
 }

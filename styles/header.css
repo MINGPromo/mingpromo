@@ -55,6 +55,13 @@ site-header {
   text-decoration: none;
   flex-shrink: 0;
   user-select: none;
+  transition: background-color 0.25s ease, padding 0.25s ease;
+}
+
+.nav-pill.on-dark .brand-logo {
+  background: rgba(255, 255, 255, 0.92);
+  padding: 4px 10px;
+  border-radius: 9999px;
 }
 
 .brand-logo-mark {
@@ -374,6 +381,18 @@ site-header {
   background-color: #ffffff;
 }
 
+.mobile-toggle.is-open span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.mobile-toggle.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.mobile-toggle.is-open span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
 /* MOBILE DRAWER OVERLAY */
 .mobile-drawer {
   position: fixed;
@@ -404,6 +423,7 @@ site-header {
   height: 100%;
   margin: 0 auto;
   overflow: hidden;
+  overflow: clip;
 }
 
 .mobile-drawer-track {
@@ -414,7 +434,9 @@ site-header {
 }
 
 .mobile-drawer-panel {
+  flex: 0 0 50%;
   width: 50%;
+  min-width: 0;
   height: 100%;
   overflow-y: auto;
   display: flex;

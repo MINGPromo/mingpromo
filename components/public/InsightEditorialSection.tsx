@@ -216,7 +216,13 @@ export function InsightEditorialSection({ posts }: { posts?: DbInsightPost[] } =
                                     style={{ cursor: "pointer" }}
                                 >
                                     <div className="insight-item-thumb-wrap">
-                                        <img src={item.img} alt={item.headlineEn} className="insight-item-thumb" />
+                                        <img
+                                            src={item.img}
+                                            alt={item.headlineEn}
+                                            className="insight-item-thumb"
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
                                     </div>
                                     <div className="insight-item-body">
                                         <h3 className="insight-item-title">

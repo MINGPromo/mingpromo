@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import {
     defaultLandingSectionHeaders,
@@ -53,10 +53,82 @@ export function MilestonesSection({
     };
     const milestones = items && items.length > 0 ? items : MILESTONES;
     const [activeIndex, setActiveIndex] = useState(0);
+    const [isInView, setIsInView] = useState(false);
+    const [isPaused, setIsPaused] = useState(false);
     const active = milestones[activeIndex] ?? milestones[0];
+    const sectionRef = useRef<HTMLElement | null>(null);
+    const timelineScrollRef = useRef<HTMLDivElement | null>(null);
+    const nodeRefs = useRef<Array<HTMLButtonElement | null>>([]);
+    const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
+    useEffect(() => {
+        const sectionEl = sectionRef.current;
+        if (!sectionEl || typeof IntersectionObserver === "undefined") return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                setIsInView(Boolean(entry?.isIntersecting));
+            },
+            { threshold: 0.3 }
+        );
+        observer.observe(sectionEl);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (!isInView || isPaused || milestones.length <= 1) return;
+        const prefersReducedMotion =
+            typeof window !== "undefined" &&
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReducedMotion) return;
+
+        const timer = window.setInterval(() => {
+            setActiveIndex((prev) => (prev + 1) % milestones.length);
+        }, 2000);
+
+        return () => window.clearInterval(timer);
+    }, [isInView, isPaused, milestones.length, activeIndex]);
+
+    useEffect(() => {
+        const container = timelineScrollRef.current;
+        const activeNode = nodeRefs.current[activeIndex];
+        if (!container || !activeNode) return;
+
+        const targetScrollLeft =
+            activeNode.offsetLeft - container.clientWidth / 2 + activeNode.offsetWidth / 2;
+        container.scrollTo({
+            left: Math.max(0, targetScrollLeft),
+            behavior: "smooth",
+        });
+    }, [activeIndex]);
+
+    const handleStageTouchStart = (e: React.TouchEvent) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+    };
+
+    const handleStageTouchEnd = (e: React.TouchEvent) => {
+        const start = swipeStartRef.current;
+        swipeStartRef.current = null;
+        const touch = e.changedTouches[0];
+        if (!start || !touch) return;
+
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+
+        if (dx < 0) {
+            setActiveIndex((prev) => Math.min(milestones.length - 1, prev + 1));
+        } else {
+            setActiveIndex((prev) => Math.max(0, prev - 1));
+        }
+    };
 
     return (
         <section
+            ref={sectionRef}
             className="snap-section milestones-page-wrapper"
             id="milestones"
             data-nav-theme="dark"
@@ -75,16 +147,29 @@ export function MilestonesSection({
                         <p className="ms-subtitle" style={resolveTypographyStyle(h.descFontId || "lg", typographyPresets)}>
                             {t(
                                 h.descEn ||
-                                    "From our first outdoor advertising formats to mobile media and experiential solutions, explore how MING Promotion's products have evolved to create new ways for brands to connect with audiences.",
+                                "From our first outdoor advertising formats to mobile media and experiential solutions, explore how MING Promotion's products have evolved to create new ways for brands to connect with audiences.",
                                 h.descId ||
-                                    "Dari format iklan luar ruang pertama kami hingga media bergerak dan solusi eksperiensial, jelajahi bagaimana produk MING Promotion berevolusi menciptakan cara baru bagi brand untuk terhubung dengan audiens."
+                                "Dari format iklan luar ruang pertama kami hingga media bergerak dan solusi eksperiensial, jelajahi bagaimana produk MING Promotion berevolusi menciptakan cara baru bagi brand untuk terhubung dengan audiens."
                             )}
                         </p>
                     </div>
                 </div>
 
                 {/* Stage Showcase */}
-                <div className="ms-stage" aria-live="polite">
+                <div
+                    className="ms-stage"
+                    aria-live="polite"
+                    onMouseEnter={() => setIsPaused(true)}
+                    onMouseLeave={() => setIsPaused(false)}
+                    onTouchStart={(e) => {
+                        setIsPaused(true);
+                        handleStageTouchStart(e);
+                    }}
+                    onTouchEnd={(e) => {
+                        handleStageTouchEnd(e);
+                        setIsPaused(false);
+                    }}
+                >
                     <div className="ms-showcase" id="msShowcase">
                         <div className="ms-stage-media">
                             <img
@@ -106,7 +191,13 @@ export function MilestonesSection({
                 </div>
 
                 {/* Timeline Controls & Rail */}
-                <div className="ms-timeline-section">
+                <div
+                    className="ms-timeline-section"
+                    onMouseEnter={() => setIsPaused(true)}
+                    onMouseLeave={() => setIsPaused(false)}
+                    onTouchStart={() => setIsPaused(true)}
+                    onTouchEnd={() => setIsPaused(false)}
+                >
                     <div className="ms-mobile-controls" aria-label="Mobile timeline navigation">
                         <button
                             className="ms-mob-btn"
@@ -129,13 +220,16 @@ export function MilestonesSection({
                         </button>
                     </div>
 
-                    <div className="ms-timeline-scroll" id="timelineTrack" tabIndex={0}>
+                    <div ref={timelineScrollRef} className="ms-timeline-scroll" id="timelineTrack" tabIndex={0}>
                         <div className="ms-timeline-rail" role="tablist">
                             {milestones.map((item, idx) => {
                                 const isActive = idx === activeIndex;
                                 return (
                                     <button
                                         key={idx}
+                                        ref={(el) => {
+                                            nodeRefs.current[idx] = el;
+                                        }}
                                         type="button"
                                         className={`ms-node ${item.pos} ${item.isEndpoint ? "is-endpoint" : ""} ${isActive ? "is-active" : ""}`}
                                         role="tab"
