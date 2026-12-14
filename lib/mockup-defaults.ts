@@ -31,7 +31,7 @@ export const defaultMockupPresets: Array<Omit<MockupPresetItem, "id">> = [
     backgroundImageUrl: null,
     cornersJson: null,
     ledScanlines: true,
-    configJson: JSON.stringify({ defaultCabColor: "#111827", defaultSpeed: 35 }),
+    configJson: JSON.stringify({ defaultCabColor: "#111827", defaultSpeed: 20 }),
     isActive: true,
     order: 0,
   },

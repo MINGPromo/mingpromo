@@ -821,8 +821,8 @@
 
         <div class="toggle-label speed-control-box" style="gap: 10px;" title="Atur kecepatan jalan semua truk dan mobil (0 - 90 km/h)">
           <span>⚡ Kecepatan:</span>
-          <input type="range" class="slider-input" id="sliderSpeed" min="0" max="90" step="1" value="45" style="width: 110px;">
-          <span class="adjust-value" id="valSpeed" style="min-width: 56px; text-align: right;">45 km/h</span>
+          <input type="range" class="slider-input" id="sliderSpeed" min="0" max="90" step="1" value="20" style="width: 110px;">
+          <span class="adjust-value" id="valSpeed" style="min-width: 56px; text-align: right;">20 km/h</span>
         </div>
 
         <label class="toggle-label" title="Tampilkan lalu lintas mobil, pejalan kaki, trotoar, dan gedung kota">
@@ -1657,18 +1657,6 @@
       rearScreenMesh.position.set(-3.135, 0.02, 0);
       rearScreenMesh.rotation.y = -Math.PI / 2;
       boxGroup.add(rearScreenMesh);
-
-      // Corner marker LEDs on top of box
-      [[-3.08, 1.48, 1.18], [-3.08, 1.48, -1.18]].forEach(pos => {
-        const marker = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.14), taillightMat);
-        marker.position.set(...pos);
-        boxGroup.add(marker);
-      });
-      [[3.08, 1.48, 1.18], [3.08, 1.48, -1.18]].forEach(pos => {
-        const marker = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.14), amberLightMat);
-        marker.position.set(...pos);
-        boxGroup.add(marker);
-      });
 
       // Full-Length Canter Lower Skirt (covers top half of tucked rear wheel + angled rear overhang)
       const rearSkirtShape = new THREE.Shape();
@@ -3289,7 +3277,7 @@
       let lastElapsed = 0;
 
       // Global speed slider (0 - 90 km/h) for the truck and all traffic cars
-      let currentSpeedKmh = 45;
+      let currentSpeedKmh = 20;
       const sliderSpeed = document.getElementById('sliderSpeed');
       const valSpeed = document.getElementById('valSpeed');
       if (sliderSpeed) {

@@ -313,7 +313,7 @@ export async function saveSolutionPage(input: SolutionPageInput) {
 
       await syncBenefits(tx, page.id, input.benefits);
       await syncFilters(tx, page.id, input.filters);
-      await syncProducts(tx, page.id, input.products);
+      await syncProducts(tx, page.id, slug === "the-brain" ? [] : input.products);
       return page;
     });
 

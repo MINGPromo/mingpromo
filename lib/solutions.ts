@@ -3,7 +3,7 @@ import type { SolutionNavLink } from "@/lib/solution-types";
 import { getMockupPresets } from "@/lib/mockups";
 
 export async function getPublishedSolutionLinks(): Promise<SolutionNavLink[]> {
-  return prisma.solutionPage.findMany({
+  const rows = await prisma.solutionPage.findMany({
     where: { published: true },
     orderBy: [{ order: "asc" }, { badgeText: "asc" }],
     select: {
@@ -18,6 +18,10 @@ export async function getPublishedSolutionLinks(): Promise<SolutionNavLink[]> {
       },
     },
   });
+
+  return rows.map((row) =>
+    row.slug === "the-brain" ? { ...row, products: [] } : row,
+  );
 }
 
 export async function getSolutionBySlug(slug: string) {
