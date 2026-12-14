@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import type { SolutionPageInput } from "@/lib/solution-types";
 import { SolutionPageView } from "@/components/public/solutions/SolutionPageView";
@@ -34,15 +35,13 @@ export async function generateMetadata({
       : product.seoDescriptionEn?.trim() || product.detailDescriptionEn || page.seoDescriptionEn;
   const image = product.detailHeroImage || product.imageUrl || page.heroImage;
 
-  return {
+  return buildPageMetadata({
+    path: `/solutions/${slug}/${productSlug}`,
+    locale,
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      images: image ? [image] : undefined,
-    },
-  };
+    image,
+  });
 }
 
 export default async function SolutionProductRoute({

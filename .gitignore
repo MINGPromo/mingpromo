@@ -51,3 +51,6 @@ next-env.d.ts
 *.tar.gz
 
 /lib/generated/prisma
+
+# local docs
+plan-launch-production-mingpromo.pdf

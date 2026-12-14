@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import type { FaqCategoryInput, SolutionProductCaseStudyInput } from "@/lib/solution-types";
 import { CaseStudyPageShell } from "@/components/public/solutions/CaseStudyPageShell";
@@ -42,15 +43,14 @@ export async function generateMetadata({
       : study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn;
   const image = study.imageUrl || product.detailHeroImage || page.heroImage;
 
-  return {
+  return buildPageMetadata({
+    path: `/solutions/${slug}/${productSlug}/${caseStudySlug}`,
+    locale,
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      images: image ? [image] : undefined,
-    },
-  };
+    image,
+    type: "article",
+  });
 }
 
 export default async function CaseStudyRoute({ params, searchParams }: CaseStudyRouteProps) {

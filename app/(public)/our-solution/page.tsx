@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { solutionOverviewDefaults } from "@/lib/solution-overview-defaults";
 import { SolutionOverviewView } from "@/components/public/solutions/SolutionOverviewView";
@@ -23,14 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
     (locale === "id"
       ? overview?.seoDescriptionId?.trim() || solutionOverviewDefaults.seoDescriptionId
       : overview?.seoDescriptionEn?.trim()) ?? solutionOverviewDefaults.seoDescriptionEn;
-  return {
+  return buildPageMetadata({
+    path: "/our-solution",
+    locale,
     title,
     description,
-    openGraph: {
-      title,
-      description,
-    },
-  };
+    image: overview?.heroImage,
+  });
 }
 
 export default async function OurSolutionPage() {

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getAboutPageData } from "@/app/actions/about";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { AboutPageView } from "@/components/public/AboutPageView";
 import { JsonLd } from "@/components/public/JsonLd";
@@ -16,14 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     (locale === "id" ? config.seoDescriptionId?.trim() : config.seoDescriptionEn?.trim()) ||
     config.seoDescriptionEn;
-  return {
+  return buildPageMetadata({
+    path: "/about",
+    locale,
     title,
     description,
-    openGraph: {
-      title,
-      description,
-    },
-  };
+    image: config.heroImage,
+  });
 }
 
 export default async function AboutPage() {

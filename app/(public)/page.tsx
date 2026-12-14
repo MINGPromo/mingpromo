@@ -16,6 +16,7 @@ import { SiteFooter } from "@/components/public/SiteFooter";
 import { SectionNavDots } from "@/components/public/SectionNavDots";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { parseQuizResultsConfig } from "@/lib/quiz-results-defaults";
 import type { SolutionNavLink, FaqCategoryInput } from "@/lib/solution-types";
@@ -42,20 +43,20 @@ export async function generateMetadata(): Promise<Metadata> {
                 ? hero?.seoDescriptionId?.trim() || hero?.leadId?.trim()
                 : hero?.seoDescriptionEn?.trim() || hero?.leadEn?.trim()) ||
             "Indonesia's integrated OOH, DOOH, transit, and experiential media ecosystem.";
-        return {
+        return buildPageMetadata({
+            path: "/",
+            locale,
             title,
             description,
-            openGraph: {
-                title,
-                description,
-                images: hero?.heroImage ? [hero.heroImage] : undefined,
-            },
-        };
+            image: hero?.heroImage,
+        });
     } catch {
-        return {
+        return buildPageMetadata({
+            path: "/",
+            locale,
             title: "MING Media Promotion — Inside Out Of Home",
             description: "Indonesia's integrated OOH, DOOH, transit, and experiential media ecosystem.",
-        };
+        });
     }
 }
 

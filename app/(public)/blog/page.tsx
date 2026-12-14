@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { insightOverviewDefaults } from "@/lib/insight-overview-defaults";
 import { InsightOverviewView } from "@/components/public/InsightOverviewView";
@@ -20,14 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     (locale === "id" ? data.seoDescriptionId?.trim() : data.seoDescriptionEn?.trim()) ||
     data.seoDescriptionEn;
-  return {
+  return buildPageMetadata({
+    path: "/blog",
+    locale,
     title,
     description,
-    openGraph: {
-      title,
-      description,
-    },
-  };
+    image: data.heroImage,
+  });
 }
 
 export default async function BlogIndexPage({

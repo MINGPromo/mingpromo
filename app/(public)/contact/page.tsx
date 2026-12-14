@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { getContactPageConfig } from "@/app/actions/contact";
 import { ContactUsView } from "@/components/public/ContactUsView";
@@ -16,14 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     (locale === "id" ? config.seoDescriptionId?.trim() : config.seoDescriptionEn?.trim()) ||
     config.seoDescriptionEn;
-  return {
+  return buildPageMetadata({
+    path: "/contact",
+    locale,
     title,
     description,
-    openGraph: {
-      title,
-      description,
-    },
-  };
+    image: config.heroImage,
+  });
 }
 
 export default async function ContactPage() {

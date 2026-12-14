@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import type { SolutionPageInput } from "@/lib/solution-types";
 import { SolutionPageView } from "@/components/public/solutions/SolutionPageView";
@@ -25,15 +26,13 @@ export async function generateMetadata({ params }: Pick<SolutionRouteProps, "par
     (locale === "id" ? page.seoDescriptionId?.trim() : page.seoDescriptionEn?.trim()) ||
     page.seoDescriptionEn;
 
-  return {
+  return buildPageMetadata({
+    path: `/solutions/${slug}`,
+    locale,
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      images: page.heroImage ? [page.heroImage] : undefined,
-    },
-  };
+    image: page.heroImage,
+  });
 }
 
 export default async function SolutionRoute({ params, searchParams }: SolutionRouteProps) {
