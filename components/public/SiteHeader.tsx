@@ -117,11 +117,16 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                     {/* Brand / Logo */}
                     <Link href={localizePath("/")} className="brand-logo" aria-label="MING Media Promotion">
                         <Image
-                            src="/assets/logos/LOGO%20ONLY%20ALT-01%20(2).png"
+                            src={
+                                onDark && !mobileOpen
+                                    ? "/assets/logos/LOGO%20ONLY%20WHITE%20(1).png"
+                                    : "/assets/logos/LOGO%20ONLY%20ALT-01%20(2).png"
+                            }
                             alt="MING Media Promotion"
                             width={1460}
                             height={420}
                             className="brand-logo-mark"
+                            priority
                         />
                     </Link>
 

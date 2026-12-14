@@ -3,12 +3,14 @@
 import { prisma } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { requireDashboardUser } from "@/lib/dashboard-auth";
+import { injectHeadingIdsOnSave } from "@/lib/post-content";
 
 export async function createPost(formData: FormData) {
     await requireDashboardUser();
     const title = formData.get("title") as string;
     const slug = formData.get("slug") as string;
-    const content = formData.get("content") as string;
+    const rawContent = formData.get("content") as string;
+    const content = injectHeadingIdsOnSave(rawContent);
     const excerpt = formData.get("excerpt") as string;
     const coverImage = formData.get("coverImage") as string;
     const authorId = formData.get("authorId") as string;
@@ -40,7 +42,8 @@ export async function updatePost(id: string, formData: FormData) {
     await requireDashboardUser();
     const title = formData.get("title") as string;
     const slug = formData.get("slug") as string;
-    const content = formData.get("content") as string;
+    const rawContent = formData.get("content") as string;
+    const content = injectHeadingIdsOnSave(rawContent);
     const excerpt = formData.get("excerpt") as string;
     const coverImage = formData.get("coverImage") as string;
     const solutionPageId = ((formData.get("solutionPageId") as string) || "").trim() || null;

@@ -2814,25 +2814,22 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  padding: 6px 12px;
+  background: transparent;
+  transition: transform 0.25s ease;
 }
 
 .brand-logo-chip:hover {
-  background: #ffffff;
   transform: scale(1.06);
-  box-shadow: 0 8px 22px rgba(255, 255, 255, 0.14);
 }
 
 .brand-logo-img {
-  height: clamp(20px, 2.5vh, 26px);
+  height: clamp(22px, 2.8vh, 28px);
   width: auto;
-  max-width: 120px;
+  max-width: 130px;
   object-fit: contain;
   opacity: 0.78;
-  filter: grayscale(100%) contrast(1.05);
+  filter: brightness(0) invert(1);
   transition: opacity 0.25s ease, filter 0.25s ease;
   user-select: none;
 }
@@ -2840,7 +2837,7 @@ body {
 .brand-logo-chip:hover .brand-logo-img,
 .brand-logo-img:hover {
   opacity: 1;
-  filter: grayscale(0%);
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35));
 }
 
 @keyframes brandMarqueeInfinite {
@@ -3760,9 +3757,27 @@ body {
     padding: clamp(80px, 10.5vh, 92px) 26px 18px 16px;
   }
 
+  .faq-footer-section .faq-category-pills {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    padding: 4px 2px 8px;
+  }
+
+  .faq-footer-section .faq-category-pills::-webkit-scrollbar {
+    display: none;
+  }
+
   .faq-footer-section .faq-pill {
-    font-size: 11px;
-    padding: 6px 11px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 11.5px;
+    padding: 7px 14px;
   }
 
   .faq-footer-section site-footer {

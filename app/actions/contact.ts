@@ -56,6 +56,7 @@ export async function updateContactPageConfig(input: ContactPageConfigInput) {
 
   revalidatePath("/contact");
   revalidatePath("/dashboard/contact");
+  revalidatePath("/dashboard/leads");
   return { success: true as const };
 }
 
@@ -95,6 +96,7 @@ export async function submitContactInquiry(payload: {
   });
 
   revalidatePath("/dashboard/contact");
+  revalidatePath("/dashboard/leads");
   return { success: true as const };
 }
 
@@ -134,6 +136,37 @@ export async function submitQuizLead(payload: {
   });
 
   revalidatePath("/dashboard/contact");
+  revalidatePath("/dashboard/leads");
+  return { success: true as const };
+}
+
+export async function submitNewsletterLead(payload: { email: string; sourcePath?: string }) {
+  const email = payload.email.trim();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return {
+      success: false as const,
+      error: "Please enter a valid email address.",
+    };
+  }
+
+  await prisma.contactInquiry.create({
+    data: {
+      email,
+      name: "Newsletter Subscriber",
+      whatsapp: "-",
+      company: "Footer Newsletter",
+      interests: "Newsletter & Updates",
+      preferredArea: "-",
+      campaignNeeds: payload.sourcePath
+        ? `Subscribed via footer newsletter (${payload.sourcePath})`
+        : "Subscribed via footer newsletter",
+      status: "NEW",
+    },
+  });
+
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard/contact");
   return { success: true as const };
 }
 
@@ -154,6 +187,7 @@ export async function updateContactInquiryStatus(
     data: { status },
   });
   revalidatePath("/dashboard/contact");
+  revalidatePath("/dashboard/leads");
   return { success: true as const };
 }
 
@@ -161,5 +195,6 @@ export async function deleteContactInquiry(id: string) {
   await requireDashboardUser();
   await prisma.contactInquiry.delete({ where: { id } });
   revalidatePath("/dashboard/contact");
+  revalidatePath("/dashboard/leads");
   return { success: true as const };
 }

@@ -79,7 +79,7 @@ export function ContactPageManager({
   const [mode, setMode] = useState<"editor" | "leads">(initialMode);
   const [form, setForm] = useState<ContactPageConfigInput>(initialConfig);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [sourceFilter, setSourceFilter] = useState<"ALL" | "QUIZ" | "FORM">("ALL");
+  const [sourceFilter, setSourceFilter] = useState<"ALL" | "QUIZ" | "FORM" | "NEWSLETTER">("ALL");
 
   const [livePreviewOpen, setLivePreviewOpen] = useState(true);
   const [locale, setLocale] = useState<"en" | "id">("en");
@@ -173,8 +173,10 @@ export function ContactPageManager({
     return initialInquiries.filter((inq) => {
       if (statusFilter !== "ALL" && inq.status !== statusFilter) return false;
       const isQuiz = inq.company === "Landing Page Quiz";
+      const isNewsletter = inq.company === "Footer Newsletter";
       if (sourceFilter === "QUIZ" && !isQuiz) return false;
-      if (sourceFilter === "FORM" && isQuiz) return false;
+      if (sourceFilter === "NEWSLETTER" && !isNewsletter) return false;
+      if (sourceFilter === "FORM" && (isQuiz || isNewsletter)) return false;
       return true;
     });
   }, [initialInquiries, statusFilter, sourceFilter]);
@@ -184,7 +186,11 @@ export function ContactPageManager({
     const escapeCsv = (val: string) => `"${String(val ?? "").replace(/"/g, '""')}"`;
     const rows = filteredInquiries.map((inq) => [
       new Date(inq.createdAt).toISOString(),
-      inq.company === "Landing Page Quiz" ? "OOH Mix Quiz" : "Contact Form",
+      inq.company === "Landing Page Quiz"
+        ? "OOH Mix Quiz"
+        : inq.company === "Footer Newsletter"
+          ? "Footer Newsletter"
+          : "Contact Form",
       inq.status,
       inq.name,
       inq.company,
@@ -700,6 +706,7 @@ export function ContactPageManager({
                 { key: "ALL" as const, label: "Semua Sumber" },
                 { key: "QUIZ" as const, label: "OOH Mix Quiz" },
                 { key: "FORM" as const, label: "Contact Form" },
+                { key: "NEWSLETTER" as const, label: "Newsletter" },
               ].map((src) => (
                 <button
                   key={src.key}
@@ -747,6 +754,7 @@ export function ContactPageManager({
             <div className="grid gap-4 md:grid-cols-2">
               {filteredInquiries.map((inq) => {
                 const isQuiz = inq.company === "Landing Page Quiz";
+                const isNewsletter = inq.company === "Footer Newsletter";
                 const waHref = formatWhatsappHref(inq.whatsapp);
                 return (
                 <div
@@ -761,10 +769,12 @@ export function ContactPageManager({
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                             isQuiz
                               ? "bg-[#ffcf00]/20 text-[#ffcf00]"
-                              : "bg-[#00b2be]/20 text-[#00b2be]"
+                              : isNewsletter
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-[#00b2be]/20 text-[#00b2be]"
                           }`}
                         >
-                          {isQuiz ? "OOH Mix Quiz" : "Contact Form"}
+                          {isQuiz ? "OOH Mix Quiz" : isNewsletter ? "Newsletter" : "Contact Form"}
                         </span>
                       </div>
                       <p className="text-xs text-[#00b2be] font-semibold mt-0.5">{inq.company}</p>

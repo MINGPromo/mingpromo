@@ -1,15 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
+import { ArrowLeft, Calendar, ChevronDown, Clock, List, User } from "lucide-react";
 import "@/styles/pages/insight-page.css";
 import "@/styles/pages/solution-page.css";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { useLanguage } from "@/components/public/LanguageContext";
-import { getContentStats, isHtmlContent, sanitizePostHtml } from "@/lib/post-content";
+import {
+  extractAndInjectToc,
+  getContentStats,
+  isHtmlContent,
+  sanitizePostHtml,
+} from "@/lib/post-content";
 import type { SolutionNavLink } from "@/lib/solution-types";
 import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
@@ -57,6 +63,10 @@ export function BlogDetailView({
 }: BlogDetailViewProps) {
   const { locale, t, localizePath } = useLanguage();
   const { minutes } = getContentStats(post.content);
+  const { items: tocItems, contentWithIds } = extractAndInjectToc(post.content);
+  const [tocOpen, setTocOpen] = useState(true);
+  const isHtml = isHtmlContent(post.content);
+  let mdHeadingCursor = 0;
 
   const formattedDate = new Date(post.createdAt).toLocaleDateString(
     locale === "id" ? "id-ID" : "en-US",
@@ -126,11 +136,72 @@ export function BlogDetailView({
             </div>
           )}
 
+          {tocItems.length > 0 && (
+            <nav className="blog-detail-toc" aria-label={t("Table of Contents", "Daftar Isi")}>
+              <button
+                type="button"
+                className="blog-detail-toc-toggle"
+                aria-expanded={tocOpen}
+                onClick={() => setTocOpen((prev) => !prev)}
+              >
+                <span className="blog-detail-toc-title">
+                  <List size={16} aria-hidden="true" />
+                  <span>{t("Table of Contents", "Daftar Isi")}</span>
+                </span>
+                <ChevronDown
+                  size={18}
+                  aria-hidden="true"
+                  className={`blog-detail-toc-chevron${tocOpen ? " is-open" : ""}`}
+                />
+              </button>
+
+              <div className={`blog-detail-toc-body${tocOpen ? " is-open" : ""}`} aria-hidden={!tocOpen}>
+                <div className="blog-detail-toc-inner">
+                  <ol className="blog-detail-toc-list">
+                    {tocItems.map((item) => (
+                      <li
+                        key={item.id}
+                        className={`blog-detail-toc-item level-${item.level}`}
+                      >
+                        <a
+                          href={`#${item.id}`}
+                          tabIndex={tocOpen ? undefined : -1}
+                          onClick={(e) => {
+                            const targetEl = document.getElementById(item.id);
+                            if (!targetEl) return;
+                            e.preventDefault();
+                            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                            window.history.replaceState(null, "", `#${item.id}`);
+                          }}
+                        >
+                          {item.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </nav>
+          )}
+
           <div className="blog-detail-content">
-            {isHtmlContent(post.content) ? (
-              <div dangerouslySetInnerHTML={{ __html: sanitizePostHtml(post.content) }} />
+            {isHtml ? (
+              <div dangerouslySetInnerHTML={{ __html: sanitizePostHtml(contentWithIds) }} />
             ) : (
-              <ReactMarkdown>{post.content}</ReactMarkdown>
+              <ReactMarkdown
+                components={{
+                  h2: ({ children, ...props }) => {
+                    const id = tocItems[mdHeadingCursor++]?.id;
+                    return <h2 id={id} {...props}>{children}</h2>;
+                  },
+                  h3: ({ children, ...props }) => {
+                    const id = tocItems[mdHeadingCursor++]?.id;
+                    return <h3 id={id} {...props}>{children}</h3>;
+                  },
+                }}
+              >
+                {post.content}
+              </ReactMarkdown>
             )}
           </div>
         </article>

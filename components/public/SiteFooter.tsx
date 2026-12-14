@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "./LanguageContext";
+import { submitNewsletterLead } from "@/app/actions/contact";
 import type { SolutionNavLink } from "@/lib/solution-types";
 
 const fallbackSolutions: SolutionNavLink[] = [
@@ -22,15 +23,32 @@ export type FooterLinks = {
 export function SiteFooter({ solutionLinks, footerLinks }: { solutionLinks?: SolutionNavLink[]; footerLinks?: FooterLinks } = {}) {
     const { t, localizePath } = useLanguage();
     const [email, setEmail] = useState("");
+    const [submitting, setSubmitting] = useState(false);
     const [subscribed, setSubscribed] = useState(false);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const links = solutionLinks && solutionLinks.length > 0 ? solutionLinks : fallbackSolutions;
     const hasPublishedLinks = Boolean(solutionLinks?.length);
 
-    const handleSubscribe = (e: React.FormEvent) => {
+    const handleSubscribe = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (email.trim()) {
-            setSubscribed(true);
-            setEmail("");
+        const trimmed = email.trim();
+        if (!trimmed || submitting) return;
+
+        setSubmitting(true);
+        setErrorMsg(null);
+        try {
+            const sourcePath = typeof window !== "undefined" ? window.location.pathname : undefined;
+            const res = await submitNewsletterLead({ email: trimmed, sourcePath });
+            if (res.success) {
+                setSubscribed(true);
+                setEmail("");
+            } else {
+                setErrorMsg(res.error);
+            }
+        } catch {
+            setErrorMsg(t("Failed to subscribe. Please try again.", "Gagal berlangganan. Silakan coba lagi."));
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -68,23 +86,34 @@ export function SiteFooter({ solutionLinks, footerLinks }: { solutionLinks?: Sol
                                     ✓ {t("Thank you for subscribing!", "Terima kasih telah berlangganan!")}
                                 </p>
                             ) : (
-                                <form className="newsletter-form" onSubmit={handleSubscribe}>
-                                    <input
-                                        type="email"
-                                        className="newsletter-input"
-                                        placeholder={t("Your Email", "Email Anda")}
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        required
-                                        aria-label="Email address"
-                                    />
-                                    <button type="submit" className="newsletter-btn" aria-label="Subscribe newsletter">
-                                        <svg className="newsletter-send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                                        </svg>
-                                    </button>
-                                </form>
+                                <>
+                                    <form className="newsletter-form" onSubmit={handleSubscribe}>
+                                        <input
+                                            type="email"
+                                            className="newsletter-input"
+                                            placeholder={t("Your Email", "Email Anda")}
+                                            value={email}
+                                            onChange={(e) => {
+                                                setEmail(e.target.value);
+                                                if (errorMsg) setErrorMsg(null);
+                                            }}
+                                            disabled={submitting}
+                                            required
+                                            aria-label="Email address"
+                                        />
+                                        <button type="submit" className="newsletter-btn" disabled={submitting} aria-label="Subscribe newsletter">
+                                            <svg className="newsletter-send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                    {errorMsg && (
+                                        <p style={{ color: "#f87171", fontSize: "12px", marginTop: "6px" }} role="alert">
+                                            {errorMsg}
+                                        </p>
+                                    )}
+                                </>
                             )}
                         </div>
                     </div>

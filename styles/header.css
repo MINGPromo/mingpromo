@@ -55,13 +55,6 @@ site-header {
   text-decoration: none;
   flex-shrink: 0;
   user-select: none;
-  transition: background-color 0.25s ease, padding 0.25s ease;
-}
-
-.nav-pill.on-dark .brand-logo {
-  background: rgba(255, 255, 255, 0.92);
-  padding: 4px 10px;
-  border-radius: 9999px;
 }
 
 .brand-logo-mark {

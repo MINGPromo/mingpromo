@@ -16,6 +16,7 @@ export function RouteTransitionSkeleton() {
     const hideRef = useRef<number | null>(null);
     const failsafeRef = useRef<number | null>(null);
     const isNavigatingRef = useRef(false);
+    const lastRouteRef = useRef("");
 
     const clearTimers = useCallback(() => {
         if (barDelayRef.current !== null) {
@@ -80,6 +81,9 @@ export function RouteTransitionSkeleton() {
     }, [clearTimers, finishTransition]);
 
     useEffect(() => {
+        if (typeof window !== "undefined") {
+            lastRouteRef.current = `${window.location.pathname}${window.location.search}`;
+        }
         finishTransition();
     }, [pathname, searchParams, finishTransition]);
 
@@ -124,7 +128,11 @@ export function RouteTransitionSkeleton() {
             startTransition();
         };
 
+        lastRouteRef.current = `${window.location.pathname}${window.location.search}`;
+
         const handlePopState = () => {
+            const nextFull = `${window.location.pathname}${window.location.search}`;
+            if (nextFull === lastRouteRef.current) return;
             startTransition();
         };
 
