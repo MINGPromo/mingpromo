@@ -586,6 +586,15 @@
   scroll-margin-top: 100px;
 }
 
+.blog-detail-content h4.blog-faq-heading {
+  margin: 1.45em 0 0.5em;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 700;
+  color: #0f172a;
+  padding-left: 14px;
+  border-left: 3px solid #00b2be;
+}
+
 .blog-detail-content a {
   color: #009aa5;
   font-weight: 600;

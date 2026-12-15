@@ -115,6 +115,12 @@ export function RichTextEditorClient({
               { model: "paragraph", title: "Paragraph", class: "ck-heading_paragraph" },
               { model: "heading2", view: "h2", title: "Heading 2", class: "ck-heading_heading2" },
               { model: "heading3", view: "h3", title: "Heading 3", class: "ck-heading_heading3" },
+              {
+                model: "headingFaq",
+                view: { name: "h4", classes: "blog-faq-heading" },
+                title: "FAQ",
+                class: "ck-heading_heading4",
+              },
             ],
           },
           image: {
@@ -197,6 +203,14 @@ export function RichTextEditorClient({
           font-weight: 700;
           color: #ffffff;
           margin: 1.15rem 0 0.5rem;
+        }
+        .ming-ck-wrapper .ck-content h4.blog-faq-heading {
+          font-size: 1.1rem;
+          font-weight: 700;
+          color: #5eead4;
+          margin: 1.1rem 0 0.45rem;
+          padding-left: 0.75rem;
+          border-left: 3px solid #00b2be;
         }
         .ming-ck-wrapper .ck-content a {
           color: #ffcf00;
