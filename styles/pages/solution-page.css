@@ -2826,6 +2826,10 @@ nextjs-portal,
   font-weight: 700;
   line-height: 1.25;
   color: #0f172a;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .moled-guides-section .guide-card p {
@@ -2833,6 +2837,10 @@ nextjs-portal,
   color: #4b5563;
   font-size: 13px;
   line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .moled-guides-section .guide-card a {

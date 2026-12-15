@@ -10,6 +10,7 @@ export default async function BlogPage() {
             include: {
                 author: { select: { id: true, name: true, email: true } },
                 solutionPage: { select: { id: true, badgeText: true, slug: true } },
+                solutionProduct: { select: { id: true, nameEn: true, nameId: true, slug: true } },
             }
         }),
         prisma.user.findMany({
@@ -17,7 +18,16 @@ export default async function BlogPage() {
         }),
         prisma.solutionPage.findMany({
             orderBy: { order: 'asc' },
-            select: { id: true, badgeText: true, slug: true }
+            select: {
+                id: true,
+                badgeText: true,
+                slug: true,
+                products: {
+                    where: { isActive: true },
+                    orderBy: { order: 'asc' },
+                    select: { id: true, nameEn: true, nameId: true, slug: true },
+                },
+            }
         }),
     ]);
 

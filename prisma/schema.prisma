@@ -30,8 +30,10 @@ model Post {
   published        Boolean                  @default(false)
   authorId         String
   author           User                     @relation(fields: [authorId], references: [id])
-  solutionPageId   String?
-  solutionPage     SolutionPage?            @relation(fields: [solutionPageId], references: [id], onDelete: SetNull)
+  solutionPageId    String?
+  solutionPage      SolutionPage?            @relation(fields: [solutionPageId], references: [id], onDelete: SetNull)
+  solutionProductId String?
+  solutionProduct   SolutionProduct?         @relation(fields: [solutionProductId], references: [id], onDelete: SetNull)
   createdAt        DateTime                 @default(now())
   updatedAt        DateTime                 @updatedAt
   solutionInsights SolutionProductInsight[]
@@ -321,6 +323,7 @@ model SolutionProduct {
   caseStudies    SolutionProductCaseStudy[]
   insights       SolutionProductInsight[]
   faqCategories  FaqCategory[]
+  posts          Post[]
 
   @@unique([solutionPageId, slug])
 }

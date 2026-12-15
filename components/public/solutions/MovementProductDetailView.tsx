@@ -339,25 +339,25 @@ export function MovementProductDetailView({
       </section>
 
       {/* SECTION 6: GUIDES & INSIGHTS */}
-      <section className="moled-guides-section" id="guides">
-        <div className="section-head">
-          <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
-            {t(
-              product.guidesTitleEn || `${product.nameEn} Guides & Insights`,
-              product.guidesTitleId || `Panduan & Insight ${product.nameId}`
-            )}
-          </h2>
-          <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
-            {t(
-              product.guidesDescriptionEn || "Read for detail insight",
-              product.guidesDescriptionId || "Baca insight selengkapnya"
-            )}
-          </p>
-        </div>
+      {(product.insights ?? []).some((item) => Boolean(item.post)) && (
+        <section className="moled-guides-section" id="guides">
+          <div className="section-head">
+            <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
+              {t(
+                product.guidesTitleEn || `${product.nameEn} Guides & Insights`,
+                product.guidesTitleId || `Panduan & Insight ${product.nameId}`
+              )}
+            </h2>
+            <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
+              {t(
+                product.guidesDescriptionEn || "Read for detail insight",
+                product.guidesDescriptionId || "Baca insight selengkapnya"
+              )}
+            </p>
+          </div>
 
-        <div className="guides-grid">
-          {product.insights && product.insights.length > 0 ? (
-            product.insights.map(
+          <div className="guides-grid">
+            {(product.insights ?? []).map(
               (insight) =>
                 insight.post && (
                   <article className="guide-card" key={insight.id ?? insight.postId}>
@@ -384,41 +384,18 @@ export function MovementProductDetailView({
                     </div>
                   </article>
                 )
-            )
-          ) : (
-            [1, 2, 3, 4].map((idx) => (
-              <article className="guide-card" key={idx}>
-                <div className="guide-card-media">
-                  <Image
-                    src={heroImage}
-                    alt={`${product.nameEn} guide ${idx}`}
-                    fill
-                    sizes="(max-width: 860px) 100vw, 25vw"
-                  />
-                </div>
-                <div className="guide-card-body">
-                  <h3 style={resolveTypographyStyle("xl", typographyPresets)}>{t("Planning high-impact campaigns", "Merencanakan kampanye berdampak tinggi")}</h3>
-                  <p style={resolveTypographyStyle("sm", typographyPresets)}>
-                    {t(
-                      "Connect published blog posts in CMS to customize this insight card.",
-                      "Hubungkan artikel blog terbitan di CMS untuk menyesuaikan kartu insight ini."
-                    )}
-                  </p>
-                  <Link href={localizePath("/blog")}>{t("READ MORE", "BACA SELENGKAPNYA")}</Link>
-                </div>
-              </article>
-            ))
-          )}
-        </div>
+            )}
+          </div>
 
-        <nav className="guides-taxonomy" aria-label="Related topics">
-          <Link href={localizePath("/our-solution")}>OOH</Link>
-          <span>·</span>
-          <Link href={localizePath(`/solutions/${solutionSlug}`)}>{solutionBadge}</Link>
-          <span>·</span>
-          <span>{productName}</span>
-        </nav>
-      </section>
+          <nav className="guides-taxonomy" aria-label="Related topics">
+            <Link href={localizePath("/our-solution")}>OOH</Link>
+            <span>·</span>
+            <Link href={localizePath(`/solutions/${solutionSlug}`)}>{solutionBadge}</Link>
+            <span>·</span>
+            <span>{productName}</span>
+          </nav>
+        </section>
+      )}
 
       {/* SECTION 7: MODULAR FAQ ACCORDION */}
       {activeFaq && (

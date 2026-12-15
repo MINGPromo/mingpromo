@@ -966,6 +966,7 @@ export function SolutionPageManager({
                           <CollapsibleSection
                             number={4}
                             title="Guides & Insights"
+                            description="Otomatis menampilkan artikel blog Published yang terhubung ke kategori Solution / Produk ini."
                             isOpen={Boolean(openProductSections[4])}
                             isActive={activePreviewSection?.label.startsWith("4.")}
                             onToggle={() => toggleProductSection(4)}
@@ -973,8 +974,17 @@ export function SolutionPageManager({
                           >
                             <FieldPair label="Guides Section Title" valueEn={item.guidesTitleEn ?? ""} valueId={item.guidesTitleId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, guidesTitleEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, guidesTitleId: value } : entry))} />
                             <FieldPair label="Guides Section Subtitle" valueEn={item.guidesDescriptionEn ?? ""} valueId={item.guidesDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, guidesDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, guidesDescriptionId: value } : entry))} />
-                            {(item.insights ?? []).map((insight, insightIndex) => { const post = insight.post ?? availablePosts.find((candidate) => candidate.id === insight.postId); return <div key={insight.id ?? insight.postId} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 p-3"><span className="text-sm text-gray-200">{post?.title ?? "Post tidak ditemukan"}</span><button type="button" onClick={() => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, insights: (entry.insights ?? []).filter((_, childIndex) => childIndex !== insightIndex) } : entry))} className="rounded-lg p-2 text-red-400 hover:bg-red-500/10" aria-label="Remove insight"><Trash2 className="h-4 w-4" /></button></div>; })}
-                            <select value="" onChange={(event) => { const post = availablePosts.find((candidate) => candidate.id === event.target.value); if (!post) return; setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, insights: [...(entry.insights ?? []), { postId: post.id, post }] } : entry)); }} className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white"><option value="">Pilih published blog post...</option>{availablePosts.filter((post) => !(item.insights ?? []).some((insight) => insight.postId === post.id)).map((post) => <option key={post.id} value={post.id}>{post.title}</option>)}</select>
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/25 px-3.5 py-2.5 text-xs text-gray-300">
+                              <span>Artikel otomatis ditarik dari CMS Blog (Published). Jika belum ada artikel terkait, section ini disembunyikan.</span>
+                              <a
+                                href="/dashboard/blog"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                              >
+                                Kelola di CMS Blog <ExternalLink className="h-3 w-3" />
+                              </a>
+                            </div>
                           </CollapsibleSection>
 
                           {/* SECTION 5: PRODUCT FAQ */}

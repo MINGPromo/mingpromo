@@ -23,10 +23,18 @@ import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import { RichTextEditor } from "@/components/dashboard/rich-text-editor";
 import { toEditorHtml } from "@/lib/post-content";
 
+interface SolutionProductOption {
+  id: string;
+  nameEn: string;
+  nameId: string;
+  slug: string | null;
+}
+
 interface SolutionOption {
   id: string;
   badgeText: string;
   slug: string;
+  products?: SolutionProductOption[];
 }
 
 interface Post {
@@ -41,6 +49,8 @@ interface Post {
   published: boolean;
   solutionPageId?: string | null;
   solutionPage?: SolutionOption | null;
+  solutionProductId?: string | null;
+  solutionProduct?: SolutionProductOption | null;
   createdAt: Date;
   author: {
     id: string;
@@ -64,6 +74,7 @@ interface PostFormState {
   seoDescription: string;
   authorId: string;
   solutionPageId: string;
+  solutionProductId: string;
   published: boolean;
 }
 
@@ -99,6 +110,7 @@ export function PostManager({
       seoDescription: "",
       authorId: defaultAuthorId,
       solutionPageId: "",
+      solutionProductId: "",
       published: true,
     }),
     [defaultAuthorId]
@@ -194,6 +206,7 @@ export function PostManager({
       seoDescription: item.seoDescription || "",
       authorId: item.author?.id || defaultAuthorId,
       solutionPageId: item.solutionPageId || "",
+      solutionProductId: item.solutionProductId || "",
       published: item.published,
     };
     setEditingItem(item);
@@ -231,6 +244,7 @@ export function PostManager({
     data.append("seoDescription", formData.seoDescription);
     data.append("authorId", formData.authorId);
     data.append("solutionPageId", formData.solutionPageId);
+    data.append("solutionProductId", formData.solutionPageId ? formData.solutionProductId : "");
     data.append("published", String(formData.published));
 
     try {
@@ -429,7 +443,13 @@ export function PostManager({
                 <label className="block text-xs font-medium text-gray-400 mb-1.5">Solution Category</label>
                 <select
                   value={formData.solutionPageId}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, solutionPageId: e.target.value }))}
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      solutionPageId: e.target.value,
+                      solutionProductId: "",
+                    }))
+                  }
                   className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-brand/50"
                 >
                   <option value="">General / All Solutions</option>
@@ -440,6 +460,45 @@ export function PostManager({
                   ))}
                 </select>
               </div>
+
+              {(() => {
+                const selectedSolution = solutions.find((sol) => sol.id === formData.solutionPageId);
+                const availableProducts = selectedSolution?.products ?? [];
+                const isDisabled = !formData.solutionPageId || availableProducts.length === 0;
+                return (
+                  <div>
+                    <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                      Specific Product <span className="text-gray-500">(Optional)</span>
+                    </label>
+                    <select
+                      value={isDisabled ? "" : formData.solutionProductId}
+                      disabled={isDisabled}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, solutionProductId: e.target.value }))}
+                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-brand/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {!formData.solutionPageId ? (
+                        <option value="">Please select solution category first</option>
+                      ) : availableProducts.length === 0 ? (
+                        <option value="">No products in {selectedSolution?.badgeText}</option>
+                      ) : (
+                        <>
+                          <option value="">All products in {selectedSolution?.badgeText}</option>
+                          {availableProducts.map((prod) => (
+                            <option key={prod.id} value={prod.id}>
+                              {prod.nameEn}
+                            </option>
+                          ))}
+                        </>
+                      )}
+                    </select>
+                    {!formData.solutionPageId && (
+                      <p className="mt-1 text-[11px] text-amber-300/80">
+                        Please select solution category first
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div>
                 <label className="block text-xs font-medium text-gray-400 mb-1.5">Author</label>
@@ -634,6 +693,11 @@ export function PostManager({
                   {post.solutionPage && (
                     <span className="rounded-full bg-[#00b2be]/15 border border-[#00b2be]/30 px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#00b2be]">
                       {post.solutionPage.badgeText}
+                    </span>
+                  )}
+                  {post.solutionProduct && (
+                    <span className="rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-gray-200">
+                      {post.solutionProduct.nameEn}
                     </span>
                   )}
                   <span className="font-mono bg-white/5 px-2 py-0.5 rounded text-xs">{post.slug}</span>

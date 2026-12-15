@@ -65,11 +65,53 @@ export async function getSolutionBySlug(slug: string) {
   ]);
 
   if (page) {
-    const presetMap = new Map(mockupPresets.map((p) => [p.id, p]));
-    page.products = page.products.map((product) => ({
-      ...product,
-      mockupPreset: product.mockupPresetId ? presetMap.get(product.mockupPresetId) ?? null : null,
-    })) as typeof page.products;
+    const [presetMap, publishedSolutionPosts] = await Promise.all([
+      Promise.resolve(new Map(mockupPresets.map((p) => [p.id, p]))),
+      prisma.post.findMany({
+        where: {
+          published: true,
+          solutionPageId: page.id,
+        },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          excerpt: true,
+          coverImage: true,
+          solutionProductId: true,
+        },
+      }),
+    ]);
+
+    page.products = page.products.map((product) => {
+      const specificPosts = publishedSolutionPosts.filter(
+        (post) => post.solutionProductId === product.id
+      );
+      const generalPosts = publishedSolutionPosts.filter(
+        (post) => !post.solutionProductId
+      );
+      const autoPosts = [...specificPosts, ...generalPosts].slice(0, 4);
+      const autoInsights = autoPosts.map((post, idx) => ({
+        id: post.id,
+        productId: product.id,
+        postId: post.id,
+        order: idx,
+        post: {
+          id: post.id,
+          title: post.title,
+          slug: post.slug,
+          excerpt: post.excerpt,
+          coverImage: post.coverImage,
+        },
+      }));
+
+      return {
+        ...product,
+        mockupPreset: product.mockupPresetId ? presetMap.get(product.mockupPresetId) ?? null : null,
+        insights: autoInsights,
+      };
+    }) as typeof page.products;
 
     // Semua FAQ bersifat Global agar konsisten di seluruh halaman
     page.faqCategories = globalFaqs as unknown as typeof page.faqCategories;

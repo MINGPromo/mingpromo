@@ -15,6 +15,8 @@ export async function createPost(formData: FormData) {
     const coverImage = formData.get("coverImage") as string;
     const authorId = formData.get("authorId") as string;
     const solutionPageId = ((formData.get("solutionPageId") as string) || "").trim() || null;
+    const rawProductId = ((formData.get("solutionProductId") as string) || "").trim() || null;
+    const solutionProductId = solutionPageId ? rawProductId : null;
     const seoTitle = ((formData.get("seoTitle") as string) || "").trim() || null;
     const seoDescription = ((formData.get("seoDescription") as string) || "").trim() || null;
     const published = formData.has("published") ? formData.get("published") === "true" : true;
@@ -28,6 +30,7 @@ export async function createPost(formData: FormData) {
             coverImage,
             authorId,
             solutionPageId,
+            solutionProductId,
             seoTitle,
             seoDescription,
             published,
@@ -36,6 +39,7 @@ export async function createPost(formData: FormData) {
 
     revalidatePath("/dashboard/blog");
     revalidatePath("/blog");
+    revalidatePath("/solutions", "layout");
 }
 
 export async function updatePost(id: string, formData: FormData) {
@@ -47,6 +51,8 @@ export async function updatePost(id: string, formData: FormData) {
     const excerpt = formData.get("excerpt") as string;
     const coverImage = formData.get("coverImage") as string;
     const solutionPageId = ((formData.get("solutionPageId") as string) || "").trim() || null;
+    const rawProductId = ((formData.get("solutionProductId") as string) || "").trim() || null;
+    const solutionProductId = solutionPageId ? rawProductId : null;
     const seoTitle = ((formData.get("seoTitle") as string) || "").trim() || null;
     const seoDescription = ((formData.get("seoDescription") as string) || "").trim() || null;
     const publishedUpdate = formData.has("published")
@@ -62,6 +68,7 @@ export async function updatePost(id: string, formData: FormData) {
             excerpt,
             coverImage,
             solutionPageId,
+            solutionProductId,
             seoTitle,
             seoDescription,
             ...publishedUpdate,
@@ -70,6 +77,7 @@ export async function updatePost(id: string, formData: FormData) {
 
     revalidatePath("/dashboard/blog");
     revalidatePath("/blog");
+    revalidatePath("/solutions", "layout");
     if (slug) revalidatePath(`/blog/${slug}`);
 }
 
@@ -81,4 +89,5 @@ export async function deletePost(id: string) {
 
     revalidatePath("/dashboard/blog");
     revalidatePath("/blog");
+    revalidatePath("/solutions", "layout");
 }
