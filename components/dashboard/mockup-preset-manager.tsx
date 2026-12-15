@@ -13,6 +13,8 @@ import {
   RotateCcw,
   Save,
   Trash2,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import {
   createMockupPreset,
@@ -23,7 +25,7 @@ import { uploadImage } from "@/app/actions/upload";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import {
   DEFAULT_2D_CORNERS,
-  parseMockupCorners,
+  parseMockupScreens,
   type MockupCornerPoint,
   type MockupPresetItem,
 } from "@/lib/mockup-defaults";
@@ -59,6 +61,8 @@ export function MockupPresetManager({
   const [mediaOpen, setMediaOpen] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; message: string } | null>(null);
   const [draggingCorner, setDraggingCorner] = useState<number | null>(null);
+  const [activeSpaceIndex, setActiveSpaceIndex] = useState(0);
+  const [calibratorZoom, setCalibratorZoom] = useState(1);
   const calibratorRef = useRef<HTMLDivElement | null>(null);
 
   const active = presets.find((p) => p.id === selectedId) ?? presets[0] ?? null;
@@ -70,8 +74,15 @@ export function MockupPresetManager({
     );
   };
 
-  const corners = parseMockupCorners(active?.cornersJson);
+  const screens = parseMockupScreens(active?.cornersJson);
+  const safeSpaceIndex = Math.min(activeSpaceIndex, screens.length - 1);
+  const corners = screens[safeSpaceIndex] ?? DEFAULT_2D_CORNERS;
   const truckConfig = parseTruckConfig(active?.configJson);
+
+  const serializeScreens = (nextScreens: MockupCornerPoint[][]) =>
+    nextScreens.length === 1
+      ? JSON.stringify(nextScreens[0])
+      : JSON.stringify(nextScreens);
 
   const handleCornerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (draggingCorner === null || !calibratorRef.current || !active) return;
@@ -83,7 +94,37 @@ export function MockupPresetManager({
         ? { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) }
         : pt
     );
-    updateActive({ cornersJson: JSON.stringify(nextCorners) });
+    const nextScreens = screens.map((sc, sIdx) =>
+      sIdx === safeSpaceIndex ? nextCorners : sc
+    );
+    updateActive({ cornersJson: serializeScreens(nextScreens) });
+  };
+
+  const handleAddSpace = () => {
+    const offset = (screens.length % 4) * 6;
+    const newSpace: MockupCornerPoint[] = [
+      { x: Math.min(72, 54 + offset), y: Math.min(40, 18 + offset) },
+      { x: Math.min(92, 78 + offset), y: Math.min(40, 20 + offset) },
+      { x: Math.min(92, 78 + offset), y: Math.min(82, 58 + offset) },
+      { x: Math.min(72, 54 + offset), y: Math.min(82, 56 + offset) },
+    ];
+    const nextScreens = [...screens, newSpace];
+    updateActive({ cornersJson: serializeScreens(nextScreens) });
+    setActiveSpaceIndex(nextScreens.length - 1);
+  };
+
+  const handleRemoveSpace = (idxToRemove: number) => {
+    if (screens.length <= 1) return;
+    const nextScreens = screens.filter((_, idx) => idx !== idxToRemove);
+    updateActive({ cornersJson: serializeScreens(nextScreens) });
+    setActiveSpaceIndex((prev) => Math.max(0, Math.min(prev, nextScreens.length - 1)));
+  };
+
+  const handleResetSpace = () => {
+    const nextScreens = screens.map((sc, sIdx) =>
+      sIdx === safeSpaceIndex ? DEFAULT_2D_CORNERS : sc
+    );
+    updateActive({ cornersJson: serializeScreens(nextScreens) });
   };
 
   const handleSave = async () => {
@@ -370,58 +411,141 @@ export function MockupPresetManager({
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-brand">
                       Interactive 4-Corner Calibrator (Geser 4 Titik Sudut Layar)
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => updateActive({ cornersJson: JSON.stringify(DEFAULT_2D_CORNERS) })}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-gray-300 hover:bg-white/5"
-                    >
-                      <RotateCcw className="w-3 h-3" /> Reset Sudut
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="inline-flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setCalibratorZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+                          disabled={calibratorZoom <= 1}
+                          title="Zoom Out"
+                          className="rounded-md p-1 text-gray-300 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none"
+                        >
+                          <ZoomOut className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCalibratorZoom(1)}
+                          title="Reset Zoom 100%"
+                          className="px-2 text-[11px] font-bold text-gray-200 hover:text-white"
+                        >
+                          {Math.round(calibratorZoom * 100)}%
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCalibratorZoom((z) => Math.min(4, Number((z + 0.5).toFixed(1))))}
+                          disabled={calibratorZoom >= 4}
+                          title="Zoom In"
+                          className="rounded-md p-1 text-gray-300 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none"
+                        >
+                          <ZoomIn className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddSpace}
+                        className="inline-flex items-center gap-1 rounded-lg border border-brand/40 bg-brand/15 px-2.5 py-1 text-xs font-semibold text-brand hover:bg-brand/25"
+                      >
+                        <Plus className="w-3 h-3" /> Tambah Space
+                      </button>
+                      {screens.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSpace(safeSpaceIndex)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-300 hover:bg-red-500/20"
+                        >
+                          <Trash2 className="w-3 h-3" /> Hapus Space {safeSpaceIndex + 1}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleResetSpace}
+                        className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-gray-300 hover:bg-white/5"
+                      >
+                        <RotateCcw className="w-3 h-3" /> Reset Sudut
+                      </button>
+                    </div>
                   </div>
 
-                  <div
-                    ref={calibratorRef}
-                    onPointerMove={handleCornerPointerMove}
-                    onPointerUp={() => setDraggingCorner(null)}
-                    onPointerLeave={() => setDraggingCorner(null)}
-                    className="relative w-full overflow-hidden rounded-xl border border-white/15 bg-black select-none touch-none"
-                  >
-                    <img
-                      src={active.backgroundImageUrl || "/assets/mockups/billboard.jpg"}
-                      alt={active.name}
-                      className="block w-full h-auto pointer-events-none"
-                    />
-                    <svg
-                      viewBox="0 0 100 100"
-                      preserveAspectRatio="none"
-                      className="absolute inset-0 w-full h-full pointer-events-none"
+                  {screens.length > 1 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {screens.map((_, sIdx) => {
+                        const isSelected = sIdx === safeSpaceIndex;
+                        return (
+                          <button
+                            key={sIdx}
+                            type="button"
+                            onClick={() => setActiveSpaceIndex(sIdx)}
+                            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                              isSelected
+                                ? "bg-pink-500 text-white shadow-sm"
+                                : "border border-white/10 bg-white/5 text-gray-300 hover:bg-white/10"
+                            }`}
+                          >
+                            Space {sIdx + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="w-full overflow-auto max-h-[580px] rounded-xl border border-white/15 bg-black">
+                    <div
+                      ref={calibratorRef}
+                      onPointerMove={handleCornerPointerMove}
+                      onPointerUp={() => setDraggingCorner(null)}
+                      onPointerLeave={() => setDraggingCorner(null)}
+                      style={{ width: `${calibratorZoom * 100}%` }}
+                      className="relative select-none touch-none"
                     >
-                      <polygon
-                        points={corners.map((p) => `${p.x},${p.y}`).join(" ")}
-                        fill="rgba(236, 72, 153, 0.35)"
-                        stroke="none"
+                      <img
+                        src={active.backgroundImageUrl || "/assets/mockups/billboard.jpg"}
+                        alt={active.name}
+                        className="block w-full h-auto pointer-events-none"
                       />
-                    </svg>
-                    {corners.map((pt, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onPointerDown={(e) => {
-                          e.currentTarget.setPointerCapture(e.pointerId);
-                          setDraggingCorner(idx);
-                        }}
-                        style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
-                        title={CORNER_LABELS[idx]}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#fccd03] border border-black/90 shadow cursor-grab active:cursor-grabbing flex items-center justify-center text-[7px] font-black leading-none text-black after:content-[''] after:absolute after:-inset-2"
+                      <svg
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        className="absolute inset-0 w-full h-full"
                       >
-                        {idx + 1}
-                      </button>
-                    ))}
+                        {screens.map((sc, sIdx) => {
+                          const isSelected = sIdx === safeSpaceIndex;
+                          return (
+                            <polygon
+                              key={sIdx}
+                              points={sc.map((p) => `${p.x},${p.y}`).join(" ")}
+                              fill={isSelected ? "rgba(236, 72, 153, 0.35)" : "rgba(236, 72, 153, 0.16)"}
+                              stroke={isSelected ? "none" : "rgba(236, 72, 153, 0.6)"}
+                              strokeWidth={isSelected ? 0 : 0.35}
+                              strokeDasharray={isSelected ? undefined : "1 1"}
+                              className={isSelected ? "pointer-events-none" : "cursor-pointer"}
+                              onClick={() => {
+                                if (!isSelected) setActiveSpaceIndex(sIdx);
+                              }}
+                            />
+                          );
+                        })}
+                      </svg>
+                      {corners.map((pt, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onPointerDown={(e) => {
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            setDraggingCorner(idx);
+                          }}
+                          style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
+                          title={CORNER_LABELS[idx]}
+                          className="absolute -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#fccd03] border border-black/90 shadow cursor-grab active:cursor-grabbing flex items-center justify-center text-[7px] font-black leading-none text-black after:content-[''] after:absolute after:-inset-2"
+                        >
+                          {idx + 1}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 

@@ -3377,68 +3377,105 @@ nextjs-portal,
   border: 1px solid #e5e7eb;
   background: #f8fafc;
   overflow: hidden;
-  min-height: clamp(460px, 56vh, 560px);
+  min-height: clamp(520px, 64vh, 640px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 64px 32px;
+  padding: 56px 28px;
 }
 
 .cs-outcomes-blur-layer {
   position: absolute;
   inset: 0;
-  padding: 48px 56px;
+  padding: 28px 34px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 28px;
-  filter: blur(8px);
-  opacity: 0.62;
+  gap: 16px;
+  filter: blur(6.5px);
+  opacity: 0.72;
   pointer-events: none;
   user-select: none;
 }
 
 .cs-metrics-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .cs-metric-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
+.cs-metric-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-metric-delta {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #0d9488;
+  background: rgba(0, 178, 190, 0.14);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.cs-metric-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .cs-metric-box strong {
-  font-size: clamp(54px, 5vw, 76px);
+  font-size: clamp(24px, 2.2vw, 34px);
   font-weight: 900;
   color: #0b0c0d;
   line-height: 1;
 }
 
-.cs-metric-box span {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--solution-teal, #00b2be);
+.cs-metric-spark {
+  width: 68px;
+  height: 22px;
+  flex: 0 0 auto;
 }
 
 .cs-chart-mock-row {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 28px;
-  height: clamp(190px, 24vh, 250px);
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 16px;
+  min-height: 205px;
 }
 
 .cs-chart-mock-block {
   border-radius: 16px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  padding: 20px 24px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
   overflow: hidden;
 }
 
@@ -3446,21 +3483,41 @@ nextjs-portal,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .cs-chart-mock-title {
-  width: 110px;
-  height: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e293b;
+  letter-spacing: 0.01em;
+}
+
+.cs-chart-mock-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-legend-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
-  background: #1e293b;
+}
+
+.cs-legend-dot.is-teal {
+  background: #00b2be;
+}
+
+.cs-legend-dot.is-sky {
+  background: #0ea5e9;
 }
 
 .cs-chart-mock-pill {
-  width: 64px;
-  height: 18px;
+  width: 52px;
+  height: 16px;
   border-radius: 999px;
-  background: rgba(0, 178, 190, 0.25);
+  background: rgba(0, 178, 190, 0.22);
 }
 
 .cs-chart-svg {
@@ -3469,29 +3526,99 @@ nextjs-portal,
   flex: 1 1 auto;
 }
 
+.cs-chart-axis-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.cs-donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex: 1 1 auto;
+}
+
+.cs-donut-svg {
+  width: 104px;
+  height: 104px;
+  flex: 0 0 auto;
+}
+
+.cs-donut-center {
+  font-size: 18px;
+  font-weight: 900;
+  fill: #0b0c0d;
+}
+
+.cs-donut-legend {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 11px;
+  color: #475569;
+}
+
+.cs-donut-legend div {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-donut-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: block;
+}
+
+.cs-donut-legend b {
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.cs-heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cs-heatmap-cell {
+  height: 12px;
+  border-radius: 3px;
+}
+
 .cs-bar-list {
   display: flex;
   flex-direction: column;
   justify-content: space-around;
   flex: 1 1 auto;
-  gap: 12px;
+  gap: 8px;
 }
 
 .cs-bar-row {
   display: grid;
-  grid-template-columns: 44px 1fr;
+  grid-template-columns: 58px 1fr;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .cs-bar-label {
-  height: 10px;
-  border-radius: 999px;
-  background: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cs-bar-track {
-  height: 12px;
+  height: 9px;
   border-radius: 999px;
   background: #f1f5f9;
   overflow: hidden;
@@ -3503,15 +3630,112 @@ nextjs-portal,
   background: #00b2be;
 }
 
+.cs-data-table-mock {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-table-row {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1.1fr 64px;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.cs-table-row.is-head {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.cs-table-row .is-zone {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cs-table-row .is-score {
+  justify-self: end;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(0, 178, 190, 0.16);
+  color: #0d9488;
+  font-weight: 800;
+}
+
 .cs-outcomes-gate {
   position: relative;
   z-index: 2;
   max-width: 600px;
+  padding: 28px 34px;
+  border-radius: 24px;
+  background: radial-gradient(circle, rgba(248, 250, 252, 0.94) 0%, rgba(248, 250, 252, 0.78) 65%, rgba(248, 250, 252, 0) 100%);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
+}
+
+@media (max-width: 1024px) {
+  .cs-metrics-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cs-chart-mock-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cs-chart-mock-bars {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .cs-outcomes-card {
+    min-height: 460px;
+    padding: 36px 16px;
+  }
+
+  .cs-outcomes-blur-layer {
+    padding: 18px;
+  }
+
+  .cs-metrics-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cs-chart-mock-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-chart-mock-bars {
+    grid-column: span 1;
+  }
+
+  .cs-table-row {
+    grid-template-columns: 1.5fr 1fr 56px;
+  }
+
+  .cs-table-row span:nth-child(3),
+  .cs-table-row span:nth-child(4) {
+    display: none;
+  }
+
+  .cs-outcomes-gate {
+    padding: 20px 18px;
+  }
 }
 
 .cs-lock-badge {
@@ -3753,6 +3977,17 @@ nextjs-portal,
   flex-direction: column;
   align-items: center;
   text-align: center;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.brain-pillar-card.is-active {
+  transform: translateY(-4px);
+}
+
+.brain-pillar-card.is-dimmed {
+  opacity: 0.58;
 }
 
 .brain-pillar-media {
@@ -3763,10 +3998,21 @@ nextjs-portal,
   overflow: hidden;
   background: #0f172a;
   box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+  transition: box-shadow 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brain-pillar-card:focus-visible .brain-pillar-media,
+.brain-pillar-card.is-active .brain-pillar-media {
+  box-shadow: 0 18px 40px rgba(0, 178, 190, 0.28), 0 0 0 2.5px var(--solution-teal, #00b2be);
 }
 
 .brain-pillar-media img {
   object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brain-pillar-card.is-active .brain-pillar-media img {
+  transform: scale(1.03);
 }
 
 .brain-pillar-caption {
@@ -3805,6 +4051,94 @@ nextjs-portal,
 }
 
 /* Flowchart Connectors */
+@keyframes brainFlowBeam {
+  0% {
+    stroke-dashoffset: 26;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  34% {
+    opacity: 1;
+  }
+  40%, 100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+
+@keyframes brainFlowMidBeam {
+  0%, 50% {
+    stroke-dashoffset: 26;
+    opacity: 0;
+  }
+  54% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  76%, 100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+
+@keyframes brainBoxOutlinePulse {
+  0%, 34%, 64%, 100% {
+    box-shadow: 0 4px 16px rgba(0, 178, 190, 0.06);
+    border-color: rgba(0, 178, 190, 0.85);
+  }
+  44% {
+    box-shadow: 0 0 0 2px rgba(25, 227, 240, 0.3), 0 0 24px rgba(0, 212, 227, 0.36);
+    border-color: #19e3f0;
+  }
+}
+
+@keyframes brainBoxSolidPulse {
+  0%, 70%, 98%, 100% {
+    box-shadow: 0 12px 28px rgba(0, 178, 190, 0.24);
+  }
+  82% {
+    box-shadow: 0 12px 34px rgba(0, 178, 190, 0.42), 0 0 28px rgba(25, 227, 240, 0.55);
+  }
+}
+
+@keyframes brainBoxSheen1 {
+  0%, 35% {
+    transform: translateY(-115%);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  56% {
+    opacity: 0.9;
+  }
+  60%, 100% {
+    transform: translateY(180%);
+    opacity: 0;
+  }
+}
+
+@keyframes brainBoxSheen2 {
+  0%, 71% {
+    transform: translateY(-115%);
+    opacity: 0;
+  }
+  76% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.9;
+  }
+  96%, 100% {
+    transform: translateY(180%);
+    opacity: 0;
+  }
+}
+
 .brain-flow-connectors {
   width: 100%;
   display: flex;
@@ -3813,51 +4147,125 @@ nextjs-portal,
   margin-top: 18px;
 }
 
-.brain-flow-branch-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--brain-gap);
-}
-
-.brain-flow-drop {
-  width: 1.5px;
-  height: 28px;
-  background: var(--solution-teal, #00b2be);
-  justify-self: center;
-}
-
-.brain-flow-horizontal {
-  width: calc(66.6667% + var(--brain-gap) * 0.6667 + 1.5px);
-  height: 1.5px;
-  background: var(--solution-teal, #00b2be);
-}
-
-.brain-flow-stem {
+.brain-flow-desktop {
   position: relative;
-  width: 1.5px;
-  height: 36px;
-  background: var(--solution-teal, #00b2be);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  width: 100%;
+  height: 92px;
 }
 
-.brain-flow-arrowhead {
-  width: 8px;
-  height: 8px;
-  border-right: 1.5px solid var(--solution-teal, #00b2be);
-  border-bottom: 1.5px solid var(--solution-teal, #00b2be);
-  transform: rotate(45deg);
-  margin-bottom: 1px;
+.brain-flow-svg {
+  width: 100%;
+  height: 92px;
+  display: block;
+  overflow: visible;
+}
+
+.brain-flow-mobile {
+  display: none;
+  justify-content: center;
+  width: 100%;
+}
+
+.brain-flow-mobile-svg {
+  display: block;
+  overflow: visible;
+}
+
+.brain-flow-base {
+  fill: none;
+  stroke: rgba(0, 178, 190, 0.45);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease;
+}
+
+.brain-flow-pulse {
+  fill: none;
+  stroke: #19e3f0;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 26 110;
+  animation: brainFlowBeam 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  filter: drop-shadow(0 0 4px rgba(25, 227, 240, 0.9)) drop-shadow(0 0 10px rgba(0, 178, 190, 0.6));
+  transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+}
+
+.brain-flow-connectors.has-active .brain-flow-branch:not(.is-active) .brain-flow-base {
+  stroke: rgba(0, 178, 190, 0.2);
+}
+
+.brain-flow-connectors.has-active .brain-flow-branch:not(.is-active) .brain-flow-pulse {
+  opacity: 0.15;
+  filter: none;
+}
+
+.brain-flow-branch.is-active .brain-flow-base {
+  stroke: rgba(0, 178, 190, 0.85);
+  stroke-width: 2.25;
+}
+
+.brain-flow-branch.is-active .brain-flow-pulse {
+  stroke: #40f5ff;
+  stroke-width: 3.5;
+  animation-duration: 1.5s;
+  filter: drop-shadow(0 0 6px rgba(64, 245, 255, 0.95)) drop-shadow(0 0 14px rgba(0, 178, 190, 0.85));
+}
+
+.brain-flow-arrowhead-svg {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: block;
+  overflow: visible;
+}
+
+.brain-flow-arrowhead-svg path,
+.brain-flow-arrowhead-path {
+  fill: none;
+  stroke: var(--solution-teal, #00b2be);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(0, 212, 227, 0.55));
+  transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+}
+
+.brain-flow-connectors.has-active .brain-flow-arrowhead-svg path,
+.brain-flow-connectors.has-active .brain-flow-arrowhead-path,
+.brain-flow-mid-arrow.is-active .brain-flow-arrowhead-path {
+  stroke: #22f3ff;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 6px rgba(34, 243, 255, 0.9)) drop-shadow(0 0 12px rgba(0, 178, 190, 0.7));
 }
 
 .brain-flow-box {
+  position: relative;
+  overflow: hidden;
   width: min(780px, 100%);
   padding: 26px 36px;
   border-radius: 18px;
   text-align: center;
   box-sizing: border-box;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.brain-flow-box::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 75%;
+  pointer-events: none;
+  transform: translateY(-115%);
+}
+
+.brain-flow-box h3,
+.brain-flow-box p {
+  position: relative;
+  z-index: 1;
 }
 
 .brain-flow-box h3 {
@@ -3876,6 +4284,18 @@ nextjs-portal,
   background: #ffffff;
   border: 1.5px solid var(--solution-teal, #00b2be);
   color: #0b0c0d;
+  animation: brainBoxOutlinePulse 2.4s ease-in-out infinite;
+}
+
+.brain-flow-box.is-outline::after {
+  background: linear-gradient(180deg, transparent, rgba(0, 212, 227, 0.16), transparent);
+  animation: brainBoxSheen1 2.4s ease-in-out infinite;
+}
+
+.brain-flow-box.is-outline.is-highlighted {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0, 178, 190, 0.24), 0 0 0 2px rgba(25, 227, 240, 0.35);
+  border-color: #19e3f0;
 }
 
 .brain-flow-box.is-outline p {
@@ -3886,6 +4306,17 @@ nextjs-portal,
   background: var(--solution-teal, #00b2be);
   color: #ffffff;
   box-shadow: 0 12px 28px rgba(0, 178, 190, 0.24);
+  animation: brainBoxSolidPulse 2.4s ease-in-out infinite;
+}
+
+.brain-flow-box.is-solid::after {
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: brainBoxSheen2 2.4s ease-in-out infinite;
+}
+
+.brain-flow-box.is-solid.is-highlighted {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(0, 178, 190, 0.4), 0 0 24px rgba(25, 227, 240, 0.45);
 }
 
 .brain-flow-box.is-solid p {
@@ -3893,18 +4324,30 @@ nextjs-portal,
 }
 
 .brain-flow-mid-arrow {
-  position: relative;
-  height: 34px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
+  width: 100%;
 }
 
-.brain-flow-mid-line {
-  width: 1.5px;
-  flex: 1 1 auto;
-  background: var(--solution-teal, #00b2be);
+.brain-flow-mid-arrow svg {
+  display: block;
+  overflow: visible;
+}
+
+.brain-flow-mid-arrow .brain-flow-pulse {
+  animation-name: brainFlowMidBeam;
+}
+
+.brain-flow-mid-arrow.is-active .brain-flow-base {
+  stroke: rgba(0, 178, 190, 0.72);
+  stroke-width: 2.25;
+}
+
+.brain-flow-mid-arrow.is-active .brain-flow-pulse {
+  stroke: #40f5ff;
+  stroke-width: 3.25;
+  animation-duration: 1.5s;
+  filter: drop-shadow(0 0 6px rgba(64, 245, 255, 0.95)) drop-shadow(0 0 14px rgba(0, 178, 190, 0.85));
 }
 
 /* SECTION 4: BLURRED INSIGHT PREVIEW */
@@ -3942,9 +4385,30 @@ nextjs-portal,
     aspect-ratio: 16 / 10;
   }
 
-  .brain-flow-branch-row,
-  .brain-flow-horizontal {
+  .brain-flow-desktop {
     display: none;
+  }
+
+  .brain-flow-mobile {
+    display: flex;
+  }
+
+  .brain-flow-box {
+    padding: 20px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brain-flow-pulse {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: 0.65;
+  }
+
+  .brain-flow-box.is-outline,
+  .brain-flow-box.is-solid,
+  .brain-flow-box::after {
+    animation: none;
   }
 }
 

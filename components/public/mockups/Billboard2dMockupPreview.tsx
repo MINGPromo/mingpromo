@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, ImagePlus, RotateCcw, ShieldCheck, Sparkles, Upload } from "lucide-react";
-import { parseMockupCorners, type MockupCornerPoint } from "@/lib/mockup-defaults";
+import { parseMockupScreens, type MockupCornerPoint } from "@/lib/mockup-defaults";
 
 type Translate = (en: string, id: string) => string;
 
@@ -92,7 +92,7 @@ export function Billboard2dMockupPreview({
   const [scanlines, setScanlines] = useState(ledScanlines);
   const [dragActive, setDragActive] = useState(false);
 
-  const corners = parseMockupCorners(cornersJson);
+  const screens = useMemo(() => parseMockupScreens(cornersJson), [cornersJson]);
   const bgUrl = backgroundImageUrl || "/assets/mockups/billboard.jpg";
 
   useEffect(() => {
@@ -218,35 +218,37 @@ export function Billboard2dMockupPreview({
         for (let x = 0; x < ow; x += 6) offCtx.fillRect(x, 0, 1, oh);
       }
 
-      const pxCorners = corners.map((pt) => ({
-        x: (pt.x / 100) * w,
-        y: (pt.y / 100) * h,
-      }));
-
       const steps = 8;
-      for (let iy = 0; iy < steps; iy++) {
-        const v0 = iy / steps;
-        const v1 = (iy + 1) / steps;
-        for (let ix = 0; ix < steps; ix++) {
-          const u0 = ix / steps;
-          const u1 = (ix + 1) / steps;
+      for (const screenCorners of screens) {
+        const pxCorners = screenCorners.map((pt) => ({
+          x: (pt.x / 100) * w,
+          y: (pt.y / 100) * h,
+        }));
 
-          const p00 = bilerp(pxCorners, u0, v0);
-          const p10 = bilerp(pxCorners, u1, v0);
-          const p01 = bilerp(pxCorners, u0, v1);
-          const p11 = bilerp(pxCorners, u1, v1);
+        for (let iy = 0; iy < steps; iy++) {
+          const v0 = iy / steps;
+          const v1 = (iy + 1) / steps;
+          for (let ix = 0; ix < steps; ix++) {
+            const u0 = ix / steps;
+            const u1 = (ix + 1) / steps;
 
-          const su0 = u0 * ow;
-          const su1 = u1 * ow;
-          const sv0 = v0 * oh;
-          const sv1 = v1 * oh;
+            const p00 = bilerp(pxCorners, u0, v0);
+            const p10 = bilerp(pxCorners, u1, v0);
+            const p01 = bilerp(pxCorners, u0, v1);
+            const p11 = bilerp(pxCorners, u1, v1);
 
-          drawTexturedTriangle(ctx, off, su0, sv0, su1, sv0, su1, sv1, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
-          drawTexturedTriangle(ctx, off, su0, sv0, su1, sv1, su0, sv1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+            const su0 = u0 * ow;
+            const su1 = u1 * ow;
+            const sv0 = v0 * oh;
+            const sv1 = v1 * oh;
+
+            drawTexturedTriangle(ctx, off, su0, sv0, su1, sv0, su1, sv1, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+            drawTexturedTriangle(ctx, off, su0, sv0, su1, sv1, su0, sv1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+          }
         }
       }
     },
-    [corners, fitMode, mediaType, panX, panY, productName, scanlines, t, zoom]
+    [fitMode, mediaType, panX, panY, productName, scanlines, screens, t, zoom]
   );
 
   useEffect(() => {

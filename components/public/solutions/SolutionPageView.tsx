@@ -42,6 +42,7 @@ export function SolutionPageView({
   const { t, localizePath } = useLanguage();
   const [activeLocation, setActiveLocation] = useState("all");
   const [activeMediaType, setActiveMediaType] = useState("all");
+  const [showAllProducts, setShowAllProducts] = useState(false);
   const [mediaDropdownOpen, setMediaDropdownOpen] = useState(false);
   const mediaDropdownRef = useRef<HTMLDivElement>(null);
   const [activeProductSlug, setActiveProductSlug] = useState<string | null>(initialProductSlug);
@@ -77,18 +78,32 @@ export function SolutionPageView({
   const activeFaq =
     page.faqCategories.find((category) => (category.id ?? category.key) === activeFaqCategory) ??
     page.faqCategories[0];
+  const productKeySets = useMemo(
+    () => page.products.map((p) => new Set(p.filterKeys.split(/[\s,]+/).filter(Boolean))),
+    [page.products],
+  );
   const locationFilters = useMemo(
-    () => page.filters.filter((f) => normalizeFilterGroup(f.group) === "location"),
-    [page.filters],
+    () =>
+      page.filters.filter(
+        (f) =>
+          normalizeFilterGroup(f.group) === "location" &&
+          productKeySets.some((keys) => keys.has(f.key)),
+      ),
+    [page.filters, productKeySets],
   );
   const mediaFilters = useMemo(() => {
     const defined = page.filters.filter((f) => normalizeFilterGroup(f.group) === "media");
-    if (defined.length > 0) return defined;
-    return [
-      { key: "digital", labelEn: "Digital", labelId: "Digital", group: "media" },
-      { key: "static", labelEn: "Static", labelId: "Statis", group: "media" },
-    ] satisfies SolutionFilterInput[];
-  }, [page.filters]);
+    const candidates =
+      defined.length > 0
+        ? defined
+        : ([
+            { key: "digital", labelEn: "Digital", labelId: "Digital", group: "media" },
+            { key: "static", labelEn: "Static", labelId: "Statis", group: "media" },
+          ] satisfies SolutionFilterInput[]);
+    return candidates.filter((f) => productKeySets.some((keys) => keys.has(f.key)));
+  }, [page.filters, productKeySets]);
+  const showLocationFilter = page.products.length > 2 && locationFilters.length >= 2;
+  const showMediaFilter = page.products.length > 2 && mediaFilters.length >= 2;
   const products = useMemo(
     () =>
       page.products.filter((product) => {
@@ -99,6 +114,10 @@ export function SolutionPageView({
       }),
     [activeLocation, activeMediaType, page.products],
   );
+
+  useEffect(() => {
+    setShowAllProducts(false);
+  }, [activeLocation, activeMediaType, page.slug]);
 
   const activeProduct = page.products.find((product) => product.slug === activeProductSlug) ?? null;
 
@@ -118,6 +137,9 @@ export function SolutionPageView({
   const backToSolution = () => {
     router.push(localizePath(`/solutions/${page.slug}`));
   };
+
+  const visibleProducts = showAllProducts ? products : products.slice(0, 6);
+  const hasMoreProducts = !showAllProducts && products.length > 6;
 
   return (
     <div className="solution-page-root">
@@ -203,19 +225,22 @@ export function SolutionPageView({
               <p>{t(page.productsDescriptionEn, page.productsDescriptionId)}</p>
             </div>
 
-            {(page.filters.length > 0 || page.products.length > 0) && (
+            {(showLocationFilter || showMediaFilter) && (
               <div className="solution-filter-row">
-                <div className="solution-filter-pills" role="group" aria-label={t("Filter locations", "Filter lokasi")}>
-                  <button type="button" className={activeLocation === "all" ? "active" : ""} onClick={() => setActiveLocation("all")}>
-                    {t("All Locations", "Semua Lokasi")}
-                  </button>
-                  {locationFilters.map((filter) => (
-                    <button type="button" key={filter.id ?? filter.key} className={activeLocation === filter.key ? "active" : ""} onClick={() => setActiveLocation(filter.key)}>
-                      {t(filter.labelEn, filter.labelId)}
+                {showLocationFilter && (
+                  <div className="solution-filter-pills" role="group" aria-label={t("Filter locations", "Filter lokasi")}>
+                    <button type="button" className={activeLocation === "all" ? "active" : ""} onClick={() => setActiveLocation("all")}>
+                      {t("All Locations", "Semua Lokasi")}
                     </button>
-                  ))}
-                </div>
-                <div className={`solution-filter-dropdown${mediaDropdownOpen ? " is-open" : ""}`} ref={mediaDropdownRef}>
+                    {locationFilters.map((filter) => (
+                      <button type="button" key={filter.id ?? filter.key} className={activeLocation === filter.key ? "active" : ""} onClick={() => setActiveLocation(filter.key)}>
+                        {t(filter.labelEn, filter.labelId)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {showMediaFilter && (
+                  <div className={`solution-filter-dropdown${mediaDropdownOpen ? " is-open" : ""}`} ref={mediaDropdownRef}>
                   <button
                     type="button"
                     className={`solution-filter-dropdown-trigger${activeMediaType !== "all" ? " is-filtered" : ""}`}
@@ -267,14 +292,15 @@ export function SolutionPageView({
                       })}
                     </div>
                   )}
-                </div>
+                  </div>
+                )}
               </div>
             )}
 
             {products.length > 0 ? (
               <>
                 <div className="solution-product-grid">
-                  {products.map((product, index) => {
+                  {visibleProducts.map((product, index) => {
                     const targetHref = product.slug
                       ? `/solutions/${page.slug}/${encodeURIComponent(product.slug)}`
                       : product.href || "/#contact";
@@ -289,15 +315,12 @@ export function SolutionPageView({
                     );
                   })}
                 </div>
-                {page.products.length > 6 && (
+                {hasMoreProducts && (
                   <div className="solution-products-more">
                     <button
                       type="button"
                       className="solution-button solution-button-teal"
-                      onClick={() => {
-                        setActiveLocation("all");
-                        setActiveMediaType("all");
-                      }}
+                      onClick={() => setShowAllProducts(true)}
                     >
                       {t("More Locations", "Lebih Banyak Lokasi")}
                     </button>

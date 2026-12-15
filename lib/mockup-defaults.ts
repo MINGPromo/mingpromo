@@ -48,18 +48,34 @@ export const defaultMockupPresets: Array<Omit<MockupPresetItem, "id">> = [
   },
 ];
 
-export function parseMockupCorners(cornersJson?: string | null): MockupCornerPoint[] {
-  if (!cornersJson) return DEFAULT_2D_CORNERS;
+function normalizeFourCorners(raw: unknown): MockupCornerPoint[] | null {
+  if (!Array.isArray(raw) || raw.length !== 4) return null;
+  if (typeof raw[0]?.x !== "number" && typeof raw[0]?.y !== "number") return null;
+  return raw.map((pt, idx) => ({
+    x: typeof pt?.x === "number" ? pt.x : DEFAULT_2D_CORNERS[idx].x,
+    y: typeof pt?.y === "number" ? pt.y : DEFAULT_2D_CORNERS[idx].y,
+  }));
+}
+
+export function parseMockupScreens(cornersJson?: string | null): MockupCornerPoint[][] {
+  if (!cornersJson) return [DEFAULT_2D_CORNERS];
   try {
     const parsed = JSON.parse(cornersJson);
-    if (Array.isArray(parsed) && parsed.length === 4) {
-      return parsed.map((pt, idx) => ({
-        x: typeof pt?.x === "number" ? pt.x : DEFAULT_2D_CORNERS[idx].x,
-        y: typeof pt?.y === "number" ? pt.y : DEFAULT_2D_CORNERS[idx].y,
-      }));
+    const single = normalizeFourCorners(parsed);
+    if (single) return [single];
+
+    if (Array.isArray(parsed)) {
+      const screens = parsed
+        .map((item) => normalizeFourCorners(item))
+        .filter((item): item is MockupCornerPoint[] => item !== null);
+      if (screens.length > 0) return screens;
     }
   } catch {
     // fallback
   }
-  return DEFAULT_2D_CORNERS;
+  return [DEFAULT_2D_CORNERS];
+}
+
+export function parseMockupCorners(cornersJson?: string | null): MockupCornerPoint[] {
+  return parseMockupScreens(cornersJson)[0];
 }

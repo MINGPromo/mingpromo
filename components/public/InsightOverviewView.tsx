@@ -164,8 +164,8 @@ export function InsightOverviewView({
                     />
                   </div>
                   <div className="insight-card-body">
-                    <h3 className="insight-card-title" style={resolveTypographyStyle("xl", typographyPresets)}>{post.title}</h3>
-                    <p className="insight-card-excerpt" style={resolveTypographyStyle("sm", typographyPresets)}>
+                    <h3 className="insight-card-title">{post.title}</h3>
+                    <p className="insight-card-excerpt">
                       {post.excerpt ||
                         t(
                           "Read our latest outdoor advertising insights and campaign strategies.",
