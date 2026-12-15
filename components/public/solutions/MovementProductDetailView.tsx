@@ -210,54 +210,56 @@ export function MovementProductDetailView({
       </section>
 
       {/* SECTION 5: FEATURED WORKS CAROUSEL */}
-      <section className="moled-works-section" id="works">
-        <div className="works-inner">
-          <div className="works-header-row">
-            <div className="section-head" style={{ marginBottom: 0 }}>
-              <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
-                {t(
-                  product.worksTitleEn || "Real Campaigns. Moving Brand Stories.",
-                  product.worksTitleId || "Kampanye Nyata. Cerita Brand yang Bergerak."
-                )}
-              </h2>
-              <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
-                {t(
-                  product.worksDescriptionEn ||
-                  `See how brands use MING Promotion's ${product.nameEn} advertising to bring their messages closer to audiences. From city-wide awareness campaigns to multi-city roadshows, explore how moving digital screens connect brands with people across Indonesia.`,
-                  product.worksDescriptionId ||
-                  `Lihat bagaimana brand menggunakan iklan ${product.nameId} MING Promotion untuk membawa pesan lebih dekat ke audiens. Dari kampanye awareness seluruh kota hingga roadshow multi-kota.`
-                )}
-              </p>
+      {product.caseStudies && product.caseStudies.length > 0 && (
+        <section className="moled-works-section" id="works">
+          <div className="works-inner">
+            <div className="works-header-row">
+              <div className="section-head" style={{ marginBottom: 0 }}>
+                <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
+                  {t(
+                    product.worksTitleEn || "Real Campaigns. Proven Brand Stories.",
+                    product.worksTitleId || "Kampanye Nyata. Cerita Brand yang Terbukti."
+                  )}
+                </h2>
+                <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
+                  {t(
+                    product.worksDescriptionEn ||
+                      `See how brands deploy ${product.nameEn} to capture attention and connect with audiences across Indonesia.`,
+                    product.worksDescriptionId ||
+                      `Lihat bagaimana brand memanfaatkan ${product.nameId} untuk menarik perhatian dan menjangkau audiens di seluruh Indonesia.`
+                  )}
+                </p>
+              </div>
+              {(canScrollPrev || canScrollNext) && (
+                <div className="works-nav-group">
+                  <button
+                    type="button"
+                    className="works-nav-btn"
+                    aria-label="Previous featured work"
+                    disabled={!canScrollPrev}
+                    onClick={() =>
+                      worksGridRef.current?.scrollBy({ left: -380, behavior: "smooth" })
+                    }
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    className="works-nav-btn"
+                    aria-label="Next featured work"
+                    disabled={!canScrollNext}
+                    onClick={() =>
+                      worksGridRef.current?.scrollBy({ left: 380, behavior: "smooth" })
+                    }
+                  >
+                    →
+                  </button>
+                </div>
+              )}
             </div>
-            <div className="works-nav-group">
-              <button
-                type="button"
-                className="works-nav-btn"
-                aria-label="Previous featured work"
-                disabled={!canScrollPrev}
-                onClick={() =>
-                  worksGridRef.current?.scrollBy({ left: -380, behavior: "smooth" })
-                }
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                className="works-nav-btn"
-                aria-label="Next featured work"
-                disabled={!canScrollNext}
-                onClick={() =>
-                  worksGridRef.current?.scrollBy({ left: 380, behavior: "smooth" })
-                }
-              >
-                →
-              </button>
-            </div>
-          </div>
 
-          <div className="works-grid" ref={worksGridRef} onScroll={updateWorksScrollState}>
-            {product.caseStudies && product.caseStudies.length > 0 ? (
-              product.caseStudies.map((study) => {
+            <div className="works-grid" ref={worksGridRef} onScroll={updateWorksScrollState}>
+              {product.caseStudies.map((study) => {
                 const caseKey = study.slug || study.id;
                 const targetHref =
                   caseKey && product.slug
@@ -285,58 +287,11 @@ export function MovementProductDetailView({
                     </div>
                   </Link>
                 );
-              })
-            ) : (
-              <>
-                <Link
-                  href={localizePath("/solutions/the-movement/mobile-led/tiktok-salingjaga")}
-                  className="work-card"
-                >
-                  <div className="work-card-media">
-                    <Image
-                      src={heroImage}
-                      alt="TikTok SalingJaga Mobile LED campaign"
-                      fill
-                      sizes="(max-width: 860px) 100vw, 48vw"
-                    />
-                  </div>
-                  <div className="work-card-body">
-                    <h3 className="work-card-title">TikTok #SalingJaga</h3>
-                    <p className="work-card-desc">
-                      {t(
-                        "TikTok partnered with MING Promotion to bring its #SalingJaga campaign to the streets of Jakarta through Mobile LED advertising.",
-                        "TikTok bermitra dengan MING Promotion untuk membawa kampanye #SalingJaga ke jalanan Jakarta melalui iklan Mobile LED."
-                      )}
-                    </p>
-                  </div>
-                </Link>
-                <Link
-                  href={localizePath("/solutions/the-movement/mobile-led/erafone-roadshow")}
-                  className="work-card"
-                >
-                  <div className="work-card-media">
-                    <Image
-                      src={showcaseMedia}
-                      alt="Erafone Mobile LED campaign"
-                      fill
-                      sizes="(max-width: 860px) 100vw, 48vw"
-                    />
-                  </div>
-                  <div className="work-card-body">
-                    <h3 className="work-card-title">Erafone</h3>
-                    <p className="work-card-desc">
-                      {t(
-                        "Erafone took its roadshow campaign on a multi-city tour supported by MING Promotion's Mobile LED.",
-                        "Erafone membawa kampanye roadshow-nya dalam tur multi-kota yang didukung Mobile LED MING Promotion."
-                      )}
-                    </p>
-                  </div>
-                </Link>
-              </>
-            )}
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* SECTION 6: GUIDES & INSIGHTS */}
       {(product.insights ?? []).some((item) => Boolean(item.post)) && (
