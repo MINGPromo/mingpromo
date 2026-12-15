@@ -208,30 +208,8 @@ export function Billboard2dMockupPreview({
         const dy = (oh - dh) / 2 + (panY / 100) * oh * z;
         offCtx.drawImage(src, dx, dy, dw, dh);
       } else {
-        const grad = offCtx.createLinearGradient(0, 0, ow, oh);
-        grad.addColorStop(0, "#0f172a");
-        grad.addColorStop(0.5, "#00838c");
-        grad.addColorStop(1, "#090d16");
-        offCtx.fillStyle = grad;
+        offCtx.fillStyle = "#ffffff";
         offCtx.fillRect(0, 0, ow, oh);
-
-        offCtx.strokeStyle = "rgba(0, 178, 190, 0.35)";
-        offCtx.lineWidth = 4;
-        offCtx.strokeRect(20, 20, ow - 40, oh - 40);
-
-        const pulse = 0.85 + 0.15 * Math.sin(timeSec * 2.5);
-        offCtx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
-        offCtx.textAlign = "center";
-        offCtx.textBaseline = "middle";
-        offCtx.font = '800 44px "Plus Jakarta Sans", sans-serif';
-        offCtx.fillText(productName.toUpperCase(), ow / 2, oh / 2 - 28);
-        offCtx.fillStyle = "#fccd03";
-        offCtx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-        offCtx.fillText(
-          t("Upload Your Ad Image or Video to Preview", "Upload Gambar / Video Iklan Anda untuk Preview"),
-          ow / 2,
-          oh / 2 + 28
-        );
       }
 
       if (scanlines) {

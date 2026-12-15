@@ -403,9 +403,8 @@ export function MockupPresetManager({
                     >
                       <polygon
                         points={corners.map((p) => `${p.x},${p.y}`).join(" ")}
-                        fill="rgba(0, 178, 190, 0.28)"
-                        stroke="#00b2be"
-                        strokeWidth="0.6"
+                        fill="rgba(236, 72, 153, 0.35)"
+                        stroke="none"
                       />
                     </svg>
                     {corners.map((pt, idx) => (
@@ -418,7 +417,7 @@ export function MockupPresetManager({
                         }}
                         style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
                         title={CORNER_LABELS[idx]}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-[#fccd03] border-2 border-black shadow-lg cursor-grab active:cursor-grabbing flex items-center justify-center text-[9px] font-black text-black"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#fccd03] border border-black/90 shadow cursor-grab active:cursor-grabbing flex items-center justify-center text-[7px] font-black leading-none text-black after:content-[''] after:absolute after:-inset-2"
                       >
                         {idx + 1}
                       </button>
