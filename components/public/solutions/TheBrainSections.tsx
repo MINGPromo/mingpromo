@@ -143,7 +143,7 @@ export function TheBrainSections() {
                       src={pillar.image}
                       alt={t(pillar.titleEn, pillar.titleId)}
                       fill
-                      sizes="(max-width: 900px) 100vw, 33vw"
+                      sizes="(max-width: 900px) 33vw, 33vw"
                     />
                   </div>
                   <div className="brain-pillar-caption">
@@ -161,7 +161,7 @@ export function TheBrainSections() {
             className={`brain-flow-connectors${activePillar !== null ? ` has-active active-${activePillar}` : ""}`}
             aria-hidden="true"
           >
-            {/* Desktop / Tablet 3-to-1 SVG */}
+            {/* 3-to-1 SVG (Desktop, Tablet, & Mobile) */}
             <div className="brain-flow-desktop">
               <svg
                 className="brain-flow-svg"
@@ -201,38 +201,6 @@ export function TheBrainSections() {
                 viewBox="0 0 16 10"
               >
                 <path d="M 2 2 L 8 8 L 14 2" />
-              </svg>
-            </div>
-
-            {/* Mobile 3-to-1 Converging SVG */}
-            <div className="brain-flow-mobile">
-              <svg
-                className="brain-flow-mobile-svg"
-                width="180"
-                height="68"
-                viewBox="0 0 180 68"
-              >
-                {[
-                  "M 30 0 V 20 Q 30 30 40 30 H 80 Q 90 30 90 40 V 62",
-                  "M 90 0 V 62",
-                  "M 150 0 V 20 Q 150 30 140 30 H 100 Q 90 30 90 40 V 62",
-                ].map((d, index) => {
-                  const isPathActive = activePillar === index;
-                  return (
-                    <g
-                      key={index}
-                      className={`brain-flow-branch${isPathActive ? " is-active" : ""}`}
-                    >
-                      <path d={d} className="brain-flow-base" />
-                      <path
-                        d={d}
-                        pathLength={100}
-                        className="brain-flow-pulse"
-                      />
-                    </g>
-                  );
-                })}
-                <path className="brain-flow-arrowhead-path" d="M 84 57 L 90 63 L 96 57" />
               </svg>
             </div>
           </div>

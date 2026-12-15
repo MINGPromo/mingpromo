@@ -26,6 +26,14 @@ function bilerp(pts: MockupCornerPoint[], u: number, v: number): MockupCornerPoi
   };
 }
 
+function expandVertexFromCentroid(x: number, y: number, cx: number, cy: number, px: number): [number, number] {
+  const vx = x - cx;
+  const vy = y - cy;
+  const len = Math.hypot(vx, vy);
+  if (len < 1e-4) return [x, y];
+  return [x + (vx / len) * px, y + (vy / len) * px];
+}
+
 function drawTexturedTriangle(
   ctx: CanvasRenderingContext2D,
   img: CanvasImageSource,
@@ -42,11 +50,17 @@ function drawTexturedTriangle(
   dx2: number,
   dy2: number
 ) {
+  const cx = (dx0 + dx1 + dx2) / 3;
+  const cy = (dy0 + dy1 + dy2) / 3;
+  const [cdx0, cdy0] = expandVertexFromCentroid(dx0, dy0, cx, cy, 0.75);
+  const [cdx1, cdy1] = expandVertexFromCentroid(dx1, dy1, cx, cy, 0.75);
+  const [cdx2, cdy2] = expandVertexFromCentroid(dx2, dy2, cx, cy, 0.75);
+
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(dx0, dy0);
-  ctx.lineTo(dx1, dy1);
-  ctx.lineTo(dx2, dy2);
+  ctx.moveTo(cdx0, cdy0);
+  ctx.lineTo(cdx1, cdy1);
+  ctx.lineTo(cdx2, cdy2);
   ctx.closePath();
   ctx.clip();
 
@@ -218,12 +232,21 @@ export function Billboard2dMockupPreview({
         for (let x = 0; x < ow; x += 6) offCtx.fillRect(x, 0, 1, oh);
       }
 
-      const steps = 8;
+      const steps = 12;
       for (const screenCorners of screens) {
         const pxCorners = screenCorners.map((pt) => ({
           x: (pt.x / 100) * w,
           y: (pt.y / 100) * h,
         }));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pxCorners[0].x, pxCorners[0].y);
+        ctx.lineTo(pxCorners[1].x, pxCorners[1].y);
+        ctx.lineTo(pxCorners[2].x, pxCorners[2].y);
+        ctx.lineTo(pxCorners[3].x, pxCorners[3].y);
+        ctx.closePath();
+        ctx.clip();
 
         for (let iy = 0; iy < steps; iy++) {
           const v0 = iy / steps;
@@ -246,6 +269,8 @@ export function Billboard2dMockupPreview({
             drawTexturedTriangle(ctx, off, su0, sv0, su1, sv1, su0, sv1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
           }
         }
+
+        ctx.restore();
       }
     },
     [fitMode, mediaType, panX, panY, productName, scanlines, screens, t, zoom]

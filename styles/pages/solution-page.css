@@ -4168,17 +4168,6 @@ nextjs-portal,
   overflow: visible;
 }
 
-.brain-flow-mobile {
-  display: none;
-  justify-content: center;
-  width: 100%;
-}
-
-.brain-flow-mobile-svg {
-  display: block;
-  overflow: visible;
-}
-
 .brain-flow-base {
   fill: none;
   stroke: rgba(0, 178, 190, 0.45);
@@ -4384,21 +4373,43 @@ nextjs-portal,
     transform: rotate(90deg);
   }
 
+  .brain-ecosystem-inner {
+    --brain-gap: clamp(8px, 2.4vw, 18px);
+  }
+
   .brain-pillars-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--brain-gap);
   }
 
   .brain-pillar-media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 4.2;
+    border-radius: 14px;
   }
 
-  .brain-flow-desktop {
-    display: none;
+  .brain-pillar-caption {
+    margin-top: 10px;
+    gap: 2px;
   }
 
-  .brain-flow-mobile {
-    display: flex;
+  .brain-pillar-caption h3 {
+    margin-bottom: 2px;
+    font-size: clamp(12px, 3.3vw, 17px);
+  }
+
+  .brain-pillar-sub,
+  .brain-pillar-tech {
+    font-size: clamp(8.5px, 2.2vw, 12px);
+    line-height: 1.25;
+  }
+
+  .brain-flow-connectors {
+    margin-top: 12px;
+  }
+
+  .brain-flow-desktop,
+  .brain-flow-svg {
+    height: 70px;
   }
 
   .brain-flow-box {

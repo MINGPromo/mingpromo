@@ -119,7 +119,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                         <Image
                             src={
                                 onDark && !mobileOpen
-                                    ? "/assets/logos/LOGO%20ONLY%20WHITE%20(1).png"
+                                    ? "/assets/logos/logo-alt-white.png"
                                     : "/assets/logos/LOGO%20ONLY%20ALT-01%20(2).png"
                             }
                             alt="MING Media Promotion"

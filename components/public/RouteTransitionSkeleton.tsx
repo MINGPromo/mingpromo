@@ -58,22 +58,16 @@ export function RouteTransitionSkeleton() {
         isNavigatingRef.current = true;
         setClosing(false);
         setActive(true);
-        setShowBar(false);
-        setProgress(0);
+        setShowBar(true);
+        setProgress(18);
 
-        // Show skeleton first, then reveal and animate the top loading bar
-        barDelayRef.current = window.setTimeout(() => {
-            if (!isNavigatingRef.current) return;
-            setShowBar(true);
-            setProgress(18);
-            trickleRef.current = window.setInterval(() => {
-                setProgress((prev) => {
-                    if (prev >= 88) return prev;
-                    const step = prev < 50 ? 11 : prev < 75 ? 5 : 2;
-                    return Math.min(88, prev + step);
-                });
-            }, 160);
-        }, 120);
+        trickleRef.current = window.setInterval(() => {
+            setProgress((prev) => {
+                if (prev >= 90) return prev;
+                const step = prev < 50 ? 11 : prev < 75 ? 5 : 2;
+                return Math.min(90, prev + step);
+            });
+        }, 160);
 
         failsafeRef.current = window.setTimeout(() => {
             finishTransition();
@@ -148,11 +142,7 @@ export function RouteTransitionSkeleton() {
     if (!active) return null;
 
     return (
-        <div
-            className={`ming-route-skeleton ming-route-skeleton--overlay${closing ? " is-closing" : ""}`}
-            aria-busy="true"
-            aria-label="Loading page"
-        >
+        <>
             {showBar && (
                 <div className="ming-nav-progress" aria-hidden="true">
                     <div
@@ -161,37 +151,26 @@ export function RouteTransitionSkeleton() {
                     />
                 </div>
             )}
-
-            <div className="ming-sk-nav">
-                <div className="ming-sk-logo ming-sk-shimmer" />
-                <div className="ming-sk-nav-links">
-                    <div className="ming-sk-nav-link ming-sk-shimmer" />
-                    <div className="ming-sk-nav-link ming-sk-shimmer" />
-                    <div className="ming-sk-nav-link ming-sk-shimmer" />
-                    <div className="ming-sk-nav-link ming-sk-shimmer" />
-                </div>
-                <div className="ming-sk-nav-cta ming-sk-shimmer" />
-            </div>
-
-            <div className="ming-sk-hero">
-                <div className="ming-sk-pill ming-sk-shimmer" />
-                <div className="ming-sk-title ming-sk-shimmer" />
-                <div className="ming-sk-subtitle ming-sk-shimmer" />
-                <div className="ming-sk-actions">
-                    <div className="ming-sk-btn ming-sk-shimmer" />
-                    <div className="ming-sk-btn ming-sk-shimmer" />
-                </div>
-            </div>
-
-            <div className="ming-sk-grid">
-                {[0, 1, 2].map((item) => (
-                    <div key={item} className="ming-sk-card">
-                        <div className="ming-sk-card-media ming-sk-shimmer" />
-                        <div className="ming-sk-card-line ming-sk-shimmer" />
-                        <div className="ming-sk-card-line short ming-sk-shimmer" />
+            <div
+                className={`ming-route-splash${closing ? " is-closing" : ""}`}
+                aria-busy="true"
+                aria-label="Loading page"
+            >
+                <div className="ming-route-splash-card">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src="/assets/logos/LOGO%20ONLY%20ALT-01%20(2).png"
+                        alt="MING Media Promotion"
+                        className="ming-route-splash-logo"
+                    />
+                    <div className="ming-route-splash-track" aria-hidden="true">
+                        <div
+                            className="ming-route-splash-fill"
+                            style={{ transform: `scaleX(${Math.max(0.12, progress / 100)})` }}
+                        />
                     </div>
-                ))}
+                </div>
             </div>
-        </div>
+        </>
     );
 }
