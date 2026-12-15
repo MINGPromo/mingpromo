@@ -296,7 +296,22 @@ export function ContactUsView({
                       ? t("Sending...", "Mengirim...")
                       : t(config.submitLabelEn, config.submitLabelId)}
                   </span>
-                  <span aria-hidden="true">────────→</span>
+                  <svg
+                    className="contact-submit-arrow"
+                    width="42"
+                    height="14"
+                    viewBox="0 0 42 14"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M1 7H40M34 1.5L40 7L34 12.5"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </button>
               </div>
             </form>

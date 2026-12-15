@@ -292,7 +292,7 @@
   border: none;
   border-radius: 999px;
   background: #00b2be;
-  color: #0b0c0d;
+  color: #ffffff;
   font: inherit;
   font-size: 14px;
   font-weight: 800;
@@ -303,9 +303,18 @@
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
+.contact-submit-arrow {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
 .contact-submit-btn:hover:not(:disabled) {
   background: #009aa6;
   transform: translateY(-1px);
+}
+
+.contact-submit-btn:hover:not(:disabled) .contact-submit-arrow {
+  transform: translateX(4px);
 }
 
 .contact-submit-btn:disabled {
