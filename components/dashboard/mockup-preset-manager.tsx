@@ -24,6 +24,7 @@ import {
 import { uploadImage } from "@/app/actions/upload";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import {
+  buildCurvedScreenSvgPath,
   DEFAULT_2D_CORNERS,
   parseMockupScreens,
   type MockupCornerPoint,
@@ -124,6 +125,49 @@ export function MockupPresetManager({
     const nextScreens = screens.map((sc, sIdx) =>
       sIdx === safeSpaceIndex ? DEFAULT_2D_CORNERS : sc
     );
+    updateActive({ cornersJson: serializeScreens(nextScreens) });
+  };
+
+  const handleAddCurvePair = () => {
+    if (corners.length >= 12) return;
+    const half = corners.length / 2;
+    const topPts = corners.slice(0, half);
+    const botPts = corners.slice(half).reverse();
+
+    let bestIdx = 0;
+    let maxSpan = -1;
+    for (let i = 0; i < half - 1; i++) {
+      const span = Math.hypot(topPts[i + 1].x - topPts[i].x, topPts[i + 1].y - topPts[i].y);
+      if (span > maxSpan) {
+        maxSpan = span;
+        bestIdx = i;
+      }
+    }
+
+    const midTop: MockupCornerPoint = {
+      x: Number(((topPts[bestIdx].x + topPts[bestIdx + 1].x) / 2).toFixed(2)),
+      y: Number(((topPts[bestIdx].y + topPts[bestIdx + 1].y) / 2).toFixed(2)),
+    };
+    const midBot: MockupCornerPoint = {
+      x: Number(((botPts[bestIdx].x + botPts[bestIdx + 1].x) / 2).toFixed(2)),
+      y: Number(((botPts[bestIdx].y + botPts[bestIdx + 1].y) / 2).toFixed(2)),
+    };
+
+    const nextTop = [...topPts.slice(0, bestIdx + 1), midTop, ...topPts.slice(bestIdx + 1)];
+    const nextBot = [...botPts.slice(0, bestIdx + 1), midBot, ...botPts.slice(bestIdx + 1)];
+    const nextCorners = [...nextTop, ...nextBot.reverse()];
+    const nextScreens = screens.map((sc, sIdx) => (sIdx === safeSpaceIndex ? nextCorners : sc));
+    updateActive({ cornersJson: serializeScreens(nextScreens) });
+  };
+
+  const handleRemoveCurvePair = () => {
+    const half = corners.length / 2;
+    if (half <= 2) return;
+    const removeIdx = Math.floor(half / 2);
+    const topPts = corners.slice(0, half).filter((_, idx) => idx !== removeIdx);
+    const botPts = corners.slice(half).reverse().filter((_, idx) => idx !== removeIdx);
+    const nextCorners = [...topPts, ...botPts.reverse()];
+    const nextScreens = screens.map((sc, sIdx) => (sIdx === safeSpaceIndex ? nextCorners : sc));
     updateActive({ cornersJson: serializeScreens(nextScreens) });
   };
 
@@ -445,6 +489,29 @@ export function MockupPresetManager({
                           <ZoomIn className="w-3.5 h-3.5" />
                         </button>
                       </div>
+                      <div className="inline-flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5">
+                        <button
+                          type="button"
+                          onClick={handleRemoveCurvePair}
+                          disabled={corners.length <= 4}
+                          title="Kurangi Titik Lengkung"
+                          className="rounded-md px-2 py-1 text-[11px] font-semibold text-gray-300 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none"
+                        >
+                          - Lengkung
+                        </button>
+                        <span className="px-1.5 text-[11px] font-bold text-pink-300">
+                          {corners.length} Titik
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleAddCurvePair}
+                          disabled={corners.length >= 12}
+                          title="Tambah Titik Lengkung (untuk layar curved)"
+                          className="rounded-md px-2 py-1 text-[11px] font-semibold text-pink-300 hover:bg-pink-500/20 disabled:opacity-40 disabled:pointer-events-none"
+                        >
+                          + Lengkung
+                        </button>
+                      </div>
                       <button
                         type="button"
                         onClick={handleAddSpace}
@@ -514,37 +581,72 @@ export function MockupPresetManager({
                       >
                         {screens.map((sc, sIdx) => {
                           const isSelected = sIdx === safeSpaceIndex;
-                          return (
+                          const fill = isSelected ? "rgba(236, 72, 153, 0.35)" : "rgba(236, 72, 153, 0.16)";
+                          const stroke = isSelected ? "none" : "rgba(236, 72, 153, 0.6)";
+                          const strokeWidth = isSelected ? 0 : 0.35;
+                          const strokeDasharray = isSelected ? undefined : "1 1";
+                          const className = isSelected ? "pointer-events-none" : "cursor-pointer";
+                          const onClick = () => {
+                            if (!isSelected) setActiveSpaceIndex(sIdx);
+                          };
+
+                          return sc.length > 4 ? (
+                            <path
+                              key={sIdx}
+                              d={buildCurvedScreenSvgPath(sc)}
+                              fill={fill}
+                              stroke={stroke}
+                              strokeWidth={strokeWidth}
+                              strokeDasharray={strokeDasharray}
+                              className={className}
+                              onClick={onClick}
+                            />
+                          ) : (
                             <polygon
                               key={sIdx}
                               points={sc.map((p) => `${p.x},${p.y}`).join(" ")}
-                              fill={isSelected ? "rgba(236, 72, 153, 0.35)" : "rgba(236, 72, 153, 0.16)"}
-                              stroke={isSelected ? "none" : "rgba(236, 72, 153, 0.6)"}
-                              strokeWidth={isSelected ? 0 : 0.35}
-                              strokeDasharray={isSelected ? undefined : "1 1"}
-                              className={isSelected ? "pointer-events-none" : "cursor-pointer"}
-                              onClick={() => {
-                                if (!isSelected) setActiveSpaceIndex(sIdx);
-                              }}
+                              fill={fill}
+                              stroke={stroke}
+                              strokeWidth={strokeWidth}
+                              strokeDasharray={strokeDasharray}
+                              className={className}
+                              onClick={onClick}
                             />
                           );
                         })}
                       </svg>
-                      {corners.map((pt, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onPointerDown={(e) => {
-                            e.currentTarget.setPointerCapture(e.pointerId);
-                            setDraggingCorner(idx);
-                          }}
-                          style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
-                          title={CORNER_LABELS[idx]}
-                          className="absolute -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-[#fccd03] border border-black/90 shadow cursor-grab active:cursor-grabbing flex items-center justify-center text-[7px] font-black leading-none text-black after:content-[''] after:absolute after:-inset-2"
-                        >
-                          {idx + 1}
-                        </button>
-                      ))}
+                      {corners.map((pt, idx) => {
+                        const half = corners.length / 2;
+                        const label =
+                          corners.length === 4
+                            ? String(idx + 1)
+                            : idx < half
+                              ? `T${idx + 1}`
+                              : `B${corners.length - idx}`;
+                        const title =
+                          corners.length === 4
+                            ? CORNER_LABELS[idx]
+                            : idx < half
+                              ? `Atas ${idx + 1}`
+                              : `Bawah ${corners.length - idx}`;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onPointerDown={(e) => {
+                              e.currentTarget.setPointerCapture(e.pointerId);
+                              setDraggingCorner(idx);
+                            }}
+                            style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
+                            title={title}
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fccd03] border border-black/90 shadow cursor-grab active:cursor-grabbing flex items-center justify-center font-black leading-none text-black after:content-[''] after:absolute after:-inset-2 ${
+                              corners.length > 4 ? "h-3.5 min-w-[14px] px-0.5 text-[6.5px]" : "h-2.5 w-2.5 text-[7px]"
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

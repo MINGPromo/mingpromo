@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Download, ImagePlus, RotateCcw, ShieldCheck, Sparkles, Upload } from "lucide-react";
-import { parseMockupScreens, type MockupCornerPoint } from "@/lib/mockup-defaults";
+import {
+  evalCurveAtU,
+  parseMockupScreens,
+  sampleCatmullRomCurve,
+  type MockupCornerPoint,
+} from "@/lib/mockup-defaults";
 
 type Translate = (en: string, id: string) => string;
 
@@ -232,33 +237,66 @@ export function Billboard2dMockupPreview({
         for (let x = 0; x < ow; x += 6) offCtx.fillRect(x, 0, 1, oh);
       }
 
-      const steps = 12;
       for (const screenCorners of screens) {
         const pxCorners = screenCorners.map((pt) => ({
           x: (pt.x / 100) * w,
           y: (pt.y / 100) * h,
         }));
 
+        const isCurved = pxCorners.length > 4;
+        const uSteps = isCurved ? 20 : 12;
+        const vSteps = isCurved ? 8 : 12;
+
+        let evalPoint: (u: number, v: number) => MockupCornerPoint;
+
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(pxCorners[0].x, pxCorners[0].y);
-        ctx.lineTo(pxCorners[1].x, pxCorners[1].y);
-        ctx.lineTo(pxCorners[2].x, pxCorners[2].y);
-        ctx.lineTo(pxCorners[3].x, pxCorners[3].y);
+
+        if (isCurved) {
+          const half = pxCorners.length / 2;
+          const topPts = pxCorners.slice(0, half);
+          const botPts = pxCorners.slice(half).reverse();
+          const topSamples = sampleCatmullRomCurve(topPts, 16);
+          const botSamples = sampleCatmullRomCurve(botPts, 16);
+
+          topSamples.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          for (let i = botSamples.length - 1; i >= 0; i--) {
+            ctx.lineTo(botSamples[i].x, botSamples[i].y);
+          }
+
+          evalPoint = (u: number, v: number) => {
+            const top = evalCurveAtU(topSamples, u);
+            const bot = evalCurveAtU(botSamples, u);
+            return {
+              x: top.x * (1 - v) + bot.x * v,
+              y: top.y * (1 - v) + bot.y * v,
+            };
+          };
+        } else {
+          ctx.moveTo(pxCorners[0].x, pxCorners[0].y);
+          ctx.lineTo(pxCorners[1].x, pxCorners[1].y);
+          ctx.lineTo(pxCorners[2].x, pxCorners[2].y);
+          ctx.lineTo(pxCorners[3].x, pxCorners[3].y);
+          evalPoint = (u: number, v: number) => bilerp(pxCorners, u, v);
+        }
+
         ctx.closePath();
         ctx.clip();
 
-        for (let iy = 0; iy < steps; iy++) {
-          const v0 = iy / steps;
-          const v1 = (iy + 1) / steps;
-          for (let ix = 0; ix < steps; ix++) {
-            const u0 = ix / steps;
-            const u1 = (ix + 1) / steps;
+        for (let iy = 0; iy < vSteps; iy++) {
+          const v0 = iy / vSteps;
+          const v1 = (iy + 1) / vSteps;
+          for (let ix = 0; ix < uSteps; ix++) {
+            const u0 = ix / uSteps;
+            const u1 = (ix + 1) / uSteps;
 
-            const p00 = bilerp(pxCorners, u0, v0);
-            const p10 = bilerp(pxCorners, u1, v0);
-            const p01 = bilerp(pxCorners, u0, v1);
-            const p11 = bilerp(pxCorners, u1, v1);
+            const p00 = evalPoint(u0, v0);
+            const p10 = evalPoint(u1, v0);
+            const p01 = evalPoint(u0, v1);
+            const p11 = evalPoint(u1, v1);
 
             const su0 = u0 * ow;
             const su1 = u1 * ow;
