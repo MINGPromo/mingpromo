@@ -556,6 +556,7 @@
 }
 
 .blog-detail-content {
+  display: flow-root;
   font-size: 16px;
   line-height: 1.8;
   color: #334155;
@@ -602,8 +603,88 @@
   padding-left: 1.5em;
 }
 
+.blog-detail-content ul {
+  list-style-type: disc;
+}
+
+.blog-detail-content ul ul {
+  list-style-type: circle;
+  margin: 0.35em 0 0.35em;
+}
+
+.blog-detail-content ol {
+  list-style-type: decimal;
+}
+
+.blog-detail-content ol ol {
+  list-style-type: lower-alpha;
+  margin: 0.35em 0 0.35em;
+}
+
 .blog-detail-content li {
   margin-bottom: 0.45em;
+}
+
+.blog-detail-content li > p {
+  margin: 0;
+}
+
+.blog-detail-content figure.table {
+  margin: 1.75em 0;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.blog-detail-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.blog-detail-content th,
+.blog-detail-content td {
+  border: 1px solid #e2e8f0;
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.blog-detail-content th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.blog-detail-content figure.image {
+  margin: 26px auto;
+  text-align: center;
+}
+
+.blog-detail-content figure.image img {
+  margin: 0 auto;
+}
+
+.blog-detail-content figure.image figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.blog-detail-content figure.image.image-style-side {
+  float: right;
+  max-width: 50%;
+  margin: 6px 0 18px 24px;
+}
+
+@media (max-width: 640px) {
+  .blog-detail-content figure.image.image-style-side {
+    float: none;
+    max-width: 100%;
+    margin: 22px auto;
+  }
 }
 
 .blog-detail-content blockquote {
@@ -618,7 +699,6 @@
 .blog-detail-content img {
   display: block;
   max-width: 100%;
-  width: auto;
   height: auto;
   margin: 26px auto;
   border-radius: 14px;

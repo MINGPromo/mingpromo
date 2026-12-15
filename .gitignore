@@ -54,3 +54,6 @@ next-env.d.ts
 
 # local docs
 plan-launch-production-mingpromo.pdf
+
+# uploaded media
+/public/uploads/

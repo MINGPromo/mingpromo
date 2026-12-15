@@ -145,8 +145,8 @@ export function MovementProductDetailView({
             <a
               href={
                 !product.heroSecondaryCtaHref ||
-                product.heroSecondaryCtaHref === "#gallery" ||
-                product.heroSecondaryCtaHref === "#specs"
+                  product.heroSecondaryCtaHref === "#gallery" ||
+                  product.heroSecondaryCtaHref === "#specs"
                   ? "#showcase"
                   : product.heroSecondaryCtaHref
               }
@@ -224,9 +224,9 @@ export function MovementProductDetailView({
                 <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
                   {t(
                     product.worksDescriptionEn ||
-                      `See how brands deploy ${product.nameEn} to capture attention and connect with audiences across Indonesia.`,
+                    `See how brands deploy ${product.nameEn} to capture attention and connect with audiences across Indonesia.`,
                     product.worksDescriptionId ||
-                      `Lihat bagaimana brand memanfaatkan ${product.nameId} untuk menarik perhatian dan menjangkau audiens di seluruh Indonesia.`
+                    `Lihat bagaimana brand memanfaatkan ${product.nameId} untuk menarik perhatian dan menjangkau audiens di seluruh Indonesia.`
                   )}
                 </p>
               </div>
@@ -315,7 +315,11 @@ export function MovementProductDetailView({
             {(product.insights ?? []).map(
               (insight) =>
                 insight.post && (
-                  <article className="guide-card" key={insight.id ?? insight.postId}>
+                  <Link
+                    href={localizePath(`/blog/${insight.post.slug}`)}
+                    className="guide-card"
+                    key={insight.id ?? insight.postId}
+                  >
                     <div className="guide-card-media">
                       <Image
                         src={insight.post.coverImage || heroImage}
@@ -325,19 +329,19 @@ export function MovementProductDetailView({
                       />
                     </div>
                     <div className="guide-card-body">
-                      <h3 style={resolveTypographyStyle("xl", typographyPresets)}>{insight.post.title}</h3>
-                      <p style={resolveTypographyStyle("sm", typographyPresets)}>
+                      <h3>{insight.post.title}</h3>
+                      <p>
                         {insight.post.excerpt ||
                           t(
                             "Explore route strategy, creative best practices, and measurable results.",
                             "Pelajari strategi rute, praktik kreatif terbaik, dan hasil kampanye terukur."
                           )}
                       </p>
-                      <Link href={localizePath(`/blog/${insight.post.slug}`)}>
+                      <span className="guide-card-more">
                         {t("READ MORE", "BACA SELENGKAPNYA")}
-                      </Link>
+                      </span>
                     </div>
-                  </article>
+                  </Link>
                 )
             )}
           </div>
@@ -349,94 +353,97 @@ export function MovementProductDetailView({
             <span>·</span>
             <span>{productName}</span>
           </nav>
-        </section>
-      )}
+        </section >
+      )
+}
 
-      {/* SECTION 7: MODULAR FAQ ACCORDION */}
-      {activeFaq && (
-        <section className="solution-faq" id="faq">
-          <h2 style={resolveTypographyStyle("2xl", typographyPresets)}>{t("Frequently Asked Questions", "Pertanyaan yang Sering Diajukan")}</h2>
-          <div
-            className="solution-faq-pills"
-            role="tablist"
-            aria-label={t("FAQ categories", "Kategori FAQ")}
-          >
-            {faqCategories.map((category) => {
-              const categoryId = category.id ?? category.key;
-              const activeId = activeFaq.id ?? activeFaq.key;
-              const isActive = categoryId === activeId;
-              return (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={isActive ? "active" : ""}
-                  key={categoryId}
-                  onClick={() => {
-                    setActiveFaqCategory(categoryId);
-                    setOpenFaqId(category.items[0]?.id ?? null);
-                  }}
-                >
-                  {t(category.labelEn, category.labelId)}
-                </button>
-              );
-            })}
-          </div>
-          <h3>{t(activeFaq.labelEn, activeFaq.labelId)}</h3>
-          <div className="solution-faq-list">
-            {activeFaq.items.map((item, index) => {
-              const itemKey = item.id ?? `${activeFaq.key}-${index}`;
-              const isOpen = openFaqId === itemKey;
-              return (
-                <article className={isOpen ? "open" : ""} key={itemKey}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqId(isOpen ? null : itemKey)}
-                  >
-                    <span>
-                      <b>Q:</b> {t(item.questionEn, item.questionId)}
-                    </span>
-                    <i aria-hidden="true">{isOpen ? "−" : "+"}</i>
-                  </button>
-                  <div className="solution-faq-answer" aria-hidden={!isOpen}>
-                    <div className="solution-faq-answer-inner">
-                      <p>{t(item.answerEn, item.answerId)}</p>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      )}
+{/* SECTION 7: MODULAR FAQ ACCORDION */ }
+{
+  activeFaq && (
+    <section className="solution-faq" id="faq">
+      <h2 style={resolveTypographyStyle("2xl", typographyPresets)}>{t("Frequently Asked Questions", "Pertanyaan yang Sering Diajukan")}</h2>
+      <div
+        className="solution-faq-pills"
+        role="tablist"
+        aria-label={t("FAQ categories", "Kategori FAQ")}
+      >
+        {faqCategories.map((category) => {
+          const categoryId = category.id ?? category.key;
+          const activeId = activeFaq.id ?? activeFaq.key;
+          const isActive = categoryId === activeId;
+          return (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={isActive ? "active" : ""}
+              key={categoryId}
+              onClick={() => {
+                setActiveFaqCategory(categoryId);
+                setOpenFaqId(category.items[0]?.id ?? null);
+              }}
+            >
+              {t(category.labelEn, category.labelId)}
+            </button>
+          );
+        })}
+      </div>
+      <h3>{t(activeFaq.labelEn, activeFaq.labelId)}</h3>
+      <div className="solution-faq-list">
+        {activeFaq.items.map((item, index) => {
+          const itemKey = item.id ?? `${activeFaq.key}-${index}`;
+          const isOpen = openFaqId === itemKey;
+          return (
+            <article className={isOpen ? "open" : ""} key={itemKey}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenFaqId(isOpen ? null : itemKey)}
+              >
+                <span>
+                  <b>Q:</b> {t(item.questionEn, item.questionId)}
+                </span>
+                <i aria-hidden="true">{isOpen ? "−" : "+"}</i>
+              </button>
+              <div className="solution-faq-answer" aria-hidden={!isOpen}>
+                <div className="solution-faq-answer-inner">
+                  <p>{t(item.answerEn, item.answerId)}</p>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )
+}
 
-      {/* SECTION 8: WAVE FINAL CTA */}
-      <section className="moled-final-cta" id="contact" data-nav-theme="dark">
-        <div className="split-card-container">
-          <div className="split-card-cta">
-            <h2 className="split-cta-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
-              {t(product.ctaTitleEn || "Your city,", product.ctaTitleId || "Kota Anda,")}
-              <br />
-              <em>{t(product.ctaEmphasisEn || "our stage.", product.ctaEmphasisId || "panggung kami.")}</em>
-            </h2>
-            <p className="split-cta-desc" style={resolveTypographyStyle("lg", typographyPresets)}>
-              {t(
-                product.ctaDescriptionEn ||
-                "Tell us about your brand and campaign goals – our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
-                product.ctaDescriptionId ||
-                "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
-              )}
-            </p>
-            <a href={localizePath(product.ctaButtonHref || "/#contact")} className="btn-split-wa">
-              {t(
-                product.ctaButtonLabelEn || "Request a Proposal >",
-                product.ctaButtonLabelId || "Minta Proposal >"
-              )}
-            </a>
-          </div>
-        </div>
-      </section>
+{/* SECTION 8: WAVE FINAL CTA */ }
+<section className="moled-final-cta" id="contact" data-nav-theme="dark">
+  <div className="split-card-container">
+    <div className="split-card-cta">
+      <h2 className="split-cta-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
+        {t(product.ctaTitleEn || "Your city,", product.ctaTitleId || "Kota Anda,")}
+        <br />
+        <em>{t(product.ctaEmphasisEn || "our stage.", product.ctaEmphasisId || "panggung kami.")}</em>
+      </h2>
+      <p className="split-cta-desc" style={resolveTypographyStyle("lg", typographyPresets)}>
+        {t(
+          product.ctaDescriptionEn ||
+          "Tell us about your brand and campaign goals – our team will put together the best mix of OOH, DOOH, and mobile ads to reach them.",
+          product.ctaDescriptionId ||
+          "Ceritakan tujuan brand dan kampanye Anda – tim kami akan menyusun kombinasi OOH, DOOH, dan iklan bergerak terbaik untuk menjangkaunya."
+        )}
+      </p>
+      <a href={localizePath(product.ctaButtonHref || "/#contact")} className="btn-split-wa">
+        {t(
+          product.ctaButtonLabelEn || "Request a Proposal >",
+          product.ctaButtonLabelId || "Minta Proposal >"
+        )}
+      </a>
+    </div>
+  </div>
+</section>
     </>
   );
 }

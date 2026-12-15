@@ -207,6 +207,49 @@ export function RichTextEditorClient({
           color: #d4d4d8;
           padding-left: 1rem;
         }
+        .ming-ck-wrapper .ck-content ul {
+          list-style-type: disc;
+          padding-left: 1.5rem;
+          margin: 0 0 1rem;
+        }
+        .ming-ck-wrapper .ck-content ol {
+          list-style-type: decimal;
+          padding-left: 1.5rem;
+          margin: 0 0 1rem;
+        }
+        .ming-ck-wrapper .ck-content ul ul {
+          list-style-type: circle;
+          margin: 0.25rem 0;
+        }
+        .ming-ck-wrapper .ck-content ol ol {
+          list-style-type: lower-alpha;
+          margin: 0.25rem 0;
+        }
+        .ming-ck-wrapper .ck-content li > p {
+          margin: 0;
+        }
+        .ming-ck-wrapper .ck-content figure.table {
+          margin: 1.25rem 0;
+        }
+        .ming-ck-wrapper .ck-content table {
+          border-collapse: collapse;
+          width: 100%;
+        }
+        .ming-ck-wrapper .ck-content table th,
+        .ming-ck-wrapper .ck-content table td {
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          padding: 8px 12px;
+        }
+        .ming-ck-wrapper .ck-content table th {
+          background: rgba(255, 255, 255, 0.06);
+          color: #ffffff;
+          font-weight: 700;
+        }
+        .ming-ck-wrapper .ck-content figure.image figcaption {
+          color: #a1a1aa;
+          font-size: 0.85rem;
+          margin-top: 0.5rem;
+        }
         .ming-ck-wrapper .ck-content img {
           border-radius: 0.75rem;
           max-width: 100%;
