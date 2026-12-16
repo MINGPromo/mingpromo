@@ -7,11 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Three.js, OrbitControls, GLTFLoader & DRACOLoader via CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <!-- Three.js, OrbitControls, GLTFLoader & DRACOLoader via CDN (r147 supports Blender 4.0 glTF) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
   <style>
     :root {
       --bg-primary: #0b0f17;
@@ -958,25 +958,24 @@
     <!-- Bottom Controls Bar -->
     <div class="controls-bar">
       <div class="controls-group">
-        <button type="button" class="btn btn-primary" id="btnUploadObject">
+        <button type="button" class="btn btn-primary" id="btnUploadObject" style="display:none;">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           Upload Objek (.GLB / PNG)
         </button>
 
-        <button type="button" class="btn btn-secondary" id="btnUpload" title="Upload stiker/logo branding untuk panel bodi bawah kaca">
+        <button type="button" class="btn btn-secondary" id="btnUpload" style="display:none;" title="Upload stiker/logo branding untuk panel bodi bawah kaca">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           Branding Bodi
         </button>
 
-        <select class="select-input" id="objectPresetSelect" title="Pilih preset objek 3D di dalam etalase">
-          <option value="podcast" selected>Objek: Podcast Studio</option>
-          <option value="lounge">Objek: Lounge & Maskot</option>
-          <option value="podium">Objek: Podium & Produk</option>
-          <option value="neon">Objek: Instalasi Ring</option>
-          <option value="empty">Objek: Panggung Kosong</option>
+        <select class="select-input" id="objectPresetSelect" title="Pilih preset 3D Mobile Showcase">
+          <option value="podcast" selected>Preset: Podcast Studio</option>
+          <option value="lounge">Preset: Lounge & Maskot</option>
+          <option value="podium">Preset: Podium & Produk</option>
+          <option value="neon">Preset: Prize Piggy Bank</option>
         </select>
 
-        <button type="button" class="btn btn-secondary" id="btnToggleAdjust">
+        <button type="button" class="btn btn-secondary" id="btnToggleAdjust" style="display:none;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           Atur Objek & Truk
         </button>
@@ -992,14 +991,14 @@
       </div>
 
       <div class="controls-group">
-        <select class="select-input" id="screenTargetSelect" title="Pilih layar LED yang menampilkan aset">
+        <select class="select-input" id="screenTargetSelect" style="display:none;" title="Pilih layar LED yang menampilkan aset">
           <option value="all">Layar: Semua (Kiri, Kanan & Belakang)</option>
           <option value="sides">Layar: Sisi Kiri & Kanan Saja</option>
           <option value="left">Layar: Sisi Kiri Saja</option>
           <option value="right">Layar: Sisi Kanan Saja</option>
         </select>
 
-        <select class="select-input" id="fitSelect" title="Mode Ukuran Media">
+        <select class="select-input" id="fitSelect" style="display:none;" title="Mode Ukuran Media">
           <option value="cover">Ukuran: Penuh (Cover)</option>
           <option value="contain">Ukuran: Utuh (Contain)</option>
           <option value="stretch">Ukuran: Rentangkan (Stretch)</option>
@@ -1038,8 +1037,8 @@
       </div>
     </div>
 
-    <!-- Collapsible Adjuster Drawer -->
-    <div class="adjust-drawer" id="adjustDrawer">
+    <!-- Collapsible Adjuster Drawer (hidden in preset-only Showcase mode) -->
+    <div class="adjust-drawer" id="adjustDrawer" style="display:none;">
       <div class="adjust-grid">
         <!-- 1. Zoom & Geser Media -->
         <div class="adjust-section">
@@ -1932,10 +1931,28 @@
       const taillightMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
       const amberLightMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
 
-      // Lower Skirt Branding Materials
-      const leftScreenMat = new THREE.MeshStandardMaterial({ map: sideTexture, roughness: 0.4, metalness: 0.05 });
-      const rightScreenMat = new THREE.MeshStandardMaterial({ map: sideTexture, roughness: 0.4, metalness: 0.05 });
-      const rearScreenMat = new THREE.MeshStandardMaterial({ map: rearTexture, roughness: 0.4, metalness: 0.05 });
+      // Lower Skirt Branding Materials (transparent decals blended seamlessly onto body paint)
+      const leftScreenMat = new THREE.MeshStandardMaterial({
+        map: sideTexture,
+        transparent: true,
+        alphaTest: 0.02,
+        roughness: 0.28,
+        metalness: 0.1,
+      });
+      const rightScreenMat = new THREE.MeshStandardMaterial({
+        map: sideTexture,
+        transparent: true,
+        alphaTest: 0.02,
+        roughness: 0.28,
+        metalness: 0.1,
+      });
+      const rearScreenMat = new THREE.MeshStandardMaterial({
+        map: rearTexture,
+        transparent: true,
+        alphaTest: 0.02,
+        roughness: 0.28,
+        metalness: 0.1,
+      });
 
       // --- A. CHASSIS FRAME ---
       const mainFrame = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.28, 1.5), darkMetalMat);
@@ -2067,9 +2084,9 @@
       rightScreenMesh.visible = false;
       boxGroup.add(rightScreenMesh);
 
-      const rearScreenGeo = new THREE.PlaneGeometry(2.05, 0.52);
+      const rearScreenGeo = new THREE.PlaneGeometry(2.36, 0.58);
       const rearScreenMesh = new THREE.Mesh(rearScreenGeo, rearScreenMat);
-      rearScreenMesh.position.set(-2.605, -1.12, 0);
+      rearScreenMesh.position.set(-2.605, -1.11, 0);
       rearScreenMesh.rotation.y = -Math.PI / 2;
       rearScreenMesh.visible = false;
       boxGroup.add(rearScreenMesh);
@@ -2277,11 +2294,27 @@
       const fenderTrimMat = darkMetalMat.clone();
       fenderTrimMat.side = THREE.DoubleSide;
 
+      const cabDoorDecalMat = new THREE.MeshStandardMaterial({
+        transparent: true,
+        roughness: 0.35,
+        metalness: 0.08,
+        alphaTest: 0.05,
+      });
+      const cabDoorDecals = [];
+
       [-1, 1].forEach((dir) => {
         // Side Window
         const sideWin = new THREE.Mesh(sideWinGeo, cabGlassDoubleMat);
         sideWin.position.set(0, 0, dir * 1.086);
         cabinGroup.add(sideWin);
+
+        // Cabin Door Brand Decal (bold illustrated artwork filling the lower cabin door)
+        const doorDecal = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.64), cabDoorDecalMat);
+        doorDecal.position.set(0.08, 0.86, dir * 1.087);
+        if (dir < 0) doorDecal.rotation.y = Math.PI;
+        doorDecal.visible = false;
+        cabinGroup.add(doorDecal);
+        cabDoorDecals.push(doorDecal);
 
         // Black Window Visor (Talang Air)
         const visorTop = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.07, 0.06), darkMetalMat);
@@ -3402,15 +3435,23 @@
       // =========================================================================
       // 7. SCREEN TARGETS & LIGHTING SYNC
       // =========================================================================
-      function updateScreenMaterials() {
-        const hasBranding = currentMediaType !== null;
-        leftScreenMesh.visible = hasBranding && (screenTarget === 'all' || screenTarget === 'sides' || screenTarget === 'left');
-        rightScreenMesh.visible = hasBranding && (screenTarget === 'all' || screenTarget === 'sides' || screenTarget === 'right');
-        rearScreenMesh.visible = hasBranding && (screenTarget === 'all');
+      let activePresetWrapTheme = null;
 
-        leftScreenMat.map = leftScreenMesh.visible ? sideTexture : offTexture;
-        rightScreenMat.map = rightScreenMesh.visible ? sideTexture : offTexture;
-        rearScreenMat.map = rearScreenMesh.visible ? rearTexture : offTexture;
+      function updateScreenMaterials() {
+        const hasCustomBranding = currentMediaType !== null;
+        const hasPresetWrap = !hasCustomBranding && activePresetWrapTheme !== null;
+        const hasAnyWrap = hasCustomBranding || hasPresetWrap;
+
+        leftScreenMesh.visible = hasAnyWrap && (screenTarget === 'all' || screenTarget === 'sides' || screenTarget === 'left');
+        rightScreenMesh.visible = hasAnyWrap && (screenTarget === 'all' || screenTarget === 'sides' || screenTarget === 'right');
+        rearScreenMesh.visible = hasAnyWrap && (screenTarget === 'all');
+
+        const activeSideTex = hasCustomBranding ? sideTexture : (hasPresetWrap ? activePresetWrapTheme.sideTex : offTexture);
+        const activeRearTex = hasCustomBranding ? rearTexture : (hasPresetWrap ? activePresetWrapTheme.rearTex : offTexture);
+
+        leftScreenMat.map = leftScreenMesh.visible ? activeSideTex : offTexture;
+        rightScreenMat.map = rightScreenMesh.visible ? activeSideTex : offTexture;
+        rearScreenMat.map = rearScreenMesh.visible ? activeRearTex : offTexture;
 
         leftScreenMat.needsUpdate = true;
         rightScreenMat.needsUpdate = true;
@@ -3667,238 +3708,2342 @@
         valObjX.textContent = xOff.toFixed(1);
       }
 
+      let podcastTexCache = null;
+      function getPodcastStudioTextures() {
+        if (podcastTexCache) return podcastTexCache;
+
+        // 1. Warm Wood Plank Floor Texture
+        const wfCanvas = document.createElement('canvas');
+        wfCanvas.width = 512;
+        wfCanvas.height = 256;
+        const wfCtx = wfCanvas.getContext('2d');
+        wfCtx.fillStyle = '#8b5a34';
+        wfCtx.fillRect(0, 0, 512, 256);
+        const plankCount = 8;
+        const plankH = 256 / plankCount;
+        const tones = ['#9a653c', '#85532f', '#a16d43', '#7c4b29', '#925e37', '#8a5732', '#9c683e', '#804f2c'];
+        for (let i = 0; i < plankCount; i++) {
+          wfCtx.fillStyle = tones[i % tones.length];
+          wfCtx.fillRect(0, i * plankH, 512, plankH - 1.5);
+          // Subtle wood grain streaks
+          wfCtx.strokeStyle = 'rgba(55, 28, 12, 0.16)';
+          wfCtx.lineWidth = 1;
+          for (let g = 0; g < 6; g++) {
+            const gy = i * plankH + 4 + g * (plankH / 6.5);
+            wfCtx.beginPath();
+            wfCtx.moveTo(0, gy);
+            wfCtx.bezierCurveTo(170, gy + (g % 2 === 0 ? 3 : -3), 340, gy + (g % 2 === 0 ? -2 : 2), 512, gy);
+            wfCtx.stroke();
+          }
+          // Plank seams
+          wfCtx.fillStyle = 'rgba(42, 20, 8, 0.45)';
+          wfCtx.fillRect(0, (i + 1) * plankH - 1.5, 512, 1.5);
+          const jointX = ((i * 157 + 90) % 420) + 40;
+          wfCtx.fillRect(jointX, i * plankH, 2, plankH);
+        }
+        const woodFloorTex = new THREE.CanvasTexture(wfCanvas);
+        woodFloorTex.wrapS = THREE.RepeatWrapping;
+        woodFloorTex.wrapT = THREE.RepeatWrapping;
+        woodFloorTex.repeat.set(2, 2);
+
+        // 2. Warm Cream Backdrop Wall Graphic ("YOUR BRAND • LIVE PODCAST")
+        const bdCanvas = document.createElement('canvas');
+        bdCanvas.width = 512;
+        bdCanvas.height = 384;
+        const bdCtx = bdCanvas.getContext('2d');
+        const bdGrad = bdCtx.createLinearGradient(0, 0, 0, 384);
+        bdGrad.addColorStop(0, '#e8b968');
+        bdGrad.addColorStop(1, '#d9a04e');
+        bdCtx.fillStyle = bdGrad;
+        bdCtx.fillRect(0, 0, 512, 384);
+        // Subtle warm vignette border
+        bdCtx.strokeStyle = 'rgba(232, 93, 74, 0.22)';
+        bdCtx.lineWidth = 10;
+        bdCtx.strokeRect(10, 10, 492, 364);
+        // Coral circular brand emblem (left-center)
+        bdCtx.beginPath();
+        bdCtx.arc(166, 178, 56, 0, Math.PI * 2);
+        bdCtx.fillStyle = '#e85d4a';
+        bdCtx.fill();
+        bdCtx.fillStyle = '#ffffff';
+        bdCtx.font = 'bold 20px sans-serif';
+        bdCtx.textAlign = 'center';
+        bdCtx.fillText('YOUR', 166, 173);
+        bdCtx.fillText('BRAND', 166, 197);
+        // Right typography
+        bdCtx.textAlign = 'left';
+        bdCtx.fillStyle = '#d94836';
+        bdCtx.font = 'bold 34px sans-serif';
+        bdCtx.fillText('LIVE', 240, 156);
+        bdCtx.fillStyle = '#292524';
+        bdCtx.font = 'bold 34px sans-serif';
+        bdCtx.fillText('PODCAST', 240, 194);
+        bdCtx.fillStyle = '#57534e';
+        bdCtx.font = 'bold 17px sans-serif';
+        bdCtx.fillText('MOBILE STUDIO', 242, 222);
+        // Small ON AIR pill
+        bdCtx.fillStyle = '#292524';
+        bdCtx.fillRect(190, 258, 132, 26);
+        bdCtx.beginPath();
+        bdCtx.arc(208, 271, 5, 0, Math.PI * 2);
+        bdCtx.fillStyle = '#ef4444';
+        bdCtx.fill();
+        bdCtx.fillStyle = '#ffffff';
+        bdCtx.font = 'bold 12px sans-serif';
+        bdCtx.fillText('ON AIR LIVE', 222, 275);
+        const backdropTex = new THREE.CanvasTexture(bdCanvas);
+
+        // 3. Table Monitor Screen Texture
+        const monCanvas = document.createElement('canvas');
+        monCanvas.width = 256;
+        monCanvas.height = 160;
+        const monCtx = monCanvas.getContext('2d');
+        monCtx.fillStyle = '#18181b';
+        monCtx.fillRect(0, 0, 256, 160);
+        monCtx.beginPath();
+        monCtx.arc(128, 66, 28, 0, Math.PI * 2);
+        monCtx.fillStyle = '#e85d4a';
+        monCtx.fill();
+        monCtx.fillStyle = '#ffffff';
+        monCtx.font = 'bold 14px sans-serif';
+        monCtx.textAlign = 'center';
+        monCtx.fillText('LIVE', 128, 71);
+        // Audio waveform bars
+        monCtx.fillStyle = '#f3d88e';
+        const bars = [12, 26, 18, 34, 22, 38, 28, 16, 30, 20, 14];
+        bars.forEach((h, idx) => {
+          monCtx.fillRect(58 + idx * 13, 136 - h, 7, h);
+        });
+        const monitorTex = new THREE.CanvasTexture(monCanvas);
+
+        // 4. Production Laptop Multi-Cam Streaming Screen Texture
+        const lapCanvas = document.createElement('canvas');
+        lapCanvas.width = 256;
+        lapCanvas.height = 160;
+        const lapCtx = lapCanvas.getContext('2d');
+        lapCtx.fillStyle = '#0f172a';
+        lapCtx.fillRect(0, 0, 256, 160);
+        // 3 Camera preview feeds
+        const camColors = ['#334155', '#475569', '#1e293b'];
+        for (let c = 0; c < 3; c++) {
+          lapCtx.fillStyle = camColors[c];
+          lapCtx.fillRect(10 + c * 80, 12, 74, 54);
+          lapCtx.fillStyle = '#ef4444';
+          lapCtx.fillRect(14 + c * 80, 16, 22, 10);
+          lapCtx.fillStyle = '#ffffff';
+          lapCtx.font = 'bold 8px sans-serif';
+          lapCtx.fillText('CAM ' + (c + 1), 16 + c * 80, 24);
+        }
+        // Program main preview + audio meters
+        lapCtx.fillStyle = '#1e293b';
+        lapCtx.fillRect(10, 74, 152, 74);
+        lapCtx.fillStyle = '#e85d4a';
+        lapCtx.fillRect(18, 84, 136, 54);
+        lapCtx.fillStyle = '#22c55e';
+        for (let m = 0; m < 6; m++) {
+          const mh = 18 + ((m * 13) % 42);
+          lapCtx.fillRect(174 + m * 12, 144 - mh, 8, mh);
+        }
+        const laptopStreamTex = new THREE.CanvasTexture(lapCanvas);
+
+        // 5. Side Operator Privacy Brand Panel Texture (warm cream + coral accents)
+        const sbCanvas = document.createElement('canvas');
+        sbCanvas.width = 256;
+        sbCanvas.height = 384;
+        const sbCtx = sbCanvas.getContext('2d');
+        const sbGrad = sbCtx.createLinearGradient(0, 0, 0, 384);
+        sbGrad.addColorStop(0, '#e8b968');
+        sbGrad.addColorStop(1, '#d9a04e');
+        sbCtx.fillStyle = sbGrad;
+        sbCtx.fillRect(0, 0, 256, 384);
+        // Coral outer frame border
+        sbCtx.strokeStyle = '#d94330';
+        sbCtx.lineWidth = 14;
+        sbCtx.strokeRect(7, 7, 242, 370);
+        // Top coral badge circle
+        sbCtx.beginPath();
+        sbCtx.arc(128, 108, 44, 0, Math.PI * 2);
+        sbCtx.fillStyle = '#e85d4a';
+        sbCtx.fill();
+        sbCtx.fillStyle = '#ffffff';
+        sbCtx.font = 'bold 16px sans-serif';
+        sbCtx.textAlign = 'center';
+        sbCtx.fillText('YOUR', 128, 104);
+        sbCtx.fillText('BRAND', 128, 124);
+        // Middle typography
+        sbCtx.fillStyle = '#d94836';
+        sbCtx.font = 'bold 30px sans-serif';
+        sbCtx.fillText('LIVE', 128, 198);
+        sbCtx.fillStyle = '#292524';
+        sbCtx.font = 'bold 28px sans-serif';
+        sbCtx.fillText('PODCAST', 128, 232);
+        sbCtx.fillStyle = '#57534e';
+        sbCtx.font = 'bold 14px sans-serif';
+        sbCtx.fillText('MOBILE STUDIO', 128, 260);
+        // Bottom ON AIR pill
+        sbCtx.fillStyle = '#292524';
+        sbCtx.fillRect(58, 294, 140, 30);
+        sbCtx.beginPath();
+        sbCtx.arc(78, 309, 5, 0, Math.PI * 2);
+        sbCtx.fillStyle = '#ef4444';
+        sbCtx.fill();
+        sbCtx.fillStyle = '#ffffff';
+        sbCtx.font = 'bold 12px sans-serif';
+        sbCtx.textAlign = 'left';
+        sbCtx.fillText('ON AIR LIVE', 92, 314);
+        const sideBrandTex = new THREE.CanvasTexture(sbCanvas);
+
+        podcastTexCache = { woodFloorTex, backdropTex, monitorTex, laptopStreamTex, sideBrandTex };
+        return podcastTexCache;
+      }
+
+      let extraPresetTexCache = null;
+      function getShowcaseExtraTextures() {
+        if (extraPresetTexCache) return extraPresetTexCache;
+
+        // 1. Lounge Backdrop ("EXPERIENCE ZONE • YOUR BRAND")
+        const lbCanvas = document.createElement('canvas');
+        lbCanvas.width = 512;
+        lbCanvas.height = 384;
+        const lbCtx = lbCanvas.getContext('2d');
+        const lbGrad = lbCtx.createLinearGradient(0, 0, 512, 384);
+        lbGrad.addColorStop(0, '#e0f2fe');
+        lbGrad.addColorStop(0.55, '#fef3c7');
+        lbGrad.addColorStop(1, '#fde68a');
+        lbCtx.fillStyle = lbGrad;
+        lbCtx.fillRect(0, 0, 512, 384);
+        // Decorative pastel arches
+        lbCtx.fillStyle = 'rgba(14, 165, 233, 0.14)';
+        lbCtx.beginPath();
+        lbCtx.arc(90, 384, 150, Math.PI, 0);
+        lbCtx.fill();
+        lbCtx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+        lbCtx.beginPath();
+        lbCtx.arc(430, 384, 140, Math.PI, 0);
+        lbCtx.fill();
+        // Top pill badge
+        lbCtx.fillStyle = '#0f172a';
+        lbCtx.fillRect(156, 48, 200, 30);
+        lbCtx.fillStyle = '#facc15';
+        lbCtx.font = 'bold 13px sans-serif';
+        lbCtx.textAlign = 'center';
+        lbCtx.fillText('BRAND ACTIVATION', 256, 68);
+        // Main Title
+        lbCtx.fillStyle = '#0284c7';
+        lbCtx.font = 'bold 42px sans-serif';
+        lbCtx.fillText('EXPERIENCE', 256, 142);
+        lbCtx.fillStyle = '#ea580c';
+        lbCtx.font = 'bold 42px sans-serif';
+        lbCtx.fillText('LOUNGE', 256, 188);
+        lbCtx.fillStyle = '#334155';
+        lbCtx.font = 'bold 18px sans-serif';
+        lbCtx.fillText('SCAN QR & WIN MERCHANDISE', 256, 228);
+        const loungeBackdropTex = new THREE.CanvasTexture(lbCanvas);
+
+        // 2. Lounge QR Standee Poster Texture
+        const qrCanvas = document.createElement('canvas');
+        qrCanvas.width = 256;
+        qrCanvas.height = 384;
+        const qrCtx = qrCanvas.getContext('2d');
+        const qrGrad = qrCtx.createLinearGradient(0, 0, 0, 384);
+        qrGrad.addColorStop(0, '#0284c7');
+        qrGrad.addColorStop(1, '#0369a1');
+        qrCtx.fillStyle = qrGrad;
+        qrCtx.fillRect(0, 0, 256, 384);
+        qrCtx.fillStyle = '#facc15';
+        qrCtx.font = 'bold 22px sans-serif';
+        qrCtx.textAlign = 'center';
+        qrCtx.fillText('SCAN & WIN!', 128, 52);
+        qrCtx.fillStyle = '#ffffff';
+        qrCtx.font = 'bold 13px sans-serif';
+        qrCtx.fillText('SPECIAL PROMO TODAY', 128, 76);
+        // White QR card
+        qrCtx.fillStyle = '#ffffff';
+        qrCtx.fillRect(48, 102, 160, 160);
+        // Procedural QR matrix blocks
+        qrCtx.fillStyle = '#0f172a';
+        const qrGrid = 9;
+        const cell = 14;
+        const startX = 65;
+        const startY = 119;
+        for (let r = 0; r < qrGrid; r++) {
+          for (let c = 0; c < qrGrid; c++) {
+            const isFinder = (r < 3 && c < 3) || (r < 3 && c >= qrGrid - 3) || (r >= qrGrid - 3 && c < 3);
+            if (isFinder || ((r * 7 + c * 13 + r * c) % 3 === 0)) {
+              qrCtx.fillRect(startX + c * cell, startY + r * cell, cell - 2, cell - 2);
+            }
+          }
+        }
+        qrCtx.fillStyle = '#e0f2fe';
+        qrCtx.font = 'bold 14px sans-serif';
+        qrCtx.fillText('YOUR BRAND', 128, 306);
+        qrCtx.fillStyle = '#facc15';
+        qrCtx.fillRect(56, 326, 144, 30);
+        qrCtx.fillStyle = '#0f172a';
+        qrCtx.font = 'bold 13px sans-serif';
+        qrCtx.fillText('JOIN NOW →', 128, 346);
+        const qrPosterTex = new THREE.CanvasTexture(qrCanvas);
+
+        // 3. Podium Showroom Dark Marble / Tile Floor Texture
+        const pfCanvas = document.createElement('canvas');
+        pfCanvas.width = 512;
+        pfCanvas.height = 256;
+        const pfCtx = pfCanvas.getContext('2d');
+        pfCtx.fillStyle = '#111827';
+        pfCtx.fillRect(0, 0, 512, 256);
+        pfCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        pfCtx.lineWidth = 1.5;
+        for (let x = 0; x <= 512; x += 64) {
+          pfCtx.beginPath();
+          pfCtx.moveTo(x, 0);
+          pfCtx.lineTo(x, 256);
+          pfCtx.stroke();
+        }
+        for (let y = 0; y <= 256; y += 64) {
+          pfCtx.beginPath();
+          pfCtx.moveTo(0, y);
+          pfCtx.lineTo(512, y);
+          pfCtx.stroke();
+        }
+        // Subtle luxury gold/teal accent lines
+        pfCtx.strokeStyle = 'rgba(0, 212, 227, 0.25)';
+        pfCtx.lineWidth = 2;
+        pfCtx.strokeRect(12, 12, 488, 232);
+        const podiumFloorTex = new THREE.CanvasTexture(pfCanvas);
+
+        // 4. Podium Flagship Backdrop Texture
+        const pbCanvas = document.createElement('canvas');
+        pbCanvas.width = 512;
+        pbCanvas.height = 384;
+        const pbCtx = pbCanvas.getContext('2d');
+        const pbGrad = pbCtx.createLinearGradient(0, 0, 0, 384);
+        pbGrad.addColorStop(0, '#0f172a');
+        pbGrad.addColorStop(0.5, '#1e293b');
+        pbGrad.addColorStop(1, '#090d16');
+        pbCtx.fillStyle = pbGrad;
+        pbCtx.fillRect(0, 0, 512, 384);
+        // Architectural vertical rib lines
+        pbCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        pbCtx.lineWidth = 3;
+        for (let rx = 24; rx < 512; rx += 24) {
+          pbCtx.beginPath();
+          pbCtx.moveTo(rx, 0);
+          pbCtx.lineTo(rx, 384);
+          pbCtx.stroke();
+        }
+        // Gold frame lines
+        pbCtx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        pbCtx.lineWidth = 3;
+        pbCtx.strokeRect(24, 24, 464, 336);
+        // Typography
+        pbCtx.fillStyle = '#facc15';
+        pbCtx.font = 'bold 16px sans-serif';
+        pbCtx.textAlign = 'center';
+        pbCtx.fillText('LIMITED EDITION • 2026', 256, 118);
+        pbCtx.fillStyle = '#ffffff';
+        pbCtx.font = 'bold 42px sans-serif';
+        pbCtx.fillText('FLAGSHIP', 256, 174);
+        pbCtx.fillStyle = '#38bdf8';
+        pbCtx.font = 'bold 38px sans-serif';
+        pbCtx.fillText('SHOWCASE', 256, 220);
+        pbCtx.fillStyle = '#94a3b8';
+        pbCtx.font = 'bold 15px sans-serif';
+        pbCtx.fillText('YOUR BRAND • EXCLUSIVE LAUNCH', 256, 266);
+        const podiumBackdropTex = new THREE.CanvasTexture(pbCanvas);
+
+        // 5. Podium Spec Kiosk Tablet Screen Texture
+        const specCanvas = document.createElement('canvas');
+        specCanvas.width = 256;
+        specCanvas.height = 192;
+        const specCtx = specCanvas.getContext('2d');
+        specCtx.fillStyle = '#0f172a';
+        specCtx.fillRect(0, 0, 256, 192);
+        specCtx.fillStyle = '#00d4e3';
+        specCtx.fillRect(0, 0, 256, 36);
+        specCtx.fillStyle = '#0f172a';
+        specCtx.font = 'bold 15px sans-serif';
+        specCtx.textAlign = 'center';
+        specCtx.fillText('EV MATIC SPECS', 128, 24);
+        specCtx.fillStyle = '#e2e8f0';
+        specCtx.font = '12px sans-serif';
+        specCtx.textAlign = 'left';
+        specCtx.fillText('• Range: 130 km / Charge', 20, 68);
+        specCtx.fillText('• Hub Motor: 3.0 kW Peak', 20, 94);
+        specCtx.fillText('• Fast Charge: 45 Mins', 20, 120);
+        specCtx.fillStyle = '#facc15';
+        specCtx.fillRect(20, 142, 216, 28);
+        specCtx.fillStyle = '#0f172a';
+        specCtx.font = 'bold 12px sans-serif';
+        specCtx.textAlign = 'center';
+        specCtx.fillText('TAP TO EXPLORE FEATURES', 128, 160);
+        const specTabletTex = new THREE.CanvasTexture(specCanvas);
+
+        // 6. Prize Piggy Bank Backdrop Texture (○ △ □ iconic geometric neon)
+        const prCanvas = document.createElement('canvas');
+        prCanvas.width = 512;
+        prCanvas.height = 384;
+        const prCtx = prCanvas.getContext('2d');
+        const prGrad = prCtx.createLinearGradient(0, 0, 0, 384);
+        prGrad.addColorStop(0, '#09090b');
+        prGrad.addColorStop(0.5, '#18181b');
+        prGrad.addColorStop(1, '#09090b');
+        prCtx.fillStyle = prGrad;
+        prCtx.fillRect(0, 0, 512, 384);
+        // Subtle teal & pink diagonal glow stripes
+        prCtx.fillStyle = 'rgba(20, 184, 166, 0.14)';
+        prCtx.fillRect(0, 0, 512, 72);
+        prCtx.strokeStyle = '#f43f5e';
+        prCtx.lineWidth = 4;
+        prCtx.strokeRect(18, 18, 476, 348);
+        // Iconic ○ △ □ symbols in hot pink
+        prCtx.strokeStyle = '#ec4899';
+        prCtx.lineWidth = 10;
+        // Circle
+        prCtx.beginPath();
+        prCtx.arc(146, 152, 36, 0, Math.PI * 2);
+        prCtx.stroke();
+        // Triangle
+        prCtx.beginPath();
+        prCtx.moveTo(256, 114);
+        prCtx.lineTo(296, 186);
+        prCtx.lineTo(216, 186);
+        prCtx.closePath();
+        prCtx.stroke();
+        // Square
+        prCtx.strokeRect(330, 116, 72, 72);
+        // Typography
+        prCtx.fillStyle = '#ffffff';
+        prCtx.font = 'bold 30px sans-serif';
+        prCtx.textAlign = 'center';
+        prCtx.fillText('THE GRAND PRIZE', 256, 254);
+        prCtx.fillStyle = '#facc15';
+        prCtx.font = 'bold 20px sans-serif';
+        prCtx.fillText('45.6B EXPERIENCE', 256, 290);
+        prCtx.fillStyle = '#ec4899';
+        prCtx.font = 'bold 13px sans-serif';
+        prCtx.fillText('SCAN TO JOIN THE GAME', 256, 324);
+        const prizeBackdropTex = new THREE.CanvasTexture(prCanvas);
+
+        // 7. Crisp Cash / Banknote Bundle Texture (warm golden-amber 50,000 style bills)
+        const bnCanvas = document.createElement('canvas');
+        bnCanvas.width = 128;
+        bnCanvas.height = 64;
+        const bnCtx = bnCanvas.getContext('2d');
+        bnCtx.fillStyle = '#eab308';
+        bnCtx.fillRect(0, 0, 128, 64);
+        bnCtx.fillStyle = '#fef08a';
+        bnCtx.fillRect(6, 6, 116, 52);
+        bnCtx.strokeStyle = '#a16207';
+        bnCtx.lineWidth = 2;
+        bnCtx.strokeRect(8, 8, 112, 48);
+        // Currency emblem + denomination text
+        bnCtx.beginPath();
+        bnCtx.arc(32, 32, 13, 0, Math.PI * 2);
+        bnCtx.fillStyle = '#ca8a04';
+        bnCtx.fill();
+        bnCtx.fillStyle = '#713f12';
+        bnCtx.font = 'bold 15px sans-serif';
+        bnCtx.textAlign = 'center';
+        bnCtx.fillText('50000', 84, 38);
+        // Paper currency band in middle
+        bnCtx.fillStyle = '#ffffff';
+        bnCtx.fillRect(56, 0, 14, 64);
+        bnCtx.fillStyle = '#dc2626';
+        bnCtx.fillRect(61, 0, 4, 64);
+        const banknoteTex = new THREE.CanvasTexture(bnCanvas);
+
+        extraPresetTexCache = {
+          loungeBackdropTex,
+          qrPosterTex,
+          podiumFloorTex,
+          podiumBackdropTex,
+          specTabletTex,
+          prizeBackdropTex,
+          banknoteTex,
+        };
+        return extraPresetTexCache;
+      }
+
+      const exteriorThemeCache = {};
+      function drawMiniQrBlock(ctx, x, y, size, fgColor, bgColor) {
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(x, y, size, size);
+        ctx.fillStyle = fgColor;
+        const n = 7;
+        const pad = Math.floor(size * 0.1);
+        const cell = (size - pad * 2) / n;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const corner = (r < 2 && c < 2) || (r < 2 && c >= n - 2) || (r >= n - 2 && c < 2);
+            if (corner || ((r * 5 + c * 11 + r * c) % 3 === 0)) {
+              ctx.fillRect(x + pad + c * cell, y + pad + r * cell, cell - 1, cell - 1);
+            }
+          }
+        }
+      }
+
+      function getExteriorThemePack(presetName) {
+        if (presetName === 'empty') return null;
+        if (exteriorThemeCache[presetName]) return exteriorThemeCache[presetName];
+
+        const themes = {
+          podcast: {
+            bodyColor: '#d94330',
+            frameColor: '#292524',
+            roughness: 0.48,
+            metalness: 0.06,
+            interiorLight: 1.25,
+            bg1: '#d94330',
+            bg2: '#c23625',
+            accent: '#fde68a',
+            subAccent: '#1c1917',
+            sideHeadline: '#LIVE PODCAST • MOBILE STUDIO',
+            sideSub: 'YOUR BRAND  •  STREAMING ON THE ROAD',
+            rearTitle: 'LIVE PODCAST',
+            rearSub: 'SCAN TO WATCH',
+            qrFg: '#1c1917',
+            qrBg: '#fde68a',
+            cabStyle: 'podcast',
+          },
+          lounge: {
+            bodyColor: '#f8fafc',
+            frameColor: '#1e293b',
+            bg1: '#ffffff',
+            bg2: '#f1f5f9',
+            accent: '#0284c7',
+            subAccent: '#ea580c',
+            sideHeadline: 'EXPERIENCE LOUNGE',
+            sideSub: 'YOUR BRAND  •  SCAN & WIN MERCHANDISE',
+            rearTitle: 'YOUR BRAND',
+            rearSub: 'SCAN & WIN',
+            qrFg: '#0f172a',
+            qrBg: '#ffffff',
+            cabStyle: 'lounge',
+          },
+          podium: {
+            bodyColor: '#111827',
+            frameColor: '#0f172a',
+            bg1: '#0f172a',
+            bg2: '#1e293b',
+            accent: '#facc15',
+            subAccent: '#38bdf8',
+            sideHeadline: 'FLAGSHIP SHOWCASE',
+            sideSub: 'LIMITED EDITION 2026  •  YOUR BRAND',
+            rearTitle: 'FLAGSHIP',
+            rearSub: 'EXPLORE SPECS',
+            qrFg: '#0f172a',
+            qrBg: '#facc15',
+            cabStyle: 'podium',
+          },
+          neon: {
+            bodyColor: '#030305',
+            frameColor: '#020203',
+            roughness: 0.78,
+            metalness: 0.04,
+            interiorLight: 1.05,
+            bg1: '#030305',
+            bg2: '#020203',
+            accent: '#ff2e88',
+            subAccent: '#ffffff',
+            sideHeadline: '○ △ □   THE GRAND PRIZE',
+            sideSub: 'GAMES • MERCH • 45.6B EXPERIENCE',
+            rearTitle: '○ △ □',
+            rearSub: 'SCAN TO JOIN',
+            qrFg: '#09090b',
+            qrBg: '#ffffff',
+            cabStyle: 'neon',
+          },
+        };
+
+        const cfg = themes[presetName];
+        if (!cfg) return null;
+
+        // 1. Lower Side Decal Texture (1024 x 160, transparent background blended directly on body paint)
+        const sc = document.createElement('canvas');
+        sc.width = 1024;
+        sc.height = 160;
+        const sctx = sc.getContext('2d');
+        sctx.clearRect(0, 0, 1024, 160);
+        // Left circular brand emblem
+        sctx.beginPath();
+        sctx.arc(82, 80, 48, 0, Math.PI * 2);
+        sctx.fillStyle = cfg.accent;
+        sctx.fill();
+        sctx.fillStyle = presetName === 'podcast' || presetName === 'podium' ? '#18181b' : '#ffffff';
+        sctx.font = 'bold 17px sans-serif';
+        sctx.textAlign = 'center';
+        sctx.fillText('YOUR', 82, 76);
+        sctx.fillText('BRAND', 82, 97);
+        // Main Banner Headline + Subheadline (printed directly on truck body)
+        sctx.textAlign = 'left';
+        sctx.fillStyle = presetName === 'lounge' ? cfg.accent : (presetName === 'neon' ? '#ff2e88' : '#ffffff');
+        sctx.font = 'bold 46px sans-serif';
+        sctx.fillText(cfg.sideHeadline, 158, 78);
+        sctx.fillStyle = presetName === 'lounge' ? cfg.subAccent : (presetName === 'neon' ? '#ffffff' : cfg.accent);
+        sctx.font = 'bold 22px sans-serif';
+        sctx.fillText(cfg.sideSub, 160, 118);
+        // Right QR Block
+        drawMiniQrBlock(sctx, 886, 26, 108, cfg.qrFg, cfg.qrBg);
+        const sideTex = new THREE.CanvasTexture(sc);
+
+        // 2. Lower Rear Decal Texture (512 x 160, bold full-width layout blended directly on body paint)
+        const rc = document.createElement('canvas');
+        rc.width = 512;
+        rc.height = 160;
+        const rctx = rc.getContext('2d');
+        rctx.clearRect(0, 0, 512, 160);
+        if (presetName === 'neon') {
+          // Big bold hot-pink ○ △ □ vector symbols + crisp white CTA filling the rear panel
+          rctx.strokeStyle = '#ff2e88';
+          rctx.lineWidth = 8;
+          rctx.beginPath();
+          rctx.arc(54, 58, 26, 0, Math.PI * 2);
+          rctx.stroke();
+          rctx.beginPath();
+          rctx.moveTo(132, 30);
+          rctx.lineTo(160, 84);
+          rctx.lineTo(104, 84);
+          rctx.closePath();
+          rctx.stroke();
+          rctx.strokeRect(184, 32, 52, 52);
+
+          rctx.textAlign = 'left';
+          rctx.fillStyle = '#ffffff';
+          rctx.font = 'bold 30px sans-serif';
+          rctx.fillText('THE GRAND PRIZE', 26, 128);
+          rctx.fillStyle = '#ff2e88';
+          rctx.font = 'bold 17px sans-serif';
+          rctx.fillText('SCAN TO JOIN THE GAME →', 26, 152);
+          // Pink framed QR block on right
+          rctx.fillStyle = '#ff2e88';
+          rctx.fillRect(366, 16, 128, 128);
+          drawMiniQrBlock(rctx, 372, 22, 116, '#09090b', '#ffffff');
+        } else {
+          rctx.textAlign = 'left';
+          rctx.fillStyle = presetName === 'lounge' ? cfg.accent : '#ffffff';
+          rctx.font = 'bold 44px sans-serif';
+          rctx.fillText(cfg.rearTitle, 24, 74);
+          rctx.fillStyle = presetName === 'lounge' ? cfg.subAccent : cfg.accent;
+          rctx.font = 'bold 24px sans-serif';
+          rctx.fillText(cfg.rearSub + ' →', 26, 118);
+          rctx.fillStyle = cfg.accent;
+          rctx.fillRect(26, 134, 290, 6);
+          drawMiniQrBlock(rctx, 372, 20, 120, cfg.qrFg, cfg.qrBg);
+        }
+        const rearTex = new THREE.CanvasTexture(rc);
+
+        // 3. Cabin Door Decal Texture (512 x 320, large clean simple logo blended on cabin door)
+        const cc = document.createElement('canvas');
+        cc.width = 512;
+        cc.height = 320;
+        const cctx = cc.getContext('2d');
+        cctx.clearRect(0, 0, 512, 320);
+
+        if (cfg.cabStyle === 'podcast') {
+          cctx.beginPath();
+          cctx.arc(256, 160, 126, 0, Math.PI * 2);
+          cctx.fillStyle = '#fde68a';
+          cctx.fill();
+          cctx.fillStyle = '#b92b1c';
+          cctx.font = 'bold 52px sans-serif';
+          cctx.textAlign = 'center';
+          cctx.fillText('YOUR', 256, 150);
+          cctx.fillText('BRAND', 256, 206);
+        } else if (cfg.cabStyle === 'lounge') {
+          cctx.beginPath();
+          cctx.arc(256, 160, 122, 0, Math.PI * 2);
+          cctx.fillStyle = '#0284c7';
+          cctx.fill();
+          cctx.strokeStyle = '#facc15';
+          cctx.lineWidth = 14;
+          cctx.stroke();
+          cctx.fillStyle = '#ffffff';
+          cctx.font = 'bold 48px sans-serif';
+          cctx.textAlign = 'center';
+          cctx.fillText('YOUR', 256, 150);
+          cctx.fillText('BRAND', 256, 204);
+        } else if (cfg.cabStyle === 'podium') {
+          cctx.strokeStyle = '#facc15';
+          cctx.lineWidth = 10;
+          cctx.strokeRect(46, 54, 420, 212);
+          cctx.textAlign = 'center';
+          cctx.fillStyle = '#ffffff';
+          cctx.font = 'bold 58px sans-serif';
+          cctx.fillText('FLAGSHIP', 256, 158);
+          cctx.fillStyle = '#facc15';
+          cctx.font = 'bold 30px sans-serif';
+          cctx.fillText('LIMITED 2026', 256, 214);
+        } else if (cfg.cabStyle === 'neon') {
+          // Large, bold, ultra-clean hot-pink ○ △ □ logo
+          cctx.strokeStyle = '#ff2e88';
+          cctx.lineWidth = 16;
+          // Circle
+          cctx.beginPath();
+          cctx.arc(106, 136, 54, 0, Math.PI * 2);
+          cctx.stroke();
+          // Triangle
+          cctx.beginPath();
+          cctx.moveTo(256, 80);
+          cctx.lineTo(314, 190);
+          cctx.lineTo(198, 190);
+          cctx.closePath();
+          cctx.stroke();
+          // Square
+          cctx.strokeRect(352, 82, 108, 108);
+
+          cctx.fillStyle = '#ffffff';
+          cctx.font = 'bold 32px sans-serif';
+          cctx.textAlign = 'center';
+          cctx.fillText('THE GRAND PRIZE', 256, 260);
+        }
+        const cabTex = new THREE.CanvasTexture(cc);
+
+        const pack = {
+          bodyColor: cfg.bodyColor,
+          frameColor: cfg.frameColor,
+          roughness: cfg.roughness !== undefined ? cfg.roughness : 0.28,
+          metalness: cfg.metalness !== undefined ? cfg.metalness : 0.12,
+          interiorLight: cfg.interiorLight !== undefined ? cfg.interiorLight : 2.0,
+          sideTex,
+          rearTex,
+          cabTex,
+        };
+        exteriorThemeCache[presetName] = pack;
+        return pack;
+      }
+
+      function applyShowcaseExteriorTheme(presetName) {
+        const pack = getExteriorThemePack(presetName);
+        if (!pack) {
+          cabinPaintMat.color.set('#f8fafc');
+          cabinPaintMat.roughness = 0.28;
+          cabinPaintMat.metalness = 0.12;
+          bezelMat.color.set('#f8fafc');
+          bezelMat.roughness = 0.28;
+          bezelMat.metalness = 0.1;
+          showcaseFrameTrimMat.color.set('#1e293b');
+          interiorLight1.intensity = 2.0;
+          interiorLight2.intensity = 2.0;
+          activePresetWrapTheme = null;
+          cabDoorDecals.forEach(d => { d.visible = false; });
+          updateScreenMaterials();
+          return;
+        }
+        cabinPaintMat.color.set(pack.bodyColor);
+        cabinPaintMat.roughness = pack.roughness;
+        cabinPaintMat.metalness = pack.metalness;
+        bezelMat.color.set(pack.bodyColor);
+        bezelMat.roughness = pack.roughness;
+        bezelMat.metalness = pack.metalness;
+        showcaseFrameTrimMat.color.set(pack.frameColor);
+        interiorLight1.intensity = pack.interiorLight;
+        interiorLight2.intensity = pack.interiorLight;
+        activePresetWrapTheme = pack;
+        cabDoorDecalMat.map = pack.cabTex;
+        cabDoorDecalMat.needsUpdate = true;
+        cabDoorDecals.forEach(d => { d.visible = true; });
+        updateScreenMaterials();
+      }
+
       function buildShowcasePreset(presetName) {
         clearShowcaseObjects();
+        applyShowcaseExteriorTheme(presetName);
         const root = new THREE.Group();
 
-        // Low circular stage rug/platform
-        const stageMat = new THREE.MeshStandardMaterial({ color: 0x00b2be, roughness: 0.45, metalness: 0.1 });
-        const stageRing = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.1, 0.05, 32), stageMat);
-        stageRing.position.y = 0.025;
-        root.add(stageRing);
-
         if (presetName === 'podcast') {
-          // Detailed Studio: Acoustic Table + Mixer + 2 Laptops + Mugs + 2 Hosts w/ Headphones, Glasses & Boom Mics
-          const tableWoodMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.45, metalness: 0.05 });
-          const darkGearMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.4 });
-          const chairMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65 });
-          const skinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.6 });
-          const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-          const accentTealMat = new THREE.MeshStandardMaterial({ color: 0x00b2be, roughness: 0.35 });
-          const accentYellowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 });
-          const mixerTopMat = new THREE.MeshBasicMaterial({ map: mixerTex });
-          const laptopScreenMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+          // Reference-matched Mobile Live Podcast Studio:
+          // Wood plank floor, U-shaped cream leather sofas, coral pedestal table,
+          // warm backdrop + Split AC, 4 seated podcasters, ceiling rigging w/ 2 softboxes & 3 gimbal cams,
+          // rear production tech tables (audio mixer + streaming laptops) & floor power strip.
+          const { woodFloorTex, backdropTex, monitorTex, laptopStreamTex, sideBrandTex } = getPodcastStudioTextures();
 
-          // Center Podcast Table + Trim
-          const tableTop = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.06, 1.42), tableWoodMat);
-          tableTop.position.set(0, 0.72, 0);
-          root.add(tableTop);
-          const tableRim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.02, 1.44), darkGearMat);
-          tableRim.position.set(0, 0.685, 0);
-          root.add(tableRim);
-          [-0.45, 0.45].forEach(tz => {
-            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.68, 10), darkGearMat);
-            leg.position.set(0, 0.34, tz);
-            root.add(leg);
+          const woodFloorMat = new THREE.MeshStandardMaterial({ map: woodFloorTex, roughness: 0.58, metalness: 0.04 });
+          const backdropMat = new THREE.MeshStandardMaterial({ map: backdropTex, roughness: 0.72, metalness: 0.02 });
+          const coralMat = new THREE.MeshStandardMaterial({ color: 0xe85d4a, roughness: 0.42, metalness: 0.06 });
+          const ceilingCoralMat = new THREE.MeshStandardMaterial({ color: 0xd9533f, roughness: 0.52, metalness: 0.05 });
+          const sofaCreamMat = new THREE.MeshStandardMaterial({ color: 0xc89b6e, roughness: 0.62, metalness: 0.04 });
+          const sofaSeamMat = new THREE.MeshStandardMaterial({ color: 0x8c6239, roughness: 0.72 });
+          const darkGearMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42, metalness: 0.35 });
+          const clothDrapeMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.88, metalness: 0.02 });
+          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xd4bfa0, roughness: 0.55, metalness: 0.05 });
+          const warmGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff7e6 });
+          const softboxGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3d6 });
+          const recDotMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+          const mixerTopMat = new THREE.MeshBasicMaterial({ map: mixerTex });
+          const monitorScreenMat = new THREE.MeshBasicMaterial({ map: monitorTex });
+          const laptopScreenMat = new THREE.MeshBasicMaterial({ map: laptopStreamTex });
+
+          // 1. Wood Plank Flooring
+          const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.76, 2.38), woodFloorMat);
+          floorMesh.rotation.x = -Math.PI / 2;
+          floorMesh.position.set(-0.04, 0.008, 0);
+          root.add(floorMesh);
+
+          // 2. Coral Ceiling Liner + 6 Recessed Downlights + Side Cove Strips
+          const ceilingLiner = new THREE.Mesh(new THREE.PlaneGeometry(4.76, 2.36), ceilingCoralMat);
+          ceilingLiner.rotation.x = Math.PI / 2;
+          ceilingLiner.position.set(-0.04, 1.93, 0);
+          root.add(ceilingLiner);
+
+          [-1.35, 0.15, 1.55].forEach(lx => {
+            [-0.68, 0.68].forEach(lz => {
+              const dlTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.014, 14), whiteMat);
+              dlTrim.position.set(lx, 1.922, lz);
+              root.add(dlTrim);
+              const dlBulb = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.016, 14), warmGlowMat);
+              dlBulb.position.set(lx, 1.920, lz);
+              root.add(dlBulb);
+            });
           });
 
-          // Audio Mixer / Interface in center
-          const mixerBase = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.36), darkGearMat);
-          mixerBase.position.set(0, 0.768, 0);
-          root.add(mixerBase);
-          const mixerFace = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.34), mixerTopMat);
-          mixerFace.rotation.x = -Math.PI / 2;
-          mixerFace.position.set(0, 0.788, 0);
-          root.add(mixerFace);
+          [-1.12, 1.12].forEach(cz => {
+            const coveStrip = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.022, 0.03), warmGlowMat);
+            coveStrip.position.set(-0.04, 1.915, cz);
+            root.add(coveStrip);
+          });
 
-          // 2 Podcast Hosts sitting face-to-face (-X and +X)
+          // 3. Front Backdrop Wall + Split AC Unit
+          const backdropWall = new THREE.Mesh(new THREE.PlaneGeometry(2.36, 1.92), backdropMat);
+          backdropWall.rotation.y = -Math.PI / 2;
+          backdropWall.position.set(2.345, 0.965, 0);
+          root.add(backdropWall);
+
+          // White Split AC Unit (high center on front wall)
+          const acBody = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.24, 0.92), whiteMat);
+          acBody.position.set(2.24, 1.72, 0);
+          root.add(acBody);
+          const acVent = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.045, 0.80), darkGearMat);
+          acVent.position.set(2.138, 1.65, 0);
+          root.add(acVent);
+          const acLed = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.02, 0.05), new THREE.MeshBasicMaterial({ color: 0x4ade80 }));
+          acLed.position.set(2.136, 1.72, -0.34);
+          root.add(acLed);
+          // Wall power socket box beside AC
+          const wallBox = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.14), whiteMat);
+          wallBox.position.set(2.31, 1.72, 0.62);
+          root.add(wallBox);
+
+          // 4. U-Shaped Cream Leather Bench Sofas (left, right, and front connector)
+          const sofaLen = 2.66;
+          const sofaCenterX = 0.88;
+          [-1, 1].forEach(side => {
+            // Main seat cushion & plinth
+            const seatBase = new THREE.Mesh(new THREE.BoxGeometry(sofaLen, 0.44, 0.66), sofaCreamMat);
+            seatBase.position.set(sofaCenterX, 0.22, side * 0.82);
+            root.add(seatBase);
+            // Backrest along side window
+            const backrest = new THREE.Mesh(new THREE.BoxGeometry(sofaLen, 0.46, 0.16), sofaCreamMat);
+            backrest.position.set(sofaCenterX, 0.64, side * 1.09);
+            root.add(backrest);
+            // Cushion seam accents
+            [-0.1, 0.88, 1.78].forEach(sx => {
+              const seam = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.445, 0.665), sofaSeamMat);
+              seam.position.set(sx, 0.22, side * 0.82);
+              root.add(seam);
+            });
+          });
+          // Front center connecting bench near backdrop wall
+          const frontSeat = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.44, 0.98), sofaCreamMat);
+          frontSeat.position.set(1.94, 0.22, 0);
+          root.add(frontSeat);
+          const frontBack = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.46, 0.98), sofaCreamMat);
+          frontBack.position.set(2.20, 0.64, 0);
+          root.add(frontBack);
+          // Coral throw pillows in front corners
+          [-0.42, 0.42].forEach(pz => {
+            const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.26), coralMat);
+            pillow.position.set(2.04, 0.54, pz);
+            pillow.rotation.z = 0.22;
+            pillow.rotation.y = pz > 0 ? -0.35 : 0.35;
+            root.add(pillow);
+          });
+
+          // 5. Center Coral-Top Podcast Table + Black Pedestal
+          const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.048, 0.72), coralMat);
+          tableTop.position.set(0.62, 0.72, 0);
+          root.add(tableTop);
+          const tableTrim = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.022, 0.68), darkGearMat);
+          tableTrim.position.set(0.62, 0.688, 0);
+          root.add(tableTrim);
+          [0.06, 1.16].forEach(px => {
+            const pedCol = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.67, 0.10), darkGearMat);
+            pedCol.position.set(px, 0.345, 0);
+            root.add(pedCol);
+            const pedBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.025, 0.46), darkGearMat);
+            pedBase.position.set(px, 0.02, 0);
+            root.add(pedBase);
+          });
+
+          // Table Center Monitor / Tablet facing rear cameras
+          const monStand = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 0.06), darkGearMat);
+          monStand.position.set(1.16, 0.80, 0);
+          root.add(monStand);
+          const monFrame = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.21, 0.32), darkGearMat);
+          monFrame.position.set(1.14, 0.90, 0);
+          root.add(monFrame);
+          const monDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.29, 0.18), monitorScreenMat);
+          monDisplay.rotation.y = -Math.PI / 2;
+          monDisplay.position.set(1.125, 0.90, 0);
+          root.add(monDisplay);
+
+          // 4 White Branded Mugs + Tabletop Mic Pack
           [
-            { x: -0.96, facing: 1, shirtMat: accentTealMat, mugMat: accentYellowMat },
-            { x: 0.96, facing: -1, shirtMat: accentYellowMat, mugMat: accentTealMat }
-          ].forEach(({ x, facing, shirtMat, mugMat }) => {
-            const host = new THREE.Group();
-            host.position.set(x, 0.05, 0);
+            [0.24, 0.22],
+            [0.92, 0.22],
+            [0.24, -0.22],
+            [0.92, -0.22],
+          ].forEach(([mx, mz]) => {
+            const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.034, 0.085, 12), whiteMat);
+            mug.position.set(mx, 0.785, mz);
+            root.add(mug);
+            const band = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.024, 12), coralMat);
+            band.position.set(mx, 0.79, mz);
+            root.add(band);
+          });
+          const micReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 0.10), darkGearMat);
+          micReceiver.position.set(0.58, 0.756, 0);
+          root.add(micReceiver);
 
-            // Studio Swivel Chair w/ Armrests & 4-spoke base
-            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.48), chairMat);
-            seat.position.y = 0.45;
-            host.add(seat);
-            const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.58, 0.44), chairMat);
-            backrest.position.set(-facing * 0.21, 0.77, 0);
-            host.add(backrest);
-            [-0.25, 0.25].forEach(az => {
-              const armrest = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.05), darkGearMat);
-              armrest.position.set(0, 0.62, az);
-              host.add(armrest);
-            });
-            const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 8), darkGearMat);
-            chairStem.position.y = 0.22;
-            host.add(chairStem);
-            [0, Math.PI / 2].forEach(ang => {
-              const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.03, 0.04), darkGearMat);
-              spoke.position.y = 0.03;
-              spoke.rotation.y = ang;
-              host.add(spoke);
-            });
+          // 6. Four Stylized People Sitting on the Sofas Doing Live Podcast
+          function createSeatedPodcaster(cfg) {
+            const p = new THREE.Group();
+            p.position.set(cfg.x, 0.01, cfg.z);
+            p.rotation.y = cfg.rotY;
 
-            // Seated Legs + Sneakers
-            [-0.12, 0.12].forEach(lz => {
-              const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.13), darkGearMat);
-              thigh.position.set(facing * 0.16, 0.52, lz);
-              host.add(thigh);
-              const shin = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.40, 0.11), darkGearMat);
-              shin.position.set(facing * 0.30, 0.28, lz);
-              host.add(shin);
-              const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 0.12), chromeMat);
-              shoe.position.set(facing * 0.34, 0.06, lz);
-              host.add(shoe);
+            const shirtMat = new THREE.MeshStandardMaterial({ color: cfg.shirtColor, roughness: 0.62 });
+            const pantsMat = new THREE.MeshStandardMaterial({ color: cfg.pantsColor || 0x1e293b, roughness: 0.75 });
+            const skinMat = new THREE.MeshStandardMaterial({ color: cfg.skinColor || 0xf1b98a, roughness: 0.58 });
+            const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hairColor || 0x1c1917, roughness: 0.82 });
+
+            // Legs resting on sofa edge & floor
+            [-0.10, 0.10].forEach(lx => {
+              const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.34), pantsMat);
+              thigh.position.set(lx, 0.49, 0.15);
+              p.add(thigh);
+              const shin = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.38, 0.10), pantsMat);
+              shin.position.set(lx, 0.25, 0.28);
+              p.add(shin);
+              const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.065, 0.17), whiteMat);
+              shoe.position.set(lx, 0.04, 0.32);
+              p.add(shoe);
             });
 
             // Torso + Neck
-            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.54, 0.42), shirtMat);
-            torso.position.set(0, 0.79, 0);
-            host.add(torso);
-            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.08, 8), skinMat);
-            neck.position.set(0, 1.09, 0);
-            host.add(neck);
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.50, 0.24), shirtMat);
+            torso.position.set(0, 0.76, -0.02);
+            p.add(torso);
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.08, 8), skinMat);
+            neck.position.set(0, 1.04, -0.01);
+            p.add(neck);
 
-            // Arms + Hands
-            [-0.24, 0.24].forEach(az => {
-              const arm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.09), shirtMat);
-              arm.position.set(facing * 0.16, 0.78, az);
-              arm.rotation.z = -facing * 0.25;
-              host.add(arm);
-            });
+            // Arms (right arm holding handheld mic or resting forward)
+            const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.30, 0.09), shirtMat);
+            leftArm.position.set(-0.23, 0.76, 0.08);
+            leftArm.rotation.x = -0.75;
+            p.add(leftArm);
 
-            // Head + Hair + Glasses + Headphones
-            const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 14), skinMat);
-            head.position.set(0, 1.23, 0);
-            host.add(head);
-            const hair = new THREE.Mesh(new THREE.SphereGeometry(0.152, 12, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
-            hair.position.set(-facing * 0.01, 1.25, 0);
-            host.add(hair);
+            const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.30, 0.09), shirtMat);
+            rightArm.position.set(0.22, cfg.hasMic ? 0.84 : 0.76, cfg.hasMic ? 0.13 : 0.10);
+            rightArm.rotation.x = cfg.hasMic ? -1.25 : -0.82;
+            rightArm.rotation.z = cfg.hasMic ? 0.22 : 0;
+            p.add(rightArm);
 
-            const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.045, 0.18), darkGearMat);
-            glasses.position.set(facing * 0.14, 1.24, 0);
-            host.add(glasses);
+            if (cfg.hasMic) {
+              const micHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.012, 0.14, 8), darkGearMat);
+              micHandle.position.set(0.13, 0.96, 0.21);
+              micHandle.rotation.x = 0.55;
+              micHandle.rotation.z = 0.35;
+              p.add(micHandle);
+              const micFoam = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), darkGearMat);
+              micFoam.position.set(0.09, 1.03, 0.24);
+              p.add(micFoam);
+            }
 
-            const headband = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.018, 6, 16, Math.PI), darkGearMat);
-            headband.position.set(0, 1.24, 0);
-            headband.rotation.y = Math.PI / 2;
-            host.add(headband);
-            [-0.155, 0.155].forEach(hz => {
-              const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.038, 12), darkGearMat);
-              cup.rotation.x = Math.PI / 2;
-              cup.position.set(0, 1.23, hz);
-              host.add(cup);
-            });
+            // Head + Hair / Cap + Optional Glasses
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 14), skinMat);
+            head.position.set(0, 1.17, 0);
+            p.add(head);
 
-            root.add(host);
+            if (cfg.hasCap) {
+              const capMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.55 });
+              const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.142, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), capMat);
+              capDome.position.set(0, 1.19, 0);
+              p.add(capDome);
+              const capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.14), capMat);
+              capBrim.position.set(0, 1.20, 0.13);
+              capBrim.rotation.x = 0.1;
+              p.add(capBrim);
+            } else {
+              const hair = new THREE.Mesh(new THREE.SphereGeometry(0.142, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+              hair.position.set(0, 1.19, -0.01);
+              p.add(hair);
+            }
 
-            // Articulated Boom Arm Mic on table
-            const armBase = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.24, 8), darkGearMat);
-            armBase.position.set(x * 0.36, 0.87, 0.28);
-            root.add(armBase);
-            const armBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.34, 8), darkGearMat);
-            armBoom.rotation.z = facing * 0.85;
-            armBoom.position.set(x * 0.45, 1.04, 0.22);
-            root.add(armBoom);
-            const micHead = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.11, 10), darkGearMat);
-            micHead.rotation.z = facing * 0.55;
-            micHead.position.set(x * 0.56, 1.12, 0.16);
-            root.add(micHead);
+            if (cfg.hasGlasses) {
+              const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.025), darkGearMat);
+              glasses.position.set(0, 1.18, 0.13);
+              p.add(glasses);
+            }
 
-            // Laptop + Mug on table
-            const laptopDeck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.32), chromeMat);
-            laptopDeck.position.set(x * 0.32, 0.76, -0.34);
-            root.add(laptopDeck);
-            const laptopLid = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.20, 0.32), chromeMat);
-            laptopLid.position.set(x * 0.21, 0.85, -0.34);
-            laptopLid.rotation.z = facing * 0.25;
-            root.add(laptopLid);
-            const laptopGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.17), laptopScreenMat);
-            laptopGlow.rotation.y = facing > 0 ? -Math.PI / 2 : Math.PI / 2;
-            laptopGlow.position.set(x * 0.22, 0.85, -0.34);
-            root.add(laptopGlow);
+            return p;
+          }
 
-            const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.032, 0.08, 10), mugMat);
-            mug.position.set(x * 0.30, 0.79, 0.48);
-            root.add(mug);
+          // Left bench podcasters (facing -Z toward center table)
+          root.add(createSeatedPodcaster({
+            x: 0.26, z: 0.74, rotY: Math.PI,
+            shirtColor: 0x2f6f5e, pantsColor: 0x1e293b, hasCap: true, hasMic: true, hasGlasses: false
+          }));
+          root.add(createSeatedPodcaster({
+            x: 1.18, z: 0.74, rotY: Math.PI - 0.15,
+            shirtColor: 0x27272a, pantsColor: 0x334155, hasCap: false, hasMic: true, hasGlasses: true
+          }));
+
+          // Right bench podcasters (facing +Z toward center table)
+          root.add(createSeatedPodcaster({
+            x: 0.42, z: -0.74, rotY: 0.12,
+            shirtColor: 0x334155, pantsColor: 0x0f172a, hasCap: false, hasMic: true, hasGlasses: false
+          }));
+          root.add(createSeatedPodcaster({
+            x: 1.32, z: -0.74, rotY: -0.18,
+            shirtColor: 0x7c6f5b, pantsColor: 0x1e293b, hasCap: false, hasMic: false, hasGlasses: true
+          }));
+
+          // 7. Overhead Ceiling Production Rig (Pipes + 2 Softbox LED Panels + 3 Gimbal Cameras + Track Spots)
+          [-0.72, -1.42].forEach(rx => {
+            const crossPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.20, 8), darkGearMat);
+            crossPipe.rotation.x = Math.PI / 2;
+            crossPipe.position.set(rx, 1.84, 0);
+            root.add(crossPipe);
+          });
+          [-0.96, 0.96].forEach(rz => {
+            const sidePipe = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.60, 8), darkGearMat);
+            sidePipe.rotation.z = Math.PI / 2;
+            sidePipe.position.set(-0.35, 1.85, rz);
+            root.add(sidePipe);
           });
 
-          // Neon Studio Ring Accent on rear-cab wall
-          const studioGlowMat = new THREE.MeshBasicMaterial({ color: 0x00d4e3 });
-          const studioRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.028, 10, 28), studioGlowMat);
-          studioRing.rotation.y = Math.PI / 2;
-          studioRing.position.set(2.26, 1.20, 0);
-          root.add(studioRing);
+          // 2 Large Angled Softbox / LED Panel Lights
+          [-0.56, 0.56].forEach(sz => {
+            const softbox = new THREE.Group();
+            softbox.position.set(-1.08, 1.66, sz);
+            softbox.rotation.z = -0.42;
+            const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.20, 8), darkGearMat);
+            mount.position.set(0, 0.12, 0);
+            softbox.add(mount);
+            const housing = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.66), darkGearMat);
+            softbox.add(housing);
+            const diffuser = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.62), softboxGlowMat);
+            diffuser.rotation.x = Math.PI / 2;
+            diffuser.position.y = -0.048;
+            softbox.add(diffuser);
+            root.add(softbox);
+          });
+
+          // 3 Hanging Gimbal Cameras (Left, Center, Right)
+          [
+            { x: -0.82, z: 0.72, yaw: -0.25 },
+            { x: -0.68, z: 0, yaw: 0 },
+            { x: -0.82, z: -0.72, yaw: 0.25 },
+          ].forEach(({ x, z, yaw }) => {
+            const cam = new THREE.Group();
+            cam.position.set(x, 1.48, z);
+            cam.rotation.y = yaw;
+            const dropPole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.36, 8), darkGearMat);
+            dropPole.position.y = 0.20;
+            cam.add(dropPole);
+            const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.16, 0.18), darkGearMat);
+            yoke.position.y = 0.02;
+            cam.add(yoke);
+            const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.12), darkGearMat);
+            camBody.position.set(0.04, -0.04, 0);
+            cam.add(camBody);
+            const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.11, 12), darkGearMat);
+            lens.rotation.z = Math.PI / 2;
+            lens.position.set(0.16, -0.04, 0);
+            cam.add(lens);
+            const recDot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), recDotMat);
+            recDot.position.set(0.13, 0.01, 0.045);
+            cam.add(recDot);
+            root.add(cam);
+          });
+
+          // 4 Compact Track Spotlights along upper rails
+          [-0.40, 0.75].forEach(tx => {
+            [-0.98, 0.98].forEach(tz => {
+              const spot = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.11, 8), darkGearMat);
+              spot.position.set(tx, 1.77, tz);
+              spot.rotation.x = tz > 0 ? 0.55 : -0.55;
+              root.add(spot);
+            });
+          });
+
+          // 8. Rear Production Tech Station (Left Audio Mixer Table + Right Laptop/Switcher Table + Floor Power Strip)
+          const powerStrip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.035, 1.24), darkGearMat);
+          powerStrip.position.set(-0.62, 0.025, 0);
+          root.add(powerStrip);
+          [-0.45, -0.22, 0.0, 0.22, 0.45].forEach(pz => {
+            const plug = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.03, 0.045), whiteMat);
+            plug.position.set(-0.62, 0.05, pz);
+            root.add(plug);
+          });
+
+          // Left Production Table (black cloth drape + Audio Mixer + Interface + Headphones)
+          const leftTechTable = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.62, 0.62), clothDrapeMat);
+          leftTechTable.position.set(-1.82, 0.31, 0.84);
+          root.add(leftTechTable);
+
+          const mixerGroup = new THREE.Group();
+          mixerGroup.position.set(-1.88, 0.655, 0.84);
+          mixerGroup.rotation.z = -0.14;
+          const mixerBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.05, 0.42), darkGearMat);
+          mixerGroup.add(mixerBox);
+          const mixerSurface = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.40), mixerTopMat);
+          mixerSurface.rotation.x = -Math.PI / 2;
+          mixerSurface.position.y = 0.027;
+          mixerGroup.add(mixerSurface);
+          root.add(mixerGroup);
+
+          const audioInterface = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.26), darkGearMat);
+          audioInterface.position.set(-1.54, 0.69, 0.84);
+          root.add(audioInterface);
+          // Headphones resting on interface
+          const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.014, 6, 14, Math.PI), darkGearMat);
+          hpBand.position.set(-1.54, 0.77, 0.84);
+          hpBand.rotation.x = Math.PI / 2;
+          root.add(hpBand);
+
+          // Right Production Table (black cloth drape + Streaming Laptop & Switcher facing +Z aisle, back to -Z wall)
+          const rightTechTable = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.62, 0.62), clothDrapeMat);
+          rightTechTable.position.set(-1.82, 0.31, -0.84);
+          root.add(rightTechTable);
+
+          const prodLaptopDeck = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.018, 0.28), darkGearMat);
+          prodLaptopDeck.position.set(-1.90, 0.632, -0.86);
+          root.add(prodLaptopDeck);
+          const prodLidGroup = new THREE.Group();
+          prodLidGroup.position.set(-1.90, 0.74, -0.99);
+          prodLidGroup.rotation.x = 0.22;
+          const prodLaptopLid = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.23, 0.018), darkGearMat);
+          prodLidGroup.add(prodLaptopLid);
+          const prodLaptopGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.20), laptopScreenMat);
+          prodLaptopGlow.position.z = 0.011;
+          prodLidGroup.add(prodLaptopGlow);
+          root.add(prodLidGroup);
+
+          // Secondary Switcher / Monitor beside laptop (also back to -Z wall, facing +Z aisle)
+          const switcherDeck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.22), darkGearMat);
+          switcherDeck.position.set(-1.54, 0.64, -0.86);
+          root.add(switcherDeck);
+          const switcherLidGroup = new THREE.Group();
+          switcherLidGroup.position.set(-1.54, 0.73, -0.96);
+          switcherLidGroup.rotation.x = 0.25;
+          const switcherScreen = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.02), darkGearMat);
+          switcherLidGroup.add(switcherScreen);
+          const switcherGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.13), monitorScreenMat);
+          switcherGlow.position.z = 0.012;
+          switcherLidGroup.add(switcherGlow);
+          root.add(switcherLidGroup);
+
+          // 9. Seated Broadcast Operator (facing laptop & -Z wall, hidden behind side brand border)
+          const opGroup = new THREE.Group();
+          opGroup.position.set(-1.74, 0.01, -0.28);
+          opGroup.rotation.y = Math.PI; // facing -Z toward laptop table
+
+          // Compact black studio stool
+          const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 14), darkGearMat);
+          stoolSeat.position.set(0, 0.44, -0.02);
+          opGroup.add(stoolSeat);
+          const stoolStem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.40, 8), darkGearMat);
+          stoolStem.position.set(0, 0.22, -0.02);
+          opGroup.add(stoolStem);
+          const stoolBase = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.025, 12), darkGearMat);
+          stoolBase.position.set(0, 0.02, -0.02);
+          opGroup.add(stoolBase);
+
+          const opShirtMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
+          const opPantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 });
+          const opSkinMat = new THREE.MeshStandardMaterial({ color: 0xebb082, roughness: 0.58 });
+          const opHairMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.85 });
+
+          // Operator seated legs
+          [-0.09, 0.09].forEach(lx => {
+            const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.10, 0.30), opPantsMat);
+            thigh.position.set(lx, 0.49, 0.13);
+            opGroup.add(thigh);
+            const shin = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.38, 0.095), opPantsMat);
+            shin.position.set(lx, 0.25, 0.24);
+            opGroup.add(shin);
+            const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.06, 0.16), darkGearMat);
+            shoe.position.set(lx, 0.04, 0.27);
+            opGroup.add(shoe);
+          });
+          // Operator torso, neck & arms typing/operating switcher
+          const opTorso = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.22), opShirtMat);
+          opTorso.position.set(0, 0.74, -0.02);
+          opTorso.rotation.x = 0.10;
+          opGroup.add(opTorso);
+          const opNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.07, 8), opSkinMat);
+          opNeck.position.set(0, 1.01, 0.01);
+          opGroup.add(opNeck);
+          [-0.21, 0.21].forEach(ax => {
+            const opArm = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.30, 0.085), opShirtMat);
+            opArm.position.set(ax, 0.74, 0.14);
+            opArm.rotation.x = -1.05;
+            opGroup.add(opArm);
+          });
+          // Operator head + hair + studio monitoring headphones
+          const opHead = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), opSkinMat);
+          opHead.position.set(0, 1.13, 0.03);
+          opGroup.add(opHead);
+          const opHair = new THREE.Mesh(new THREE.SphereGeometry(0.136, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), opHairMat);
+          opHair.position.set(0, 1.15, 0.02);
+          opGroup.add(opHair);
+          const opHeadband = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.015, 6, 14, Math.PI), darkGearMat);
+          opHeadband.position.set(0, 1.14, 0.03);
+          opGroup.add(opHeadband);
+          [-0.138, 0.138].forEach(hx => {
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.032, 10), darkGearMat);
+            cup.rotation.z = Math.PI / 2;
+            cup.position.set(hx, 1.13, 0.03);
+            opGroup.add(cup);
+          });
+          root.add(opGroup);
+
+          // 10. Rear Side Privacy / Brand Border Panels (Left & Right sides only; Rear window stays clear)
+          const sideBrandMat = new THREE.MeshStandardMaterial({ map: sideBrandTex, roughness: 0.55, metalness: 0.04 });
+          const sideBackMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.75, metalness: 0.05 });
+          [-1, 1].forEach(side => {
+            const borderGroup = new THREE.Group();
+            borderGroup.position.set(-1.73, 0.97, side * 1.255);
+            // Solid panel body (dark inner studio backing)
+            const panelBody = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.92, 0.028), sideBackMat);
+            borderGroup.add(panelBody);
+            // Outer branded graphic facing outside through the side glass
+            const outerGraphic = new THREE.Mesh(new THREE.PlaneGeometry(1.30, 1.90), sideBrandMat);
+            outerGraphic.position.z = side * 0.016;
+            if (side < 0) outerGraphic.rotation.y = Math.PI;
+            borderGroup.add(outerGraphic);
+            root.add(borderGroup);
+          });
         } else if (presetName === 'lounge') {
-          // Cute mascot figure + folding chair + display podium
-          const mascotGroup = new THREE.Group();
-          const furMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.55 });
-          const bellyMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 });
-          const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), furMat);
-          body.scale.set(1, 1.15, 0.9);
-          body.position.set(0, 0.52, 0.12);
-          mascotGroup.add(body);
-          const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 24), furMat);
-          head.position.set(0, 1.12, 0.12);
-          mascotGroup.add(head);
-          const face = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 20), bellyMat);
-          face.position.set(0, 1.08, 0.28);
-          mascotGroup.add(face);
+          // Brand Activation Lounge & Giant Mascot Showcase:
+          // Light warm deck floor + activation rug, pastel backdrop + halo ring,
+          // detailed golden lion mascot waving on illuminated plinth, QR promo standee,
+          // camp lounge chair, side table with potted plant, beach ball & stacked gift boxes.
+          const { loungeBackdropTex, qrPosterTex } = getShowcaseExtraTextures();
+
+          const deckMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65, metalness: 0.04 });
+          const rugMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.85, metalness: 0.02 });
+          const ceilingMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+          const backdropMat = new THREE.MeshStandardMaterial({ map: loungeBackdropTex, roughness: 0.65 });
+          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.06 });
+          const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.55 });
+          const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 });
+          const warmGlow = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+          const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+          // 1. Floor Deck + Center Activation Rug
+          const floorDeck = new THREE.Mesh(new THREE.PlaneGeometry(4.76, 2.38), deckMat);
+          floorDeck.rotation.x = -Math.PI / 2;
+          floorDeck.position.set(-0.04, 0.008, 0);
+          root.add(floorDeck);
+
+          const centerRug = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.04, 0.02, 32), rugMat);
+          centerRug.position.set(0.35, 0.018, 0);
+          root.add(centerRug);
+          const rugBorder = new THREE.Mesh(new THREE.TorusGeometry(1.01, 0.022, 8, 32), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 }));
+          rugBorder.rotation.x = Math.PI / 2;
+          rugBorder.position.set(0.35, 0.028, 0);
+          root.add(rugBorder);
+
+          // 2. Clean White Ceiling + 6 Recessed Downlights + Sky Cove Strips
+          const ceil = new THREE.Mesh(new THREE.PlaneGeometry(4.76, 2.36), ceilingMat);
+          ceil.rotation.x = Math.PI / 2;
+          ceil.position.set(-0.04, 1.93, 0);
+          root.add(ceil);
+          [-1.35, 0.15, 1.55].forEach(lx => {
+            [-0.65, 0.65].forEach(lz => {
+              const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.016, 14), warmGlow);
+              dl.position.set(lx, 1.922, lz);
+              root.add(dl);
+            });
+          });
+          [-1.12, 1.12].forEach(cz => {
+            const strip = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.02, 0.025), cyanGlow);
+            strip.position.set(-0.04, 1.915, cz);
+            root.add(strip);
+          });
+
+          // 3. Front Activation Backdrop Wall
+          const bdWall = new THREE.Mesh(new THREE.PlaneGeometry(2.36, 1.92), backdropMat);
+          bdWall.rotation.y = -Math.PI / 2;
+          bdWall.position.set(2.345, 0.965, 0);
+          root.add(bdWall);
+
+          // 4. Giant Cute Golden Lion Mascot on Illuminated Plinth (x = +0.52, z = 0)
+          const plinthBase = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.14, 28), whiteMat);
+          plinthBase.position.set(0.52, 0.09, 0);
+          root.add(plinthBase);
+          const plinthRing = new THREE.Mesh(new THREE.TorusGeometry(0.63, 0.018, 8, 32), cyanGlow);
+          plinthRing.rotation.x = Math.PI / 2;
+          plinthRing.position.set(0.52, 0.16, 0);
+          root.add(plinthRing);
+
+          const mascot = new THREE.Group();
+          mascot.position.set(0.52, 0.16, 0);
+          mascot.rotation.y = -Math.PI * 0.35; // angled cheerfully toward left & rear windows
+
+          const furMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.58 });
+          const maneMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 });
+          const bellyMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.62 });
+          const scarfMat = new THREE.MeshStandardMaterial({ color: 0xe85d4a, roughness: 0.5 });
+          const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.3 });
+          const cheekMat = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.6 });
+
+          // Chubby feet
+          [-0.19, 0.19].forEach(fx => {
+            const foot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), furMat);
+            foot.scale.set(1.0, 0.65, 1.35);
+            foot.position.set(fx, 0.09, 0.06);
+            mascot.add(foot);
+          });
+          // Plush body & cream belly patch
+          const mBody = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 18), furMat);
+          mBody.scale.set(1.02, 1.15, 0.92);
+          mBody.position.set(0, 0.46, 0);
+          mascot.add(mBody);
+          const mBelly = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 16), bellyMat);
+          mBelly.scale.set(0.95, 1.08, 0.65);
+          mBelly.position.set(0, 0.45, 0.18);
+          mascot.add(mBelly);
+          // Coral scarf/bowtie around neck
+          const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 8, 20), scarfMat);
+          scarf.rotation.x = Math.PI / 2;
+          scarf.position.set(0, 0.78, 0);
+          mascot.add(scarf);
+          // Waving arms (right arm raised waving, left arm relaxed)
+          const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.34, 12), furMat);
+          rightArm.position.set(0.38, 0.66, 0.08);
+          rightArm.rotation.z = -0.85;
+          rightArm.rotation.x = -0.25;
+          mascot.add(rightArm);
+          const rightPaw = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 12), bellyMat);
+          rightPaw.position.set(0.51, 0.78, 0.12);
+          mascot.add(rightPaw);
+
+          const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.32, 12), furMat);
+          leftArm.position.set(-0.36, 0.50, 0.05);
+          leftArm.rotation.z = 0.45;
+          mascot.add(leftArm);
+          const leftPaw = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), bellyMat);
+          leftPaw.position.set(-0.43, 0.36, 0.07);
+          mascot.add(leftPaw);
+
+          // Head + Fluffy Multi-Puff Lion Mane
+          const mHead = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 18), furMat);
+          mHead.position.set(0, 1.06, 0.02);
+          mascot.add(mHead);
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2;
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 10), maneMat);
+            puff.position.set(Math.cos(ang) * 0.32, 1.06 + Math.sin(ang) * 0.32, -0.02);
+            mascot.add(puff);
+          }
+          // Cute round ears
           [-0.22, 0.22].forEach(ex => {
-            const ear = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), furMat);
-            ear.position.set(ex, 1.44, 0.10);
-            mascotGroup.add(ear);
+            const ear = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 12), furMat);
+            ear.position.set(ex, 1.35, 0.04);
+            mascot.add(ear);
+            const innerEar = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), bellyMat);
+            innerEar.position.set(ex, 1.35, 0.09);
+            mascot.add(innerEar);
           });
-          mascotGroup.position.set(-0.2, 0.04, 0);
-          root.add(mascotGroup);
-
-          // Folding display chair on the right
-          const chairMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.6 });
-          const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 });
-          const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 0.52), chairMat);
-          seat.position.set(1.25, 0.48, 0);
-          root.add(seat);
-          const back = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.06), chairMat);
-          back.position.set(1.48, 0.78, 0);
-          back.rotation.z = -0.18;
-          root.add(back);
-          [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]].forEach(([lx, lz]) => {
-            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.48, 8), frameMat);
-            leg.position.set(1.25 + lx, 0.24, lz);
-            root.add(leg);
+          // Muzzle, Nose, Shiny Eyes, Rosy Cheeks
+          const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), bellyMat);
+          muzzle.scale.set(1.25, 0.85, 0.8);
+          muzzle.position.set(0, 0.99, 0.26);
+          mascot.add(muzzle);
+          const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.3 }));
+          nose.scale.set(1.2, 0.8, 0.9);
+          nose.position.set(0, 1.03, 0.36);
+          mascot.add(nose);
+          [-0.11, 0.11].forEach(ex => {
+            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 12), eyeMat);
+            eye.position.set(ex, 1.12, 0.28);
+            mascot.add(eye);
+            const glint = new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 8), warmGlow);
+            glint.position.set(ex + 0.014, 1.135, 0.315);
+            mascot.add(glint);
+            const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), cheekMat);
+            cheek.scale.set(1.2, 0.7, 0.4);
+            cheek.position.set(ex * 1.55, 1.02, 0.26);
+            mascot.add(cheek);
           });
+          root.add(mascot);
 
-          // Brand QR Display Standee on left
-          const standMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
-          const board = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.05), standMat);
-          board.position.set(-1.35, 0.65, 0);
-          root.add(board);
-          const posterMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-          const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.72), posterMat);
-          poster.position.set(-1.35, 0.66, 0.03);
-          root.add(poster);
+          // 5. Interactive Brand QR Totem Standee (double-sided, angled toward windows)
+          const qrGroup = new THREE.Group();
+          qrGroup.position.set(-0.48, 0.01, 0.62);
+          qrGroup.rotation.y = 0.25;
+          const qrBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.34), darkMetal);
+          qrBase.position.y = 0.02;
+          qrGroup.add(qrBase);
+          const qrFrame = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.18, 0.055), darkMetal);
+          qrFrame.position.y = 0.62;
+          qrGroup.add(qrFrame);
+          const qrPosterMat = new THREE.MeshBasicMaterial({ map: qrPosterTex });
+          const qrFront = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 1.04), qrPosterMat);
+          qrFront.position.set(0, 0.63, 0.03);
+          qrGroup.add(qrFront);
+          const qrBack = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 1.04), qrPosterMat);
+          qrBack.rotation.y = Math.PI;
+          qrBack.position.set(0, 0.63, -0.03);
+          qrGroup.add(qrBack);
+          root.add(qrGroup);
+
+          // 6. Stylish Folding Camp / Lounge Chair (rear-right area)
+          const campChair = new THREE.Group();
+          campChair.position.set(-1.55, 0.01, -0.32);
+          campChair.rotation.y = 0.65;
+          const canvasMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.78 });
+          const woodArmMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.55 });
+          // Crossed X-frame legs
+          [-0.24, 0.24].forEach(cz => {
+            const legA = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 8), darkMetal);
+            legA.position.set(0, 0.25, cz);
+            legA.rotation.z = 0.55;
+            campChair.add(legA);
+            const legB = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 8), darkMetal);
+            legB.position.set(0, 0.25, cz);
+            legB.rotation.z = -0.55;
+            campChair.add(legB);
+            const armRest = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.032, 0.055), woodArmMat);
+            armRest.position.set(-0.02, 0.64, cz);
+            campChair.add(armRest);
+            const armPost = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.22, 8), darkMetal);
+            armPost.position.set(0.20, 0.53, cz);
+            campChair.add(armPost);
+          });
+          const cSeat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.045, 0.52), canvasMat);
+          cSeat.position.set(0.02, 0.44, 0);
+          cSeat.rotation.z = 0.08;
+          campChair.add(cSeat);
+          const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.56, 0.52), canvasMat);
+          cBack.position.set(-0.24, 0.72, 0);
+          cBack.rotation.z = 0.22;
+          campChair.add(cBack);
+          root.add(campChair);
+
+          // 7. Round Side Table + Potted Decorative Plant + Beach Ball + Stacked Merch Boxes
+          const sideTable = new THREE.Group();
+          sideTable.position.set(-1.52, 0.01, 0.56);
+          const stTop = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.03, 20), whiteMat);
+          stTop.position.y = 0.50;
+          sideTable.add(stTop);
+          const stLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.48, 10), goldMat);
+          stLeg.position.y = 0.25;
+          sideTable.add(stLeg);
+          const stFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.02, 16), goldMat);
+          stFoot.position.y = 0.01;
+          sideTable.add(stFoot);
+          // Potted plant on side table
+          const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.068, 0.14, 12), new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.7 }));
+          pot.position.y = 0.585;
+          sideTable.add(pot);
+          const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
+          for (let l = 0; l < 6; l++) {
+            const ang = (l / 6) * Math.PI * 2;
+            const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), leafMat);
+            leaf.scale.set(1.4, 0.35, 0.8);
+            leaf.position.set(Math.cos(ang) * 0.08, 0.72 + (l % 2) * 0.05, Math.sin(ang) * 0.08);
+            leaf.rotation.y = -ang;
+            leaf.rotation.z = 0.45;
+            sideTable.add(leaf);
+          }
+          root.add(sideTable);
+
+          // Colorful inflatable beach ball prop on floor
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.25 }));
+          ball.position.set(-0.35, 0.19, -0.58);
+          root.add(ball);
+          const ballStripe = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.015, 6, 20), whiteMat);
+          ballStripe.position.set(-0.35, 0.19, -0.58);
+          root.add(ballStripe);
+
+          // Stacked Branded Gift / Merch Cubes near front corners
+          [
+            { x: 1.72, y: 0.21, z: 0.78, s: 0.40, c: 0x0284c7 },
+            { x: 1.74, y: 0.54, z: 0.76, s: 0.28, c: 0xfacc15 },
+            { x: 1.72, y: 0.19, z: -0.78, s: 0.36, c: 0xe85d4a },
+          ].forEach(b => {
+            const box = new THREE.Mesh(new THREE.BoxGeometry(b.s, b.s, b.s), new THREE.MeshStandardMaterial({ color: b.c, roughness: 0.45 }));
+            box.position.set(b.x, b.y, b.z);
+            box.rotation.y = 0.25;
+            root.add(box);
+            const rib = new THREE.Mesh(new THREE.BoxGeometry(b.s + 0.01, b.s + 0.01, 0.04), whiteMat);
+            rib.position.set(b.x, b.y, b.z);
+            rib.rotation.y = 0.25;
+            root.add(rib);
+          });
         } else if (presetName === 'podium') {
-          const pedMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
-          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.68, 32), pedMat);
-          ped.position.y = 0.38;
-          root.add(ped);
-          const prodMat = new THREE.MeshStandardMaterial({ color: 0x00b2be, roughness: 0.2, metalness: 0.3 });
-          const prod = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.72, 0.65), prodMat);
-          prod.position.y = 1.08;
-          prod.rotation.y = Math.PI / 5;
-          root.add(prod);
+          // Luxury Flagship Product Showcase:
+          // Dark marble-grid showroom floor, obsidian ceiling w/ geometric skylight frame & track spots,
+          // architectural ribbed flagship backdrop + vertical light fins, 3-tier illuminated hero pedestal,
+          // sculpted luxury crystal fragrance/elixir flacon w/ metallic gold accents & halo ring,
+          // flanked by 2 side display columns (packaging box + interactive spec tablet) & stanchion light totems.
+          const { podiumFloorTex, podiumBackdropTex, specTabletTex } = getShowcaseExtraTextures();
+
+          const floorMat = new THREE.MeshStandardMaterial({ map: podiumFloorTex, roughness: 0.32, metalness: 0.25 });
+          const ceilMat = new THREE.MeshStandardMaterial({ color: 0x0b0f19, roughness: 0.55 });
+          const backdropMat = new THREE.MeshStandardMaterial({ map: podiumBackdropTex, roughness: 0.48, metalness: 0.12 });
+          const pearlMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.08 });
+          const darkSlateMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, metalness: 0.35 });
+          const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.22, metalness: 0.78 });
+          const crystalMat = new THREE.MeshStandardMaterial({
+            color: 0x00d4e3,
+            roughness: 0.08,
+            metalness: 0.22,
+            transparent: true,
+            opacity: 0.88,
+          });
+          const cyanGlow = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+          const goldGlow = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+          const whiteGlow = new THREE.MeshBasicMaterial({ color: 0xffffff });
+          const specScreenMat = new THREE.MeshBasicMaterial({ map: specTabletTex });
+
+          // 1. Dark Marble-Grid Showroom Floor
+          const showFloor = new THREE.Mesh(new THREE.PlaneGeometry(4.76, 2.38), floorMat);
+          showFloor.rotation.x = -Math.PI / 2;
+          showFloor.position.set(-0.04, 0.008, 0);
+          root.add(showFloor);
+
+          // 2. Obsidian Ceiling + Rectangular Skylight Halo + 6 Track Spotlights
+          const showCeil = new THREE.Mesh(new THREE.PlaneGeometry(4.76, 2.36), ceilMat);
+          showCeil.rotation.x = Math.PI / 2;
+          showCeil.position.set(-0.04, 1.93, 0);
+          root.add(showCeil);
+
+          // Geometric Skylight LED Frame centered above podium
+          const skyW = 2.1, skyD = 1.35;
+          [
+            [skyW, 0.025, 0.04, 0.15, 1.915, skyD / 2],
+            [skyW, 0.025, 0.04, 0.15, 1.915, -skyD / 2],
+            [0.04, 0.025, skyD, 0.15 + skyW / 2, 1.915, 0],
+            [0.04, 0.025, skyD, 0.15 - skyW / 2, 1.915, 0],
+          ].forEach(([w, h, d, x, y, z]) => {
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), whiteGlow);
+            bar.position.set(x, y, z);
+            root.add(bar);
+          });
+
+          // 6 Museum Track Spotlights aimed at hero podium
+          [-0.75, 0.15, 1.05].forEach(sx => {
+            [-0.86, 0.86].forEach(sz => {
+              const spot = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 0.12, 10), darkSlateMat);
+              spot.position.set(sx, 1.83, sz);
+              spot.rotation.x = sz > 0 ? 0.55 : -0.55;
+              root.add(spot);
+              const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.01, 10), whiteGlow);
+              lens.position.set(sx, 1.775, sz > 0 ? sz - 0.03 : sz + 0.03);
+              lens.rotation.x = sz > 0 ? 0.55 : -0.55;
+              root.add(lens);
+            });
+          });
+
+          // 3. Architectural Flagship Backdrop Wall + Illuminated Vertical Fins
+          const flagWall = new THREE.Mesh(new THREE.PlaneGeometry(2.36, 1.92), backdropMat);
+          flagWall.rotation.y = -Math.PI / 2;
+          flagWall.position.set(2.345, 0.965, 0);
+          root.add(flagWall);
+
+          [-0.96, 0.96].forEach(fz => {
+            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.86, 0.06), darkSlateMat);
+            fin.position.set(2.26, 0.96, fz);
+            root.add(fin);
+            const finGlow = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.76, 0.025), cyanGlow);
+            finGlow.position.set(2.195, 0.96, fz);
+            root.add(finGlow);
+          });
+
+          // 4. Low-Profile Illuminated Auto-Show Turntable Platform (x = +0.28, z = 0)
+          const heroX = 0.28;
+          const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.22, 0.08, 40), darkSlateMat);
+          tier1.position.set(heroX, 0.05, 0);
+          root.add(tier1);
+          const underGlow = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.018, 8, 40), cyanGlow);
+          underGlow.rotation.x = Math.PI / 2;
+          underGlow.position.set(heroX, 0.09, 0);
+          root.add(underGlow);
+
+          const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.06, 0.12, 40), pearlMat);
+          tier2.position.set(heroX, 0.15, 0);
+          root.add(tier2);
+          const topDeck = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.98, 0.025, 40), darkSlateMat);
+          topDeck.position.set(heroX, 0.222, 0);
+          root.add(topDeck);
+          const topHalo = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.015, 8, 40), goldMat);
+          topHalo.rotation.x = Math.PI / 2;
+          topHalo.position.set(heroX, 0.228, 0);
+          root.add(topHalo);
+
+          // 5. Hero Authentic Indonesian Electric Scooter / Molis Matic (Polytron Fox-R / Alva / EM1 style)
+          // Built with smooth beveled THREE.ExtrudeGeometry profiles for realistic curved scooter bodywork.
+          const evBike = new THREE.Group();
+          evBike.position.set(heroX, 0.235, 0);
+          evBike.rotation.y = 0.20;
+
+          const bikeFairingMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.18, metalness: 0.22 });
+          const bikeAccentMat = new THREE.MeshStandardMaterial({ color: 0x00b2be, roughness: 0.24, metalness: 0.35 });
+          const bikeCarbonMat = new THREE.MeshStandardMaterial({ color: 0x161922, roughness: 0.62, metalness: 0.18 });
+          const tireRubberMat = new THREE.MeshStandardMaterial({ color: 0x0a0c10, roughness: 0.90, metalness: 0.04 });
+          const brakeDiscMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.85 });
+          const seatLeatherMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.80, metalness: 0.05 });
+          const visorGlassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.65, transparent: true, opacity: 0.82 });
+          const redTailGlow = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+          const amberGlow = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+          // Helper: Compact 12-inch Scooter Wheel (chunky tire + 5-spoke rim + brake disc + optional rear hub motor)
+          function createScooterWheel(wx, isRear) {
+            const wg = new THREE.Group();
+            wg.position.set(wx, 0.215, 0);
+            const tire = new THREE.Mesh(new THREE.TorusGeometry(0.155, isRear ? 0.064 : 0.058, 12, 24), tireRubberMat);
+            wg.add(tire);
+            const rimOuter = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.015, 8, 22), bikeCarbonMat);
+            wg.add(rimOuter);
+            const rimAccent = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.005, 6, 22), cyanGlow);
+            wg.add(rimAccent);
+            if (isRear) {
+              // Brushless Rear Hub Motor Drum (signature detail of real molis matic!)
+              const hubMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.11, 18), brakeDiscMat);
+              hubMotor.rotation.x = Math.PI / 2;
+              wg.add(hubMotor);
+              const motorCap = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.122, 16), bikeCarbonMat);
+              motorCap.rotation.x = Math.PI / 2;
+              wg.add(motorCap);
+            } else {
+              for (let s = 0; s < 5; s++) {
+                const sp = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.20, 0.020), brakeDiscMat);
+                sp.rotation.z = (s / 5) * Math.PI;
+                wg.add(sp);
+              }
+              const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.105, 12), brakeDiscMat);
+              hub.rotation.x = Math.PI / 2;
+              wg.add(hub);
+            }
+            // Brake disc rotor + gold caliper
+            const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.01, 18), brakeDiscMat);
+            rotor.rotation.x = Math.PI / 2;
+            rotor.position.z = 0.056;
+            wg.add(rotor);
+            const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.058, 0.036), goldMat);
+            caliper.position.set(-0.055, 0.045, 0.062);
+            wg.add(caliper);
+            return wg;
+          }
+
+          evBike.add(createScooterWheel(0.56, false)); // Front 12" scooter wheel
+          evBike.add(createScooterWheel(-0.48, true)); // Rear 12" hub-motor wheel
+
+          // A. Smooth Extruded Main Rear Body & Step-Through Deck Shell (Glossy Pearl-White)
+          const bodyShape = new THREE.Shape();
+          bodyShape.moveTo(-0.74, 0.62);                           // sharp rear tail tip
+          bodyShape.quadraticCurveTo(-0.66, 0.44, -0.44, 0.37);    // rear wheel arch clearance
+          bodyShape.quadraticCurveTo(-0.22, 0.34, -0.10, 0.22);    // sweep down to lower deck
+          bodyShape.lineTo(0.42, 0.22);                            // flat step-through underbelly
+          bodyShape.quadraticCurveTo(0.49, 0.23, 0.50, 0.31);      // front deck kickup
+          bodyShape.lineTo(0.36, 0.34);                            // inner floorboard front edge
+          bodyShape.lineTo(0.04, 0.34);                            // flat rider floorboard
+          bodyShape.quadraticCurveTo(-0.06, 0.36, -0.10, 0.56);    // under-seat front column
+          bodyShape.quadraticCurveTo(-0.12, 0.66, -0.22, 0.67);    // front seat lip
+          bodyShape.lineTo(-0.62, 0.70);                           // upper rear body edge under seat
+          bodyShape.quadraticCurveTo(-0.72, 0.69, -0.74, 0.62);    // close at tail
+          bodyShape.closePath();
+
+          const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
+            depth: 0.30,
+            bevelEnabled: true,
+            bevelThickness: 0.05,
+            bevelSize: 0.035,
+            bevelSegments: 4,
+            curveSegments: 14,
+          });
+          bodyGeo.translate(0, 0, -0.15);
+          const scooterBody = new THREE.Mesh(bodyGeo, bikeFairingMat);
+          evBike.add(scooterBody);
+
+          // Sleek Teal Side Accent Trim on Rear Body Flanks
+          [-0.203, 0.203].forEach(sz => {
+            const sideTrim = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.035, 0.012), bikeAccentMat);
+            sideTrim.position.set(-0.40, 0.57, sz);
+            sideTrim.rotation.z = 0.14;
+            evBike.add(sideTrim);
+          });
+
+          // Matte Black Rubber Floorboard Deck + Underbelly Skirt + Center Stand
+          const floorDeckMatMesh = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.025, 0.35), bikeCarbonMat);
+          floorDeckMatMesh.position.set(0.18, 0.345, 0);
+          evBike.add(floorDeckMatMesh);
+          const underSkirt = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.08, 0.28), bikeCarbonMat);
+          underSkirt.position.set(0.14, 0.20, 0);
+          evBike.add(underSkirt);
+          // Center Stand planted cleanly on turntable
+          [-0.12, 0.12].forEach(sz => {
+            const csLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8), bikeCarbonMat);
+            csLeg.position.set(-0.08, 0.10, sz);
+            csLeg.rotation.z = -0.22;
+            evBike.add(csLeg);
+          });
+
+          // B. Smooth Extruded Front Leg Shield / Apron (Tameng Depan Molis)
+          const apronShape = new THREE.Shape();
+          apronShape.moveTo(0.36, 0.27);
+          apronShape.lineTo(0.48, 0.27);
+          apronShape.quadraticCurveTo(0.65, 0.44, 0.67, 0.66);     // curved aerodynamic front nose
+          apronShape.quadraticCurveTo(0.66, 0.82, 0.52, 0.90);     // upper nose cowl
+          apronShape.lineTo(0.41, 0.90);                           // steering neck top
+          apronShape.quadraticCurveTo(0.45, 0.66, 0.36, 0.33);     // curved inner leg room
+          apronShape.closePath();
+
+          const apronGeo = new THREE.ExtrudeGeometry(apronShape, {
+            depth: 0.30,
+            bevelEnabled: true,
+            bevelThickness: 0.045,
+            bevelSize: 0.03,
+            bevelSegments: 4,
+            curveSegments: 14,
+          });
+          apronGeo.translate(0, 0, -0.15);
+          const frontApron = new THREE.Mesh(apronGeo, bikeFairingMat);
+          evBike.add(frontApron);
+
+          // Dark Matte Inner Leg Shield & Glovebox Trim (facing rider)
+          const innerShield = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.50, 0.31), bikeCarbonMat);
+          innerShield.position.set(0.395, 0.60, 0);
+          innerShield.rotation.z = -0.14;
+          evBike.add(innerShield);
+
+          // Front V-Fascia Grille + Wide Horizontal LED DRL Bar + Dual Projector Headlights + Amber Turn Signals
+          const frontFascia = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.26, 0.28), bikeCarbonMat);
+          frontFascia.position.set(0.675, 0.67, 0);
+          frontFascia.rotation.z = 0.18;
+          evBike.add(frontFascia);
+
+          const drlBar = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.026, 0.24), whiteGlow);
+          drlBar.position.set(0.70, 0.74, 0);
+          drlBar.rotation.z = 0.18;
+          evBike.add(drlBar);
+
+          [-0.065, 0.065].forEach(hz => {
+            const hl = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.055, 0.075), whiteGlow);
+            hl.position.set(0.702, 0.65, hz);
+            hl.rotation.z = 0.18;
+            evBike.add(hl);
+            const turnSig = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.08, 0.022), amberGlow);
+            turnSig.position.set(0.688, 0.67, hz * 2.15);
+            turnSig.rotation.z = 0.18;
+            evBike.add(turnSig);
+          });
+
+          // Front Plate Bracket
+          const frontPlate = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.065, 0.15), bikeCarbonMat);
+          frontPlate.position.set(0.692, 0.52, 0);
+          frontPlate.rotation.z = 0.28;
+          evBike.add(frontPlate);
+
+          // C. Front Telescopic Forks + Curved Front Mudguard (Spakbor Depan)
+          [-0.08, 0.08].forEach(fz => {
+            const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.34, 10), brakeDiscMat);
+            fork.position.set(0.54, 0.35, fz);
+            fork.rotation.z = 0.22;
+            evBike.add(fork);
+          });
+          const frontFender = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.225, 0.225, 0.135, 16, 1, true, -0.75, 1.55),
+            bikeFairingMat
+          );
+          frontFender.rotation.x = Math.PI / 2;
+          frontFender.rotation.z = 0.15;
+          frontFender.position.set(0.56, 0.22, 0);
+          evBike.add(frontFender);
+
+          // D. Handlebar Head Cowl (Batok Stang) + Mini Tinted Visor + TFT Speedometer + Grips & Mirrors
+          const headCowl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), bikeFairingMat);
+          headCowl.scale.set(1.15, 0.85, 2.05);
+          headCowl.position.set(0.45, 0.96, 0);
+          evBike.add(headCowl);
+
+          const miniVisor = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.22), visorGlassMat);
+          miniVisor.position.set(0.52, 1.05, 0);
+          miniVisor.rotation.z = -0.58;
+          evBike.add(miniVisor);
+
+          // Glowing TFT Digital Dashboard facing rider (-X)
+          const tftDash = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.075), cyanGlow);
+          tftDash.rotation.y = -Math.PI / 2;
+          tftDash.rotation.x = 0.45;
+          tftDash.position.set(0.355, 0.99, 0);
+          evBike.add(tftDash);
+
+          // Scooter Handlebars, Rubber Grips, Brake Levers & Tall Scooter Mirrors
+          const hBar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.58, 10), bikeCarbonMat);
+          hBar.rotation.x = Math.PI / 2;
+          hBar.position.set(0.43, 0.96, 0);
+          evBike.add(hBar);
+          [-0.27, 0.27].forEach(gz => {
+            const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.115, 10), tireRubberMat);
+            grip.rotation.x = Math.PI / 2;
+            grip.position.set(0.43, 0.96, gz);
+            evBike.add(grip);
+            const lever = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.012, 0.095), brakeDiscMat);
+            lever.position.set(0.47, 0.955, gz * 0.92);
+            evBike.add(lever);
+            // Tall Chrome Mirror Stalk + Scooter Mirror Housing
+            const mStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.16, 8), brakeDiscMat);
+            mStalk.position.set(0.45, 1.07, gz * 0.78);
+            mStalk.rotation.x = gz > 0 ? 0.35 : -0.35;
+            evBike.add(mStalk);
+            const mHead = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.068, 0.105), bikeCarbonMat);
+            mHead.position.set(0.45, 1.15, gz * 0.96);
+            evBike.add(mHead);
+          });
+
+          // E. Plush Contoured 2-Level Matic Seat (Beveled ExtrudeGeometry) + Rear Grab Rail (Behel)
+          const seatShape = new THREE.Shape();
+          seatShape.moveTo(-0.64, 0.69);
+          seatShape.lineTo(-0.14, 0.64);
+          seatShape.quadraticCurveTo(-0.08, 0.67, -0.10, 0.72);
+          seatShape.quadraticCurveTo(-0.24, 0.74, -0.36, 0.75);    // rider dip
+          seatShape.quadraticCurveTo(-0.46, 0.79, -0.62, 0.79);    // raised passenger cushion
+          seatShape.quadraticCurveTo(-0.67, 0.76, -0.64, 0.69);
+          seatShape.closePath();
+
+          const seatGeo = new THREE.ExtrudeGeometry(seatShape, {
+            depth: 0.25,
+            bevelEnabled: true,
+            bevelThickness: 0.04,
+            bevelSize: 0.025,
+            bevelSegments: 3,
+            curveSegments: 10,
+          });
+          seatGeo.translate(0, 0, -0.125);
+          const maticSeat = new THREE.Mesh(seatGeo, seatLeatherMat);
+          evBike.add(maticSeat);
+
+          // Pillion Aluminum Grab Rail (Behel Belakang)
+          const grabRail = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.018, 8, 18, Math.PI), brakeDiscMat);
+          grabRail.rotation.x = Math.PI / 2;
+          grabRail.rotation.z = Math.PI / 2;
+          grabRail.position.set(-0.64, 0.75, 0);
+          evBike.add(grabRail);
+
+          // F. Rear Swingarm + Twin Coil Shocks + LED Taillight Bar + Rear Mudguard & License Plate
+          [-0.105, 0.105].forEach(sz => {
+            const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.075, 0.045), bikeCarbonMat);
+            rArm.position.set(-0.30, 0.24, sz);
+            evBike.add(rArm);
+            const rShock = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 10), goldMat);
+            rShock.position.set(-0.44, 0.37, sz * 1.15);
+            rShock.rotation.z = -0.22;
+            evBike.add(rShock);
+          });
+
+          // Wide Wrap-Around Red LED Taillight Bar
+          const tailLed = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.055, 0.24), redTailGlow);
+          tailLed.position.set(-0.77, 0.65, 0);
+          evBike.add(tailLed);
+          // Rear Mudguard (Spakbor Belakang) + License Plate
+          const rearFender = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 0.16), bikeCarbonMat);
+          rearFender.position.set(-0.73, 0.44, 0);
+          rearFender.rotation.z = -0.35;
+          evBike.add(rearFender);
+          const rearPlate = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.085, 0.15), pearlMat);
+          rearPlate.position.set(-0.76, 0.45, 0);
+          rearPlate.rotation.z = -0.35;
+          evBike.add(rearPlate);
+
+          root.add(evBike);
+
+          // 6. Two Flanking Side Display Pedestals (Rear-Left Racing Helmet & Rear-Right EV Spec Tablet)
+          // Left Side Pedestal (x = -1.56, z = +0.72): Matte Black & Gold Full-Face Racing Helmet
+          const leftPed = new THREE.Group();
+          leftPed.position.set(-1.56, 0.01, 0.72);
+          const lpCol = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.72, 0.44), pearlMat);
+          lpCol.position.y = 0.36;
+          leftPed.add(lpCol);
+          const lpBase = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.05, 0.50), darkSlateMat);
+          lpBase.position.y = 0.025;
+          leftPed.add(lpBase);
+          const lpTrim = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.02, 0.45), goldMat);
+          lpTrim.position.y = 0.72;
+          leftPed.add(lpTrim);
+          // Sculpted Full-Face Helmet on top
+          const helmet = new THREE.Group();
+          helmet.position.set(0, 0.87, 0);
+          helmet.rotation.y = 0.65;
+          const hShell = new THREE.Mesh(new THREE.SphereGeometry(0.145, 18, 16), bikeCarbonMat);
+          hShell.scale.set(1.12, 1.0, 0.96);
+          helmet.add(hShell);
+          const hChin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 0.17), bikeCarbonMat);
+          hChin.position.set(0.11, -0.055, 0);
+          helmet.add(hChin);
+          const hVisor = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.148, 0.085, 16, 1, true, -0.9, 1.8), goldMat);
+          hVisor.rotation.y = Math.PI / 2;
+          hVisor.position.set(0.01, 0.015, 0);
+          helmet.add(hVisor);
+          const hStripe = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.01, 6, 20, Math.PI), cyanGlow);
+          hStripe.position.set(0, 0.01, 0);
+          helmet.add(hStripe);
+          leftPed.add(helmet);
+          root.add(leftPed);
+
+          // Right Side Pedestal (x = -1.56, z = -0.72): Interactive EV Spec Digital Tablet Kiosk
+          const rightPed = new THREE.Group();
+          rightPed.position.set(-1.56, 0.01, -0.72);
+          const rpCol = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.74, 0.46), pearlMat);
+          rpCol.position.y = 0.37;
+          rightPed.add(rpCol);
+          const rpBase = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.05, 0.52), darkSlateMat);
+          rpBase.position.y = 0.025;
+          rightPed.add(rpBase);
+          const rpTrim = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.02, 0.47), goldMat);
+          rpTrim.position.y = 0.74;
+          rightPed.add(rpTrim);
+          // Angled spec tablet on brushed gold stand
+          const tabPost = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.14, 8), goldMat);
+          tabPost.position.y = 0.81;
+          rightPed.add(tabPost);
+          const tabGroup = new THREE.Group();
+          tabGroup.position.set(0, 0.91, 0);
+          tabGroup.rotation.y = -Math.PI / 2;
+          tabGroup.rotation.x = -0.45;
+          const tabBody = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.022), darkSlateMat);
+          tabGroup.add(tabBody);
+          const tabDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.22), specScreenMat);
+          tabDisplay.position.z = 0.013;
+          tabGroup.add(tabDisplay);
+          rightPed.add(tabGroup);
+          root.add(rightPed);
+
+          // 7. Front-Corner Brushed Gold Light Totems / Stanchions framing the stage
+          [-0.84, 0.84].forEach(tz => {
+            const totemBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.04, 16), goldMat);
+            totemBase.position.set(1.42, 0.03, tz);
+            root.add(totemBase);
+            const totemPole = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.02, 12), darkSlateMat);
+            totemPole.position.set(1.42, 0.55, tz);
+            root.add(totemPole);
+            const totemLight = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.22, 12), cyanGlow);
+            totemLight.position.set(1.42, 0.95, tz);
+            root.add(totemLight);
+            const totemCap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), goldMat);
+            totemCap.position.set(1.42, 1.08, tz);
+            root.add(totemCap);
+          });
         } else if (presetName === 'neon') {
-          const ringMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 16, 48), ringMat);
-          ring.position.y = 0.92;
-          root.add(ring);
-          const orbMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.15, metalness: 0.65 });
-          const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 1), orbMat);
-          orb.position.y = 0.92;
-          root.add(orb);
+          // Squid-Game-Inspired Grand Prize Piggy Bank & Pink Guard Showcase:
+          // Dark dramatic arena interior, ○ △ □ neon backdrop, giant suspended transparent
+          // piggy bank sphere overflowing with golden cash bundles & floating bills,
+          // steel suspension cables, and iconic Pink Guard standing watch.
+          const { prizeBackdropTex, banknoteTex } = getShowcaseExtraTextures();
+
+          const arenaFloorMat = new THREE.MeshStandardMaterial({ color: 0x040507, roughness: 0.85, metalness: 0.05 });
+          const arenaCeilMat = new THREE.MeshStandardMaterial({ color: 0x020204, roughness: 0.85 });
+          const backdropMat = new THREE.MeshStandardMaterial({ map: prizeBackdropTex, roughness: 0.55 });
+          const chromeCableMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+          const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.25, metalness: 0.72 });
+          const pinkGlowMat = new THREE.MeshBasicMaterial({ color: 0xec4899 });
+          const goldGlowMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+          const whiteGlowMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+          const cashGoldMat = new THREE.MeshStandardMaterial({ map: banknoteTex, roughness: 0.55 });
+          const cashGreenMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.6 });
+          const cashWarmMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.55 });
+
+          // 1. Dark Arena Floor + Hot-Pink Perimeter Trim + Spotlight Disc under Piggy Bank
+          const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.76, 2.38), arenaFloorMat);
+          floorMesh.rotation.x = -Math.PI / 2;
+          floorMesh.position.set(-0.04, 0.008, 0);
+          root.add(floorMesh);
+
+          [-1.12, 1.12].forEach(ez => {
+            const floorNeon = new THREE.Mesh(new THREE.BoxGeometry(4.52, 0.018, 0.028), pinkGlowMat);
+            floorNeon.position.set(-0.04, 0.016, ez);
+            root.add(floorNeon);
+          });
+
+          const spotRing = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.022, 8, 36), goldGlowMat);
+          spotRing.rotation.x = Math.PI / 2;
+          spotRing.position.set(-0.35, 0.022, 0);
+          root.add(spotRing);
+
+          // 2. Dark Ceiling + Pink & Gold Neon Light Bars + Spotlights
+          const ceilMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.76, 2.36), arenaCeilMat);
+          ceilMesh.rotation.x = Math.PI / 2;
+          ceilMesh.position.set(-0.04, 1.93, 0);
+          root.add(ceilMesh);
+
+          [-0.95, 0.95].forEach(cz => {
+            const ceilPink = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.024, 0.032), pinkGlowMat);
+            ceilPink.position.set(-0.04, 1.915, cz);
+            root.add(ceilPink);
+          });
+          // Overhead warm golden skylight disc directly above the piggy bank
+          const piggySkylight = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.02, 24), goldGlowMat);
+          piggySkylight.position.set(-0.35, 1.918, 0);
+          root.add(piggySkylight);
+
+          // 3. Front Backdrop Wall (○ △ □ Grand Prize Theme)
+          const bdWall = new THREE.Mesh(new THREE.PlaneGeometry(2.36, 1.92), backdropMat);
+          bdWall.rotation.y = -Math.PI / 2;
+          bdWall.position.set(2.345, 0.965, 0);
+          root.add(bdWall);
+
+          // 4. Giant Suspended Transparent Piggy Bank Sphere Filled with Cash (x = -0.35, y = 0.94, z = 0)
+          const piggyGroup = new THREE.Group();
+          piggyGroup.position.set(-0.35, 0.94, 0);
+
+          // 4 Steel Suspension Cables angling up to ceiling
+          [
+            [-0.42, 0.56, 0.24, -0.62, 0.98, 0.36],
+            [-0.42, 0.56, -0.24, -0.62, 0.98, -0.36],
+            [0.42, 0.56, 0.24, 0.62, 0.98, 0.36],
+            [0.42, 0.56, -0.24, 0.62, 0.98, -0.36],
+          ].forEach(([x1, y1, z1, x2, y2, z2]) => {
+            const v1 = new THREE.Vector3(x1, y1, z1);
+            const v2 = new THREE.Vector3(x2, y2, z2);
+            const len = v1.distanceTo(v2);
+            const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 6), chromeCableMat);
+            cable.position.copy(v1).add(v2).multiplyScalar(0.5);
+            cable.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+            piggyGroup.add(cable);
+          });
+
+          // Dense Pile of 120 Stacked Cash Bundles Filling the Lower Half (InstancedMesh -> 1 draw call!)
+          const cashPile = new THREE.Group();
+          const bundleGeo = new THREE.BoxGeometry(0.165, 0.058, 0.088);
+          const bundleMat = new THREE.MeshStandardMaterial({ map: banknoteTex, roughness: 0.52, metalness: 0.04 });
+          const bundleCount = 120;
+          const bundleInst = new THREE.InstancedMesh(bundleGeo, bundleMat, bundleCount);
+          const dummy = new THREE.Object3D();
+          const billPalette = [
+            new THREE.Color('#fca5a5'), // 100k crimson-pink bill tint
+            new THREE.Color('#93c5fd'), // 50k blue bill tint
+            new THREE.Color('#86efac'), // 10k green bill tint
+            new THREE.Color('#fef08a'), // 50,000 golden-cream bill tint
+            new THREE.Color('#f9a8d4'), // pink-magenta bill tint
+          ];
+
+          // 6 concentric dome-clipped layers from y = -0.54 up to y = +0.04
+          const layers = [
+            { y: -0.53, maxR: 0.24, count: 10 },
+            { y: -0.44, maxR: 0.39, count: 18 },
+            { y: -0.34, maxR: 0.48, count: 24 },
+            { y: -0.23, maxR: 0.53, count: 26 },
+            { y: -0.12, maxR: 0.53, count: 24 },
+            { y: -0.01, maxR: 0.44, count: 18 },
+          ];
+          let bIdx = 0;
+          layers.forEach((L, li) => {
+            for (let k = 0; k < L.count && bIdx < bundleCount; k++) {
+              const frac = (k + 0.5) / L.count;
+              const ringR = Math.sqrt(frac) * L.maxR;
+              const ang = k * 2.39996 + li * 1.1; // golden-angle spiral packing (zero gaps!)
+              dummy.position.set(
+                Math.cos(ang) * ringR,
+                L.y + (((bIdx * 17) % 10) - 5) * 0.008,
+                Math.sin(ang) * ringR
+              );
+              dummy.rotation.set(
+                (((bIdx * 23) % 10) - 5) * 0.09,
+                ang + ((bIdx * 13) % 10) * 0.35,
+                (((bIdx * 19) % 10) - 5) * 0.09
+              );
+              dummy.updateMatrix();
+              bundleInst.setMatrixAt(bIdx, dummy.matrix);
+              bundleInst.setColorAt(bIdx, billPalette[bIdx % billPalette.length]);
+              bIdx++;
+            }
+          });
+          bundleInst.instanceMatrix.needsUpdate = true;
+          if (bundleInst.instanceColor) bundleInst.instanceColor.needsUpdate = true;
+          cashPile.add(bundleInst);
+
+          // 24 Floating / Swirling Individual Banknotes in the Upper Half (InstancedMesh -> 1 draw call!)
+          const floatGeo = new THREE.BoxGeometry(0.145, 0.007, 0.072);
+          const floatCount = 24;
+          const floatInst = new THREE.InstancedMesh(floatGeo, bundleMat, floatCount);
+          for (let f = 0; f < floatCount; f++) {
+            const fang = f * 2.39996;
+            const fr = 0.14 + (f % 4) * 0.11;
+            const fy = 0.08 + ((f * 29) % 12) * 0.038;
+            dummy.position.set(Math.cos(fang) * fr, fy, Math.sin(fang) * fr);
+            dummy.rotation.set(0.35 + (f % 5) * 0.28, fang, -0.35 + (f % 4) * 0.32);
+            dummy.updateMatrix();
+            floatInst.setMatrixAt(f, dummy.matrix);
+            floatInst.setColorAt(f, billPalette[(f + 1) % billPalette.length]);
+          }
+          floatInst.instanceMatrix.needsUpdate = true;
+          if (floatInst.instanceColor) floatInst.instanceColor.needsUpdate = true;
+          cashPile.add(floatInst);
+          piggyGroup.add(cashPile);
+
+          // Crystal-Clear Transparent Glass Piggy Bank Sphere Shell (no yellow tint)
+          const piggyGlassMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            roughness: 0.06,
+            metalness: 0.15,
+            transparent: true,
+            opacity: 0.18,
+            depthWrite: false,
+          });
+          const piggyFrostedMat = new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            roughness: 0.24,
+            metalness: 0.22,
+            transparent: true,
+            opacity: 0.44,
+          });
+
+          const piggySphere = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 22), piggyGlassMat);
+          piggySphere.renderOrder = 3;
+          piggyGroup.add(piggySphere);
+
+          // Silver-Chrome Structural Rings & Top Coin Slot
+          const eqRing = new THREE.Mesh(new THREE.TorusGeometry(0.685, 0.016, 8, 36), chromeCableMat);
+          piggyGroup.add(eqRing);
+          const vertRing = new THREE.Mesh(new THREE.TorusGeometry(0.685, 0.014, 8, 36), chromeCableMat);
+          vertRing.rotation.y = Math.PI / 2;
+          piggyGroup.add(vertRing);
+
+          // Top coin slot & metallic rim
+          const coinSlotRim = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.035, 0.08), chromeCableMat);
+          coinSlotRim.position.set(0, 0.68, 0);
+          piggyGroup.add(coinSlotRim);
+          const coinSlotHole = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.025), arenaCeilMat);
+          coinSlotHole.position.set(0, 0.682, 0);
+          piggyGroup.add(coinSlotHole);
+
+          // Piggy Ears (top left & right along X)
+          [-0.36, 0.36].forEach(ex => {
+            const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.22, 12), piggyFrostedMat);
+            ear.position.set(ex, 0.60, 0);
+            ear.rotation.z = ex > 0 ? -0.58 : 0.58;
+            piggyGroup.add(ear);
+          });
+
+          // Piggy Snouts (on both +Z and -Z sides? Classic side-profile piggy facing -X or +Z!)
+          // Facing +Z (toward main left side window, like photo 1's front-facing round piggy!)
+          const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.14, 18), piggyFrostedMat);
+          snout.rotation.x = Math.PI / 2;
+          snout.position.set(0, -0.02, 0.68);
+          piggyGroup.add(snout);
+          [-0.055, 0.055].forEach(nx => {
+            const nostril = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 10), arenaCeilMat);
+            nostril.rotation.x = Math.PI / 2;
+            nostril.position.set(nx, -0.02, 0.75);
+            piggyGroup.add(nostril);
+          });
+
+          // 4 Stubby Glass Trotters / Feet at bottom
+          [
+            [-0.28, -0.62, 0.24],
+            [0.28, -0.62, 0.24],
+            [-0.28, -0.62, -0.24],
+            [0.28, -0.62, -0.24],
+          ].forEach(([fx, fy, fz]) => {
+            const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.18, 12), piggyFrostedMat);
+            foot.position.set(fx, fy, fz);
+            piggyGroup.add(foot);
+          });
+
+          root.add(piggyGroup);
+
+          // 5. Anatomically Proportional, Sculpted Pink Guard Mannequin (x = +1.18, z = 0.05)
+          const guard = new THREE.Group();
+          guard.position.set(1.18, 0.01, 0.05);
+          guard.rotation.y = -0.28;
+
+          const suitMat = new THREE.MeshStandardMaterial({ color: 0xc4124e, roughness: 0.72, metalness: 0.04 });
+          const suitDarkMat = new THREE.MeshStandardMaterial({ color: 0x990d3c, roughness: 0.78, metalness: 0.04 });
+          const guardBlackMat = new THREE.MeshStandardMaterial({ color: 0x0b0d12, roughness: 0.55, metalness: 0.16 });
+          const bootSoleMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85, metalness: 0.05 });
+
+          // --- Sculpted Pelvis & Hips ---
+          const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 12), suitMat);
+          pelvis.scale.set(1.14, 0.78, 0.70);
+          pelvis.position.set(0, 0.87, 0);
+          guard.add(pelvis);
+
+          // --- Tapered Ribcage, Chest & Waist ---
+          const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.156, 0.18, 16), suitMat);
+          waist.scale.set(1.12, 1, 0.68);
+          waist.position.set(0, 0.99, 0);
+          guard.add(waist);
+
+          const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.192, 0.144, 0.30, 16), suitMat);
+          chest.scale.set(1.12, 1, 0.68);
+          chest.position.set(0, 1.22, 0);
+          guard.add(chest);
+
+          // Sloped Trapezius / Upper Shoulders
+          const shoulderYoke = new THREE.Mesh(new THREE.SphereGeometry(0.185, 16, 12), suitMat);
+          shoulderYoke.scale.set(1.22, 0.44, 0.66);
+          shoulderYoke.position.set(0, 1.36, 0);
+          guard.add(shoulderYoke);
+
+          // Chest Pockets + Center Zipper + Seam Line
+          [-0.085, 0.085].forEach(px => {
+            const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.095, 0.018), suitDarkMat);
+            pocket.position.set(px, 1.23, 0.122);
+            guard.add(pocket);
+            const flap = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.022), suitMat);
+            flap.position.set(px, 1.275, 0.124);
+            guard.add(flap);
+          });
+          const zipLine = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.44, 0.016), guardBlackMat);
+          zipLine.position.set(0, 1.15, 0.126);
+          guard.add(zipLine);
+
+          // Tactical Black Utility Belt + Silver Buckle + Side Pouches
+          const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.156, 0.158, 0.052, 18), guardBlackMat);
+          belt.scale.set(1.14, 1, 0.72);
+          belt.position.set(0, 0.935, 0);
+          guard.add(belt);
+          const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.058, 0.024), chromeCableMat);
+          buckle.position.set(0, 0.935, 0.118);
+          guard.add(buckle);
+          [-0.165, 0.165].forEach(px => {
+            const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.085, 0.075), guardBlackMat);
+            pouch.position.set(px, 0.92, 0.02);
+            guard.add(pouch);
+          });
+
+          // --- Articulated 2-Segment Legs (Thighs + Cargo Pockets + Knees + Calves + Combat Boots) ---
+          [-1, 1].forEach(side => {
+            const legGroup = new THREE.Group();
+            legGroup.position.set(side * 0.105, 0.85, 0);
+            legGroup.rotation.z = side * 0.045; // subtle confident stance
+            legGroup.rotation.y = side * -0.10; // toes turned slightly out
+
+            // Hip joint + tapered thigh
+            const hipBall = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), suitMat);
+            legGroup.add(hipBall);
+            const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.064, 0.39, 12), suitMat);
+            thigh.position.set(0, -0.20, 0.005);
+            legGroup.add(thigh);
+            // Side cargo pocket on thigh
+            const cargo = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.12, 0.085), suitDarkMat);
+            cargo.position.set(side * 0.074, -0.21, 0.005);
+            legGroup.add(cargo);
+
+            // Knee joint
+            const knee = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), suitMat);
+            knee.position.set(0, -0.40, 0.012);
+            legGroup.add(knee);
+
+            // Tapered calf/shin
+            const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.061, 0.048, 0.34, 12), suitMat);
+            shin.position.set(0, -0.58, 0);
+            legGroup.add(shin);
+
+            // Detailed Black Combat Boot (ankle shaft + vamp + rounded toe + thick sole)
+            const bootShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.052, 0.14, 12), guardBlackMat);
+            bootShaft.position.set(0, -0.74, 0);
+            legGroup.add(bootShaft);
+            const bootFoot = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.068, 0.175), guardBlackMat);
+            bootFoot.position.set(0, -0.805, 0.042);
+            legGroup.add(bootFoot);
+            const bootToe = new THREE.Mesh(new THREE.SphereGeometry(0.051, 10, 10), guardBlackMat);
+            bootToe.scale.set(1.0, 0.68, 1.1);
+            bootToe.position.set(0, -0.805, 0.125);
+            legGroup.add(bootToe);
+            const bootSole = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.024, 0.235), bootSoleMat);
+            bootSole.position.set(0, -0.842, 0.055);
+            legGroup.add(bootSole);
+
+            guard.add(legGroup);
+          });
+
+          // --- Articulated 2-Segment Arms (Deltoid + Upper Arm + Elbow + Forearm + Cuff + Glove) ---
+          [-1, 1].forEach(side => {
+            const armGroup = new THREE.Group();
+            armGroup.position.set(side * 0.215, 1.33, 0);
+            armGroup.rotation.z = side * 0.16;
+
+            // Rounded Deltoid Shoulder
+            const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.066, 12, 10), suitMat);
+            armGroup.add(shoulder);
+
+            // Upper Arm
+            const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.26, 12), suitMat);
+            upperArm.position.set(0, -0.14, 0);
+            armGroup.add(upperArm);
+
+            // Elbow & Bent Forearm Group
+            const forearmGroup = new THREE.Group();
+            forearmGroup.position.set(0, -0.27, 0);
+            forearmGroup.rotation.x = -0.26; // natural slight forward bend
+            forearmGroup.rotation.z = -side * 0.08;
+
+            const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), suitMat);
+            forearmGroup.add(elbow);
+
+            const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.036, 0.24, 12), suitMat);
+            forearm.position.set(0, -0.125, 0);
+            forearmGroup.add(forearm);
+
+            // Elastic Wrist Cuff
+            const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.025, 10), suitDarkMat);
+            cuff.position.set(0, -0.245, 0);
+            forearmGroup.add(cuff);
+
+            // Sculpted Black Tactical Glove (palm + thumb)
+            const palm = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.088, 0.064), guardBlackMat);
+            palm.position.set(0, -0.295, 0.006);
+            forearmGroup.add(palm);
+            const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.048, 8), guardBlackMat);
+            thumb.position.set(-side * 0.028, -0.285, 0.034);
+            thumb.rotation.x = 0.5;
+            forearmGroup.add(thumb);
+
+            armGroup.add(forearmGroup);
+            guard.add(armGroup);
+          });
+
+          // --- Sculpted Hood Collar, Hood Shell, Matte Fencing Mask & White ○ Symbol ---
+          const neckCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.118, 0.11, 14), suitDarkMat);
+          neckCollar.position.set(0, 1.43, -0.005);
+          guard.add(neckCollar);
+
+          const hoodShell = new THREE.Mesh(new THREE.SphereGeometry(0.145, 18, 16), suitMat);
+          hoodShell.scale.set(0.98, 1.12, 1.08);
+          hoodShell.position.set(0, 1.56, -0.022);
+          guard.add(hoodShell);
+
+          // Rolled Hood Rim framing the mask
+          const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.116, 0.024, 10, 22), suitMat);
+          hoodRim.scale.set(0.90, 1.12, 1.0);
+          hoodRim.position.set(0, 1.55, 0.068);
+          guard.add(hoodRim);
+
+          // Matte Black Fencing Mask recessed neatly inside hood rim
+          const mask = new THREE.Mesh(new THREE.SphereGeometry(0.114, 18, 16), guardBlackMat);
+          mask.scale.set(0.88, 1.12, 0.86);
+          mask.position.set(0, 1.55, 0.042);
+          guard.add(mask);
+
+          // Iconic White ○ Circle Symbol on Mask
+          const maskCircle = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.009, 8, 24), whiteGlowMat);
+          maskCircle.position.set(0, 1.565, 0.142);
+          guard.add(maskCircle);
+
+          root.add(guard);
+
+          // 6. Vertical Pink Neon Accent Pillars at Rear Corners
+          [-1.08, 1.08].forEach(pz => {
+            const neonTube = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.82, 8), pinkGlowMat);
+            neonTube.position.set(-2.22, 0.96, pz);
+            root.add(neonTube);
+          });
         }
 
         showcaseObjectGroup.add(root);

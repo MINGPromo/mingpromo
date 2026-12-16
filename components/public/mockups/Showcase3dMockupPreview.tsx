@@ -40,27 +40,7 @@ export function Showcase3dMockupPreview({
       speed.value = String(Math.min(90, Math.max(0, config.defaultSpeed)));
       speed.dispatchEvent(new childWindow.Event("input", { bubbles: true }));
     }
-
-    if (typeof config.defaultCabColor === "string" && /^#[0-9a-f]{6}$/i.test(config.defaultCabColor)) {
-      const color = config.defaultCabColor;
-      const swatches = Array.from(doc.querySelectorAll<HTMLButtonElement>("#cabinSwatches .swatch-btn"));
-      const matching = swatches.find((button) => button.dataset.color?.toLowerCase() === color.toLowerCase());
-      const button = matching ?? swatches[0];
-      if (button) {
-        const original = button.dataset.color;
-        button.dataset.color = color;
-        button.click();
-        button.dataset.color = original;
-        if (!matching) button.classList.remove("active");
-      }
-    }
-
-    const grid = doc.querySelector<HTMLSelectElement>("#ledGridSelect");
-    if (grid) {
-      grid.value = ledScanlines ? "subtle" : "off";
-      grid.dispatchEvent(new childWindow.Event("change", { bubbles: true }));
-    }
-  }, [configJson, ledScanlines]);
+  }, [configJson]);
 
   useEffect(() => {
     if (documentRef.current) applyConfig(documentRef.current);

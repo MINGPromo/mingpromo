@@ -420,15 +420,17 @@ export function MockupPresetManager({
                   />
                   Aktif
                 </label>
-                <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={active.ledScanlines}
-                    onChange={(e) => updateActive({ ledScanlines: e.target.checked })}
-                    className="accent-brand"
-                  />
-                  LED Scanlines
-                </label>
+                {active.engineType !== "3d_showcase" && (
+                  <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={active.ledScanlines}
+                      onChange={(e) => updateActive({ ledScanlines: e.target.checked })}
+                      className="accent-brand"
+                    />
+                    LED Scanlines
+                  </label>
+                )}
               </div>
             </div>
 
@@ -676,48 +678,6 @@ export function MockupPresetManager({
               </div>
             ) : (
               <div className="space-y-4 border-t border-white/10 pt-4">
-                <p className="text-xs text-gray-400">
-                  Engine ini menggunakan simulasi 3D Three.js prosedural (0 KB file eksternal). Pengunjung dapat mengupload gambar/video ke 3 sisi layar truk secara langsung di browser.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs text-gray-400 mb-1">Default Warna Kabin Truk</label>
-                    <input
-                      type="color"
-                      value={truckConfig.defaultCabColor}
-                      onChange={(e) =>
-                        updateActive({
-                          configJson: JSON.stringify({
-                            ...truckConfig,
-                            defaultCabColor: e.target.value,
-                          }),
-                        })
-                      }
-                      className="h-10 w-24 rounded-lg border border-white/10 bg-black/40 p-1"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-gray-400 mb-1">
-                      Default Kecepatan ({truckConfig.defaultSpeed} km/h)
-                    </label>
-                    <input
-                      type="range"
-                      min={0}
-                      max={90}
-                      value={truckConfig.defaultSpeed}
-                      onChange={(e) =>
-                        updateActive({
-                          configJson: JSON.stringify({
-                            ...truckConfig,
-                            defaultSpeed: Number(e.target.value),
-                          }),
-                        })
-                      }
-                      className="w-full accent-[#00b2be]"
-                    />
-                  </div>
-                </div>
-
                 <div className="space-y-2 pt-2">
                   <span className="block text-xs font-bold uppercase tracking-wider text-purple-400">
                     Live Preview (3D Interactive Three.js)
