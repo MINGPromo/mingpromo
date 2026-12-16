@@ -812,3 +812,26 @@ model AboutJobOpening {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  eventType   String   // "pageview" | "mockup_view" | "mockup_interact" | "mockup_download" | "quiz_complete" | "cta_click" | "lead_submit"
+  path        String
+  entitySlug  String?  // solution slug, product slug, blog slug, mockup preset, etc.
+  referrer    String?
+  source      String   @default("direct") // "direct" | "organic" | "social" | "referral" | "utm"
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  deviceType  String   @default("desktop") // "desktop" | "mobile" | "tablet"
+  browser     String?
+  locale      String   @default("en") // "en" | "id"
+  sessionId   String
+  metadata    String?  // JSON string for extra details (preset, action, label, etc.)
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([eventType, createdAt])
+  @@index([path, createdAt])
+  @@index([sessionId, createdAt])
+}

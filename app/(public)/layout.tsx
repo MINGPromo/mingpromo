@@ -9,6 +9,7 @@ import "@/styles/pages/solution-page.css";
 import { LanguageProvider } from "@/components/public/LanguageContext";
 import { CinematicIntro } from "@/components/public/CinematicIntro";
 import { RouteTransitionSkeleton } from "@/components/public/RouteTransitionSkeleton";
+import { AnalyticsTracker } from "@/components/public/AnalyticsTracker";
 
 const INTRO_PREPAINT_SCRIPT = `
 (function() {
@@ -41,6 +42,7 @@ export default async function PublicLayout({
             <script dangerouslySetInnerHTML={{ __html: INTRO_PREPAINT_SCRIPT }} />
             <Suspense fallback={null}>
                 <RouteTransitionSkeleton />
+                <AnalyticsTracker />
             </Suspense>
             <CinematicIntro />
             {children}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { trackAnalyticsEvent } from "@/lib/analytics-client";
 
 type Translate = (en: string, id: string) => string;
 
@@ -83,6 +84,33 @@ export function Showcase3dMockupPreview({
 
     updateViewport();
     applyConfig(doc);
+    trackAnalyticsEvent({
+      eventType: "mockup_view",
+      entitySlug: productName,
+      metadata: { engine: "3d_showcase", productName },
+    });
+
+    const presetSelect = doc.querySelector<HTMLSelectElement>("#objectPresetSelect");
+    const onPresetChange = () => {
+      if (!presetSelect) return;
+      trackAnalyticsEvent({
+        eventType: "mockup_interact",
+        entitySlug: productName,
+        metadata: { engine: "3d_showcase", action: "preset_change", preset: presetSelect.value },
+      });
+    };
+    presetSelect?.addEventListener("change", onPresetChange);
+
+    const downloadBtn = doc.querySelector<HTMLButtonElement>("#btnDownload");
+    const onDownloadClick = () => {
+      trackAnalyticsEvent({
+        eventType: "mockup_download",
+        entitySlug: productName,
+        metadata: { engine: "3d_showcase", preset: presetSelect?.value || "podcast" },
+      });
+    };
+    downloadBtn?.addEventListener("click", onDownloadClick);
+
     const observer = new ResizeObserver(scheduleMeasure);
     observer.observe(doc.body);
     window.addEventListener("resize", updateViewport);
@@ -90,13 +118,15 @@ export function Showcase3dMockupPreview({
 
     cleanupRef.current = () => {
       disposed = true;
+      presetSelect?.removeEventListener("change", onPresetChange);
+      downloadBtn?.removeEventListener("click", onDownloadClick);
       observer.disconnect();
       window.removeEventListener("resize", updateViewport);
       window.cancelAnimationFrame(pendingFrame);
       style.remove();
       if (documentRef.current === doc) documentRef.current = null;
     };
-  }, [applyConfig]);
+  }, [applyConfig, productName]);
 
   return (
     <iframe

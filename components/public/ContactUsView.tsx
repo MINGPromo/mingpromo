@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { useLanguage } from "@/components/public/LanguageContext";
 import { submitContactInquiry } from "@/app/actions/contact";
+import { trackAnalyticsEvent } from "@/lib/analytics-client";
 import {
   parseContactHighlights,
   parseContactSteps,
@@ -101,6 +102,15 @@ export function ContactUsView({
         });
         return;
       }
+
+      trackAnalyticsEvent({
+        eventType: "lead_submit",
+        entitySlug: preferredArea || "contact",
+        metadata: {
+          interests,
+          preferredArea,
+        },
+      });
 
       setStatusMsg({
         type: "success",
