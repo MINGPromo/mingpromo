@@ -7,9 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Three.js, OrbitControls & GLTFLoader via CDN -->
+  <!-- Three.js, OrbitControls, GLTFLoader & DRACOLoader via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <style>
     :root {
@@ -592,8 +593,155 @@
       line-height: 1.45;
     }
 
-    #fileInput {
+    #fileInput,
+    #objectFileInput {
       display: none;
+    }
+
+    .upload-progress-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 24;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 15, 23, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    .upload-progress-overlay.active {
+      display: flex;
+    }
+    .upload-progress-card {
+      width: min(340px, 88%);
+      background: #151b26;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    }
+    .upload-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .upload-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .upload-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00b2be, #38bdf8);
+      transition: width 0.15s ease;
+    }
+    .upload-progress-sub {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-info-popup {
+      position: absolute;
+      right: 16px;
+      bottom: 52px;
+      z-index: 22;
+      width: min(320px, calc(100% - 32px));
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(0, 178, 190, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      display: none;
+      color: #f8fafc;
+    }
+    .file-info-popup.active {
+      display: block;
+    }
+    .file-info-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .file-info-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #2dd4bf;
+      background: rgba(0, 178, 190, 0.16);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .file-info-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .file-info-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    .file-info-body {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .file-info-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background: #0b0f17;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+    .file-info-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .file-info-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .file-info-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .file-info-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+      color: #cbd5e1;
     }
 
     .toast {
@@ -775,6 +923,35 @@
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <h3>Lepaskan Video atau Gambar di Sini</h3>
         <p>Otomatis ditempel ke layar LED 3D Truck</p>
+      </div>
+
+      <!-- Upload Progress Overlay -->
+      <div class="upload-progress-overlay" id="uploadProgressOverlay">
+        <div class="upload-progress-card">
+          <div class="upload-progress-head">
+            <span id="uploadProgressTitle">Mengupload & Memproses...</span>
+            <span id="uploadProgressPct">0%</span>
+          </div>
+          <div class="upload-progress-track">
+            <div class="upload-progress-fill" id="uploadProgressFill"></div>
+          </div>
+          <div class="upload-progress-sub" id="uploadProgressSub">Menyiapkan file...</div>
+        </div>
+      </div>
+
+      <!-- File Detail Info Popup -->
+      <div class="file-info-popup" id="fileInfoPopup" role="dialog" aria-label="Detail File Terupload">
+        <div class="file-info-header">
+          <span class="file-info-badge" id="fileInfoBadge">Upload Selesai</span>
+          <button type="button" class="file-info-close" id="btnCloseFileInfo" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="file-info-body">
+          <div class="file-info-thumb" id="fileInfoThumb">📦</div>
+          <div class="file-info-meta">
+            <div class="file-info-name" id="fileInfoName">file.glb</div>
+            <div class="file-info-rows" id="fileInfoRows"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -998,8 +1175,8 @@
   </div>
 
   <!-- Hidden File Input & Media Elements -->
-  <input type="file" id="fileInput" accept="image/*,video/*">
-  <input type="file" id="objectFileInput" accept=".glb,.gltf,image/*">
+  <input type="file" id="fileInput" accept="image/*,video/*" style="display:none;">
+  <input type="file" id="objectFileInput" accept=".glb,.gltf,image/*" style="display:none;">
   <video id="hiddenVideo" loop muted playsinline crossorigin="anonymous" style="display:none;"></video>
   <img id="hiddenImage" crossorigin="anonymous" style="display:none;" alt="Uploaded source">
 
@@ -3298,19 +3475,37 @@
         hiddenImage.removeAttribute('src');
         currentMediaType = null;
         mainContainer.classList.remove('is-video');
-        mediaStatusBadge.textContent = 'Status Layar: Demo Standby (Siap Upload)';
+        mediaStatusBadge.textContent = 'Status Showcase: Siap Kustomisasi Objek & Branding';
+        updateScreenMaterials();
       }
 
       function handleFile(file) {
         cleanUpMedia();
         const fileType = file.type;
         currentBlobUrl = URL.createObjectURL(file);
+        showUploadProgress('Memasang Branding Bodi...', file.name, 45);
 
         if (fileType.startsWith('image/')) {
           hiddenImage.onload = () => {
             currentMediaType = 'image';
-            mediaStatusBadge.textContent = `Menayangkan Gambar: ${file.name}`;
-            showToast(`Gambar "${file.name}" ditempelkan ke 3D Mobile LED!`);
+            updateScreenMaterials();
+            hideUploadProgress();
+            mediaStatusBadge.textContent = `Branding Bodi: ${file.name}`;
+            showToast(`Branding "${file.name}" dipasang di panel bawah bodi!`);
+            showFileInfoPopup({
+              badge: 'Branding Bodi',
+              name: file.name,
+              thumbUrl: currentBlobUrl,
+              rows: [
+                `Ukuran: ${formatFileSize(file.size)}`,
+                `Resolusi: ${hiddenImage.naturalWidth} × ${hiddenImage.naturalHeight} px`,
+                `Target: Panel Kiri, Kanan & Belakang`
+              ]
+            });
+          };
+          hiddenImage.onerror = () => {
+            hideUploadProgress();
+            showToast('Gagal memuat gambar branding.');
           };
           hiddenImage.src = currentBlobUrl;
         } else if (fileType.startsWith('video/')) {
@@ -3319,17 +3514,31 @@
           hiddenVideo.play().then(() => {
             currentMediaType = 'video';
             mainContainer.classList.add('is-video');
+            updateScreenMaterials();
+            hideUploadProgress();
             textPlayPause.textContent = '⏸️ Pause';
             textAudio.textContent = '🔇 Suara: Mati';
-            mediaStatusBadge.textContent = `Menayangkan Video: ${file.name}`;
-            showToast(`Video "${file.name}" berhasil ditayangkan di 3D Mobile LED!`);
+            mediaStatusBadge.textContent = `Branding Video: ${file.name}`;
+            showToast(`Video branding "${file.name}" dipasang di bodi truk!`);
+            showFileInfoPopup({
+              badge: 'Branding Video',
+              name: file.name,
+              icon: '🎬',
+              rows: [
+                `Ukuran: ${formatFileSize(file.size)}`,
+                `Resolusi: ${hiddenVideo.videoWidth || '-'} × ${hiddenVideo.videoHeight || '-'} px`
+              ]
+            });
           }).catch(err => {
             console.warn('Video play error:', err);
             currentMediaType = 'video';
             mainContainer.classList.add('is-video');
+            updateScreenMaterials();
+            hideUploadProgress();
           });
         } else {
-          showToast('Format file tidak didukung. Gunakan file Video (MP4/WebM) atau Gambar (JPG/PNG).');
+          hideUploadProgress();
+          showToast('Format file tidak didukung. Gunakan Video (MP4/WebM) atau Gambar (JPG/PNG).');
         }
       }
 
@@ -3697,49 +3906,157 @@
         applyShowcaseTransform();
       }
 
-      function loadCustomGlbObject(url, fileName) {
+      const uploadProgressOverlay = document.getElementById('uploadProgressOverlay');
+      const uploadProgressTitle = document.getElementById('uploadProgressTitle');
+      const uploadProgressPct = document.getElementById('uploadProgressPct');
+      const uploadProgressFill = document.getElementById('uploadProgressFill');
+      const uploadProgressSub = document.getElementById('uploadProgressSub');
+      const fileInfoPopup = document.getElementById('fileInfoPopup');
+      const fileInfoBadge = document.getElementById('fileInfoBadge');
+      const fileInfoThumb = document.getElementById('fileInfoThumb');
+      const fileInfoName = document.getElementById('fileInfoName');
+      const fileInfoRows = document.getElementById('fileInfoRows');
+      const btnCloseFileInfo = document.getElementById('btnCloseFileInfo');
+
+      function formatFileSize(bytes) {
+        if (!bytes) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function showUploadProgress(title, sub, pct) {
+        uploadProgressTitle.textContent = title;
+        uploadProgressSub.textContent = sub || '';
+        const clamped = Math.max(0, Math.min(100, Math.round(pct || 0)));
+        uploadProgressPct.textContent = clamped + '%';
+        uploadProgressFill.style.width = clamped + '%';
+        uploadProgressOverlay.classList.add('active');
+      }
+
+      function hideUploadProgress() {
+        uploadProgressOverlay.classList.remove('active');
+      }
+
+      function showFileInfoPopup({ badge, name, thumbUrl, icon, rows }) {
+        fileInfoBadge.textContent = badge || 'Upload Selesai';
+        fileInfoName.textContent = name || 'File';
+        if (thumbUrl) {
+          fileInfoThumb.innerHTML = `<img src="${thumbUrl}" alt="">`;
+        } else {
+          fileInfoThumb.textContent = icon || '📦';
+        }
+        fileInfoRows.innerHTML = (rows || []).map(r => `<div>${r}</div>`).join('');
+        fileInfoPopup.classList.add('active');
+      }
+
+      btnCloseFileInfo.addEventListener('click', () => {
+        fileInfoPopup.classList.remove('active');
+      });
+
+      function loadCustomGlbObject(file) {
         if (typeof THREE.GLTFLoader !== 'function') {
           showToast('GLTFLoader belum siap, coba beberapa detik lagi.');
           return;
         }
-        const loader = new THREE.GLTFLoader();
-        loader.load(
-          url,
-          (gltf) => {
-            clearShowcaseObjects();
-            const model = gltf.scene;
-            const box = new THREE.Box3().setFromObject(model);
-            const size = new THREE.Vector3();
-            box.getSize(size);
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
-            const fitScale = 1.6 / maxDim;
-            model.scale.multiplyScalar(fitScale);
+        showUploadProgress('Membaca Model 3D...', `${file.name} (${formatFileSize(file.size)})`, 5);
 
-            const scaledBox = new THREE.Box3().setFromObject(model);
-            const center = new THREE.Vector3();
-            scaledBox.getCenter(center);
-            model.position.x -= center.x;
-            model.position.z -= center.z;
-            model.position.y -= scaledBox.min.y;
-
-            const wrapper = new THREE.Group();
-            wrapper.add(model);
-            showcaseObjectGroup.add(wrapper);
-            activeShowcaseContent = wrapper;
-            applyShowcaseTransform();
-            mediaStatusBadge.textContent = 'Objek 3D Aktif: ' + fileName;
-            showToast('Objek 3D berhasil dimasukkan ke etalase!');
-          },
-          undefined,
-          () => {
-            showToast('Gagal memuat file .GLB / .GLTF');
+        const reader = new FileReader();
+        reader.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            const pct = (ev.loaded / ev.total) * 75;
+            showUploadProgress('Membaca Model 3D...', `${file.name} (${formatFileSize(ev.loaded)} / ${formatFileSize(ev.total)})`, pct);
           }
-        );
+        };
+        reader.onerror = () => {
+          hideUploadProgress();
+          showToast('Gagal membaca file .GLB / .GLTF dari perangkat.');
+        };
+        reader.onload = () => {
+          showUploadProgress('Memproses Mesh & Material...', file.name, 88);
+          const loader = new THREE.GLTFLoader();
+          if (typeof THREE.DRACOLoader === 'function') {
+            const dracoLoader = new THREE.DRACOLoader();
+            dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.4.1/');
+            loader.setDRACOLoader(dracoLoader);
+          }
+          try {
+            loader.parse(
+              reader.result,
+              '',
+              (gltf) => {
+                clearShowcaseObjects();
+                const model = gltf.scene;
+                let meshCount = 0;
+                let triCount = 0;
+                model.traverse((obj) => {
+                  if (obj.isMesh) {
+                    meshCount++;
+                    const geom = obj.geometry;
+                    if (geom) {
+                      triCount += geom.index ? geom.index.count / 3 : (geom.attributes.position ? geom.attributes.position.count / 3 : 0);
+                    }
+                  }
+                });
+
+                const box = new THREE.Box3().setFromObject(model);
+                const size = new THREE.Vector3();
+                box.getSize(size);
+                const maxDim = Math.max(size.x, size.y, size.z) || 1;
+                const fitScale = 1.6 / maxDim;
+                model.scale.multiplyScalar(fitScale);
+
+                const scaledBox = new THREE.Box3().setFromObject(model);
+                const center = new THREE.Vector3();
+                scaledBox.getCenter(center);
+                model.position.x -= center.x;
+                model.position.z -= center.z;
+                model.position.y -= scaledBox.min.y;
+
+                const wrapper = new THREE.Group();
+                wrapper.add(model);
+                showcaseObjectGroup.add(wrapper);
+                activeShowcaseContent = wrapper;
+                applyShowcaseTransform();
+                hideUploadProgress();
+                mediaStatusBadge.textContent = 'Objek 3D Aktif: ' + file.name;
+                showToast('Objek 3D berhasil dimasukkan ke etalase!');
+                showFileInfoPopup({
+                  badge: 'Model 3D (.GLB)',
+                  name: file.name,
+                  icon: '🧊',
+                  rows: [
+                    `Ukuran: ${formatFileSize(file.size)}`,
+                    `Mesh: ${meshCount} • Segitiga: ${Math.round(triCount).toLocaleString('id-ID')}`,
+                    `Dimensi Asli: ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}`,
+                    `Status: Terpasang di dalam etalase`
+                  ]
+                });
+              },
+              (err) => {
+                console.error('GLTF parse error:', err);
+                hideUploadProgress();
+                showToast('Gagal memproses file .GLB/.GLTF (pastikan format valid).');
+              }
+            );
+          } catch (err) {
+            console.error('GLTF parse exception:', err);
+            hideUploadProgress();
+            showToast('File .GLB/.GLTF terlalu berat atau format tidak didukung.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
       }
 
-      function loadCustomStandeeImage(url, fileName) {
+      function loadCustomStandeeImage(file) {
+        const url = URL.createObjectURL(file);
+        showUploadProgress('Memuat Gambar Standee...', `${file.name} (${formatFileSize(file.size)})`, 55);
         const img = new Image();
         img.crossOrigin = 'anonymous';
+        img.onerror = () => {
+          hideUploadProgress();
+          showToast('Gagal memuat gambar standee.');
+        };
         img.onload = () => {
           clearShowcaseObjects();
           const wrapper = new THREE.Group();
@@ -3747,7 +4064,7 @@
           tex.needsUpdate = true;
           const aspect = (img.width || 1) / (img.height || 1);
           const h = 1.65;
-          const w = Math.min(4.6, h * aspect);
+          const w = Math.min(4.2, h * aspect);
 
           const pedMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
           const ped = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.8, w * 0.7), 0.08, 0.5), pedMat);
@@ -3767,8 +4084,19 @@
           showcaseObjectGroup.add(wrapper);
           activeShowcaseContent = wrapper;
           applyShowcaseTransform();
-          mediaStatusBadge.textContent = 'Standee Aktif: ' + fileName;
+          hideUploadProgress();
+          mediaStatusBadge.textContent = 'Standee Aktif: ' + file.name;
           showToast('Gambar Standee berhasil dipasang di dalam etalase!');
+          showFileInfoPopup({
+            badge: 'Standee 3D',
+            name: file.name,
+            thumbUrl: url,
+            rows: [
+              `Ukuran: ${formatFileSize(file.size)}`,
+              `Resolusi: ${img.naturalWidth} × ${img.naturalHeight} px`,
+              `Status: Terpasang di panggung etalase`
+            ]
+          });
         };
         img.src = url;
       }
@@ -3777,12 +4105,11 @@
       objectFileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const url = URL.createObjectURL(file);
         const lower = file.name.toLowerCase();
         if (lower.endsWith('.glb') || lower.endsWith('.gltf')) {
-          loadCustomGlbObject(url, file.name);
+          loadCustomGlbObject(file);
         } else if (file.type.startsWith('image/')) {
-          loadCustomStandeeImage(url, file.name);
+          loadCustomStandeeImage(file);
         } else {
           showToast('Gunakan file 3D (.glb / .gltf) atau gambar (.png / .jpg).');
         }

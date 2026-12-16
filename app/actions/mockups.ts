@@ -9,6 +9,11 @@ export async function fetchMockupPresets(): Promise<MockupPresetItem[]> {
   return getMockupPresets(false);
 }
 
+function normalizeEngineType(raw: string): "3d_truck" | "3d_showcase" | "2d_perspective" {
+  if (raw === "3d_truck" || raw === "3d_showcase") return raw;
+  return "2d_perspective";
+}
+
 function normalizeSlug(raw: string): string {
   return raw
     .trim()
@@ -40,7 +45,7 @@ export async function createMockupPreset(input: {
       data: {
         name: input.name.trim(),
         slug,
-        engineType: input.engineType === "3d_truck" ? "3d_truck" : "2d_perspective",
+        engineType: normalizeEngineType(input.engineType),
         backgroundImageUrl: input.backgroundImageUrl?.trim() || null,
         cornersJson: input.cornersJson?.trim() || null,
         ledScanlines: Boolean(input.ledScanlines),
@@ -89,7 +94,7 @@ export async function updateMockupPreset(
       data: {
         name: input.name.trim(),
         slug,
-        engineType: input.engineType === "3d_truck" ? "3d_truck" : "2d_perspective",
+        engineType: normalizeEngineType(input.engineType),
         backgroundImageUrl: input.backgroundImageUrl?.trim() || null,
         cornersJson: input.cornersJson?.trim() || null,
         ledScanlines: Boolean(input.ledScanlines),
