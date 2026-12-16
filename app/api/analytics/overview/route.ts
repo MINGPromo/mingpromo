@@ -69,6 +69,7 @@ export async function GET(request: Request) {
       startDate.setDate(endDate.getDate() - 29);
     }
     startDate.setHours(0, 0, 0, 0);
+    endDate.setHours(23, 59, 59, 999);
 
     const periodMs = Math.max(86_400_000, endDate.getTime() - startDate.getTime());
     const prevEnd = new Date(startDate.getTime() - 1);
@@ -242,20 +243,33 @@ export async function GET(request: Request) {
     const convRate = uniqueVisitors > 0 ? Number(((totalLeads / uniqueVisitors) * 100).toFixed(2)) : 0;
     const prevConvRate = prevUniqueVisitors > 0 ? Number(((prevTotalLeads / prevUniqueVisitors) * 100).toFixed(2)) : 0;
 
-    // Daily Trend Series
+    // Daily or Monthly Trend Series (monthly for > 95 days like 12M so chart stays crisp)
+    const spanDays = Math.ceil((endDate.getTime() - startDate.getTime()) / 86_400_000);
+    const useMonthly = spanDays > 95;
+    const toBucketKey = (d: Date) =>
+      useMonthly
+        ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
+        : toDateKey(d);
+
     const dayMap = new Map<
       string,
       { date: string; sessions: Set<string>; pageviews: number; leads: number; mockup: number }
     >();
     const cursor = new Date(startDate);
     while (cursor <= endDate) {
-      const key = toDateKey(cursor);
-      dayMap.set(key, { date: key, sessions: new Set(), pageviews: 0, leads: 0, mockup: 0 });
-      cursor.setDate(cursor.getDate() + 1);
+      const key = toBucketKey(cursor);
+      if (!dayMap.has(key)) {
+        dayMap.set(key, { date: key, sessions: new Set(), pageviews: 0, leads: 0, mockup: 0 });
+      }
+      if (useMonthly) {
+        cursor.setMonth(cursor.getMonth() + 1, 1);
+      } else {
+        cursor.setDate(cursor.getDate() + 1);
+      }
     }
 
     for (const ev of curEvents) {
-      const key = toDateKey(new Date(ev.createdAt));
+      const key = toBucketKey(new Date(ev.createdAt));
       const bucket = dayMap.get(key);
       if (!bucket) continue;
       bucket.sessions.add(ev.sessionId);
@@ -265,7 +279,7 @@ export async function GET(request: Request) {
       }
     }
     for (const inq of curInquiries) {
-      const key = toDateKey(inq.createdAt);
+      const key = toBucketKey(inq.createdAt);
       const bucket = dayMap.get(key);
       if (bucket) bucket.leads++;
     }

@@ -59,7 +59,14 @@ const PRESET_LABELS: Record<string, string> = {
 };
 
 function DeltaBadge({ value, suffix = "%" }: { value: number; suffix?: string }) {
-  const positive = value >= 0;
+  if (value === 0) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-gray-400">
+        0{suffix}
+      </span>
+    );
+  }
+  const positive = value > 0;
   return (
     <span
       className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
@@ -215,7 +222,13 @@ export function AnalyticsDashboard() {
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setRange(opt.id)}
+                onClick={() => {
+                  if (opt.id === "custom" && (!customFrom || !customTo) && data) {
+                    setCustomFrom(data.period.startDate);
+                    setCustomTo(data.period.endDate);
+                  }
+                  setRange(opt.id);
+                }}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                   range === opt.id
                     ? "bg-[#00b2be] text-black"
@@ -417,16 +430,18 @@ export function AnalyticsDashboard() {
               <DualAxisTrendChart data={data.trendSeries} />
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-zinc-900/90 p-6 flex flex-col justify-between">
+            <div className="rounded-2xl border border-white/10 bg-zinc-900/90 p-6 flex flex-col">
               <div className="mb-4">
                 <h2 className="text-base font-semibold text-white">Traffic Sources</h2>
                 <p className="text-xs text-gray-400">Acquisition channels by unique session</p>
               </div>
-              <DonutChart
-                items={sourceDonutItems}
-                centerLabel="Sessions"
-                centerValue={data.kpis.uniqueVisitors.current}
-              />
+              <div className="flex-1 flex items-center">
+                <DonutChart
+                  items={sourceDonutItems}
+                  centerLabel="Sessions"
+                  centerValue={data.kpis.uniqueVisitors.current}
+                />
+              </div>
             </div>
           </div>
 
