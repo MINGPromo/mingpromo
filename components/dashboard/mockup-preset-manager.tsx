@@ -32,6 +32,7 @@ import {
 } from "@/lib/mockup-defaults";
 import { Billboard2dMockupPreview } from "@/components/public/mockups/Billboard2dMockupPreview";
 import { Truck3dMockupPreview } from "@/components/public/mockups/Truck3dMockupPreview";
+import { Showcase3dMockupPreview } from "@/components/public/mockups/Showcase3dMockupPreview";
 
 const tId = (en: string, id: string) => id || en;
 
@@ -317,12 +318,12 @@ export function MockupPresetManager({
                   <span className="font-bold text-sm text-white truncate">{preset.name}</span>
                   <span
                     className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                      preset.engineType === "3d_truck"
+                      preset.engineType === "3d_truck" || preset.engineType === "3d_showcase"
                         ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
                         : "bg-brand/20 text-brand border border-brand/30"
                     }`}
                   >
-                    {preset.engineType === "3d_truck" ? "3D" : "2D"}
+                    {preset.engineType === "3d_truck" || preset.engineType === "3d_showcase" ? "3D" : "2D"}
                   </span>
                 </div>
                 <div className="mt-1 flex items-center justify-between text-xs text-gray-400">
@@ -341,7 +342,7 @@ export function MockupPresetManager({
           <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-zinc-900/60 p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex items-center gap-2">
-                {active.engineType === "3d_truck" ? (
+                {active.engineType === "3d_truck" || active.engineType === "3d_showcase" ? (
                   <Box className="w-5 h-5 text-purple-400" />
                 ) : (
                   <MonitorPlay className="w-5 h-5 text-brand" />
@@ -393,11 +394,20 @@ export function MockupPresetManager({
                 <label className="block text-xs text-gray-400 mb-1">Engine Type</label>
                 <select
                   value={active.engineType}
-                  onChange={(e) => updateActive({ engineType: e.target.value })}
+                  onChange={(e) => {
+                    const nextType = e.target.value;
+                    updateActive({
+                      engineType: nextType,
+                      ...(nextType === "3d_showcase" && !active.configJson
+                        ? { configJson: JSON.stringify({ defaultCabColor: "#f8fafc", defaultSpeed: 20 }) }
+                        : {}),
+                    });
+                  }}
                   className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
                 >
                   <option value="2d_perspective">2D Perspective Billboard / LED</option>
                   <option value="3d_truck">3D Procedural Mobile LED Truck (Three.js)</option>
+                  <option value="3d_showcase">3D Procedural Mobile Showcase Truck (Three.js)</option>
                 </select>
               </div>
               <div className="flex items-end gap-4">
@@ -712,13 +722,23 @@ export function MockupPresetManager({
                   <span className="block text-xs font-bold uppercase tracking-wider text-purple-400">
                     Live Preview (3D Interactive Three.js)
                   </span>
-                  <Truck3dMockupPreview
-                    key={active.id}
-                    configJson={active.configJson}
-                    ledScanlines={active.ledScanlines}
-                    productName={active.name}
-                    t={tId}
-                  />
+                  {active.engineType === "3d_showcase" ? (
+                    <Showcase3dMockupPreview
+                      key={active.id}
+                      configJson={active.configJson}
+                      ledScanlines={active.ledScanlines}
+                      productName={active.name}
+                      t={tId}
+                    />
+                  ) : (
+                    <Truck3dMockupPreview
+                      key={active.id}
+                      configJson={active.configJson}
+                      ledScanlines={active.ledScanlines}
+                      productName={active.name}
+                      t={tId}
+                    />
+                  )}
                 </div>
               </div>
             )}

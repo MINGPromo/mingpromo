@@ -36,6 +36,17 @@ export const defaultMockupPresets: Array<Omit<MockupPresetItem, "id">> = [
     order: 0,
   },
   {
+    name: "3D Mobile Showcase Truck (Interactive)",
+    slug: "3d-mobile-showcase",
+    engineType: "3d_showcase",
+    backgroundImageUrl: null,
+    cornersJson: null,
+    ledScanlines: false,
+    configJson: JSON.stringify({ defaultCabColor: "#f8fafc", defaultSpeed: 20 }),
+    isActive: true,
+    order: 1,
+  },
+  {
     name: "2D Roadside Billboard",
     slug: "2d-roadside-billboard",
     engineType: "2d_perspective",
@@ -44,7 +55,7 @@ export const defaultMockupPresets: Array<Omit<MockupPresetItem, "id">> = [
     ledScanlines: false,
     configJson: null,
     isActive: true,
-    order: 1,
+    order: 2,
   },
 ];
 

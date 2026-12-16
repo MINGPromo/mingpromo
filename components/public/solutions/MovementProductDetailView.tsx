@@ -8,6 +8,7 @@ import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typogra
 import { useLanguage } from "@/components/public/LanguageContext";
 import { Billboard2dMockupPreview } from "@/components/public/mockups/Billboard2dMockupPreview";
 import { Truck3dMockupPreview } from "@/components/public/mockups/Truck3dMockupPreview";
+import { Showcase3dMockupPreview } from "@/components/public/mockups/Showcase3dMockupPreview";
 
 type Translate = (english: string, indonesian: string) => string;
 
@@ -171,6 +172,13 @@ export function MovementProductDetailView({
             {product.mockupPreset?.isActive ? (
               product.mockupPreset.engineType === "3d_truck" ? (
                 <Truck3dMockupPreview
+                  configJson={product.mockupPreset.configJson}
+                  ledScanlines={product.mockupPreset.ledScanlines}
+                  productName={t(product.nameEn, product.nameId)}
+                  t={t}
+                />
+              ) : product.mockupPreset.engineType === "3d_showcase" ? (
+                <Showcase3dMockupPreview
                   configJson={product.mockupPreset.configJson}
                   ledScanlines={product.mockupPreset.ledScanlines}
                   productName={t(product.nameEn, product.nameId)}
