@@ -257,6 +257,12 @@ body {
   z-index: 10050;
   pointer-events: none;
   background: rgba(15, 23, 42, 0.08);
+  opacity: 1;
+  transition: opacity 0.18s ease-out;
+}
+
+.ming-nav-progress.is-closing {
+  opacity: 0;
 }
 
 .ming-nav-progress-bar {

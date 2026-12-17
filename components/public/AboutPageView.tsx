@@ -7,6 +7,7 @@ import { BarChart2, BarChart3, Bookmark, Briefcase, CheckCircle2, MapPin } from 
 import "@/styles/pages/about-page.css";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
+import { FaqSection } from "@/components/public/FaqSection";
 import { useLanguage } from "@/components/public/LanguageContext";
 import {
   aboutJobOpeningDefaults,
@@ -16,7 +17,7 @@ import {
   type AboutMilestoneInput,
   type AboutPageConfigInput,
 } from "@/lib/about-defaults";
-import type { SolutionNavLink } from "@/lib/solution-types";
+import type { FaqCategoryInput, SolutionNavLink } from "@/lib/solution-types";
 import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
 export function AboutPageView({
@@ -25,6 +26,7 @@ export function AboutPageView({
   jobs = aboutJobOpeningDefaults,
   solutionLinks = [],
   typographyPresets = [],
+  faqCategories = [],
   careerHref,
   sitemapHref,
   preview = false,
@@ -34,6 +36,7 @@ export function AboutPageView({
   jobs?: AboutJobOpeningInput[];
   solutionLinks?: SolutionNavLink[];
   typographyPresets?: TypographyPresetItem[];
+  faqCategories?: FaqCategoryInput[];
   careerHref?: string;
   sitemapHref?: string;
   preview?: boolean;
@@ -407,6 +410,9 @@ export function AboutPageView({
             )}
           </div>
         </section>
+
+        {/* SECTION 5: FAQ (after Job Vacancy) */}
+        <FaqSection categories={faqCategories} />
       </main>
 
       {!preview && (

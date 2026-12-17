@@ -139,38 +139,18 @@ export function RouteTransitionSkeleton() {
         };
     }, [startTransition, clearTimers]);
 
-    if (!active) return null;
+    if (!active || !showBar) return null;
 
     return (
-        <>
-            {showBar && (
-                <div className="ming-nav-progress" aria-hidden="true">
-                    <div
-                        className="ming-nav-progress-bar"
-                        style={{ transform: `scaleX(${progress / 100})` }}
-                    />
-                </div>
-            )}
+        <div
+            className={`ming-nav-progress${closing ? " is-closing" : ""}`}
+            aria-busy="true"
+            aria-label="Loading page"
+        >
             <div
-                className={`ming-route-splash${closing ? " is-closing" : ""}`}
-                aria-busy="true"
-                aria-label="Loading page"
-            >
-                <div className="ming-route-splash-card">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                        src="/assets/logos/LOGO%20ONLY%20ALT-01%20(2).png"
-                        alt="MING Media Promotion"
-                        className="ming-route-splash-logo"
-                    />
-                    <div className="ming-route-splash-track" aria-hidden="true">
-                        <div
-                            className="ming-route-splash-fill"
-                            style={{ transform: `scaleX(${Math.max(0.12, progress / 100)})` }}
-                        />
-                    </div>
-                </div>
-            </div>
-        </>
+                className="ming-nav-progress-bar"
+                style={{ transform: `scaleX(${progress / 100})` }}
+            />
+        </div>
     );
 }

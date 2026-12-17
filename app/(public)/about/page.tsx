@@ -8,6 +8,7 @@ import { getTypographyPresets } from "@/lib/typography";
 import { AboutPageView } from "@/components/public/AboutPageView";
 import { JsonLd } from "@/components/public/JsonLd";
 import { buildBreadcrumbSchema, buildCollectionPageSchema } from "@/lib/seo-schema";
+import type { FaqCategoryInput } from "@/lib/solution-types";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [{ config, milestones, jobs }, solutionLinks, settings, typographyPresets] =
+  const [{ config, milestones, jobs }, solutionLinks, settings, typographyPresets, rawFaqs] =
     await Promise.all([
       getAboutPageData(),
       getPublishedSolutionLinks(),
@@ -36,9 +37,15 @@ export default async function AboutPage() {
         select: { key: true, value: true },
       }),
       getTypographyPresets(),
+      prisma.faqCategory.findMany({
+        where: { scope: "GLOBAL" },
+        orderBy: { order: "asc" },
+        include: { items: { where: { isActive: true }, orderBy: { order: "asc" } } },
+      }),
     ]);
 
   const setting = Object.fromEntries(settings.map((item) => [item.key, item.value.trim()]));
+  const globalFaqs = rawFaqs as unknown as FaqCategoryInput[];
 
   return (
     <>
@@ -61,6 +68,7 @@ export default async function AboutPage() {
         jobs={jobs}
         solutionLinks={solutionLinks}
         typographyPresets={typographyPresets}
+        faqCategories={globalFaqs}
         careerHref={setting.footer_career_url || undefined}
         sitemapHref={setting.footer_sitemap_url || undefined}
       />

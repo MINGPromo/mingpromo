@@ -12,9 +12,10 @@ model User {
   id        String   @id @default(cuid())
   email     String   @unique
   password  String
-  name      String?
-  posts     Post[]
-  createdAt DateTime @default(now())
+  name        String?
+  posts       Post[]
+  caseStudies SolutionProductCaseStudy[]
+  createdAt   DateTime                   @default(now())
   updatedAt DateTime @updatedAt
 }
 
@@ -489,6 +490,11 @@ model SolutionProductCaseStudy {
   seoDescriptionId       String?
   order                  Int             @default(0)
   isActive               Boolean         @default(true)
+  content                String          @default("")
+  authorId               String?
+  author                 User?           @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @default(now()) @updatedAt
 
   @@unique([productId, slug])
 }

@@ -185,6 +185,11 @@ export interface SolutionProductCaseStudyInput {
   seoDescriptionId?: string | null;
   order?: number;
   isActive: boolean;
+  content?: string;
+  authorId?: string | null;
+  author?: { id: string; name: string | null } | null;
+  createdAt?: string | Date;
+  updatedAt?: string | Date;
 }
 export interface SolutionInsightPostInput { id: string; title: string; slug: string; excerpt?: string | null; coverImage?: string | null; }
 export interface SolutionProductInsightInput { id?: string; postId: string; order?: number; post?: SolutionInsightPostInput; }

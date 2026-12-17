@@ -5,7 +5,7 @@ import { CaseStudyManager } from "@/components/dashboard/case-study-manager";
 export const dynamic = "force-dynamic";
 
 export default async function CaseStudiesDashboardPage() {
-  const [caseStudies, { solutions, products }] = await Promise.all([
+  const [caseStudies, { solutions, products, authors }] = await Promise.all([
     getCaseStudies(),
     getCaseStudyContextOptions(),
   ]);
@@ -17,6 +17,7 @@ export default async function CaseStudiesDashboardPage() {
           initialCaseStudies={JSON.parse(JSON.stringify(caseStudies))}
           solutions={solutions}
           products={products}
+          authors={authors}
         />
       </Suspense>
     </div>

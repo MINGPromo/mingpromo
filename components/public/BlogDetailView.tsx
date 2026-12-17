@@ -39,6 +39,7 @@ export interface BlogRelatedPost {
   id: string;
   title: string;
   slug: string;
+  href?: string;
   excerpt: string | null;
   coverImage: string | null;
   solutionPage?: {
@@ -53,6 +54,15 @@ interface BlogDetailViewProps {
   relatedPosts: BlogRelatedPost[];
   solutionLinks: SolutionNavLink[];
   typographyPresets?: TypographyPresetItem[];
+  activeNav?: "solution" | "client" | "insight" | "about" | "contact";
+  backHref?: string;
+  backLabelEn?: string;
+  backLabelId?: string;
+  relatedHeadingEn?: string;
+  relatedHeadingId?: string;
+  relatedAllHref?: string;
+  relatedAllLabelEn?: string;
+  relatedAllLabelId?: string;
 }
 
 export function BlogDetailView({
@@ -60,6 +70,15 @@ export function BlogDetailView({
   relatedPosts,
   solutionLinks,
   typographyPresets = [],
+  activeNav = "insight",
+  backHref = "/blog",
+  backLabelEn = "Back to Insights",
+  backLabelId = "Kembali ke Insight",
+  relatedHeadingEn = "More Insights",
+  relatedHeadingId = "Artikel Lainnya",
+  relatedAllHref = "/blog",
+  relatedAllLabelEn = "View All Insights →",
+  relatedAllLabelId = "Lihat Semua Insight →",
 }: BlogDetailViewProps) {
   const { locale, t, localizePath } = useLanguage();
   const { minutes } = getContentStats(post.content);
@@ -106,14 +125,14 @@ export function BlogDetailView({
 
   return (
     <div className="blog-detail-page">
-      <SiteHeader active="insight" solutionLinks={solutionLinks} />
+      <SiteHeader active={activeNav} solutionLinks={solutionLinks} />
 
       <main className="blog-detail-main">
         <article className="blog-detail-container">
           <div className="blog-detail-topbar">
-            <Link href={localizePath("/blog")} className="blog-detail-back">
+            <Link href={localizePath(backHref)} className="blog-detail-back">
               <ArrowLeft size={16} aria-hidden="true" />
-              <span>{t("Back to Insights", "Kembali ke Insight")}</span>
+              <span>{t(backLabelEn, backLabelId)}</span>
             </Link>
 
             {post.solutionPage && (
@@ -330,9 +349,9 @@ export function BlogDetailView({
           <section className="blog-related-section" aria-label={t("Related Insights", "Artikel Lainnya")}>
             <div className="blog-related-inner">
               <div className="blog-related-head">
-                <h2>{t("More Insights", "Artikel Lainnya")}</h2>
-                <Link href={localizePath("/blog")} className="blog-related-all">
-                  {t("View All Insights →", "Lihat Semua Insight →")}
+                <h2>{t(relatedHeadingEn, relatedHeadingId)}</h2>
+                <Link href={localizePath(relatedAllHref)} className="blog-related-all">
+                  {t(relatedAllLabelEn, relatedAllLabelId)}
                 </Link>
               </div>
 
@@ -358,7 +377,7 @@ export function BlogDetailView({
                       )}
                       <h3 className="insight-card-title">{item.title}</h3>
                       {item.excerpt && <p className="insight-card-excerpt">{item.excerpt}</p>}
-                      <Link href={localizePath(`/blog/${item.slug}`)} className="insight-card-read">
+                      <Link href={localizePath(item.href || `/blog/${item.slug}`)} className="insight-card-read">
                         {t("READ MORE", "BACA SELENGKAPNYA")}
                       </Link>
                     </div>

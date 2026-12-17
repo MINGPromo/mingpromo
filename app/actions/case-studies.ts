@@ -17,17 +17,20 @@ function normalizeSlug(value: string) {
 
 export async function getCaseStudyContextOptions() {
   await requireDashboardUser();
-  const [solutions, products] = await Promise.all([
+  const [solutions, products, authors] = await Promise.all([
     prisma.solutionPage.findMany({
       select: { id: true, slug: true, badgeText: true },
       orderBy: { order: "asc" },
     }),
     prisma.solutionProduct.findMany({
-      select: { id: true, nameEn: true, slug: true, solutionPageId: true },
+      select: { id: true, nameEn: true, nameId: true, slug: true, solutionPageId: true },
       orderBy: { order: "asc" },
     }),
+    prisma.user.findMany({
+      select: { id: true, name: true, email: true },
+    }),
   ]);
-  return { solutions, products };
+  return { solutions, products, authors };
 }
 
 export async function getCaseStudies(filter?: { productId?: string; solutionPageId?: string }) {
@@ -41,10 +44,14 @@ export async function getCaseStudies(filter?: { productId?: string; solutionPage
   return prisma.solutionProductCaseStudy.findMany({
     where,
     include: {
+      author: {
+        select: { id: true, name: true, email: true },
+      },
       product: {
         select: {
           id: true,
           nameEn: true,
+          nameId: true,
           slug: true,
           solutionPageId: true,
           solutionPage: {
@@ -53,7 +60,7 @@ export async function getCaseStudies(filter?: { productId?: string; solutionPage
         },
       },
     },
-    orderBy: [{ order: "asc" }, { id: "asc" }],
+    orderBy: [{ createdAt: "desc" }, { order: "asc" }],
   });
 }
 
@@ -126,6 +133,8 @@ function mapCaseStudyData(input: SolutionProductCaseStudyInput) {
     seoTitleId: input.seoTitleId?.trim() || null,
     seoDescriptionEn: input.seoDescriptionEn?.trim() || null,
     seoDescriptionId: input.seoDescriptionId?.trim() || null,
+    content: input.content ?? "",
+    authorId: input.authorId?.trim() || null,
     isActive: Boolean(input.isActive),
   };
 }

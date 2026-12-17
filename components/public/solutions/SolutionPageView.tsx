@@ -335,52 +335,6 @@ export function SolutionPageView({
           )}
         </>}
 
-        {/* FAQ SECTION MATCHING FIGMA: Centered heading, Yellow active pill, Cyan inactive pills, clean accordion */}
-        {!activeProduct && page.slug !== "the-brain" && activeFaq && (
-          <section className="solution-faq" id="faq">
-            <h2>{t(page.faqTitleEn || "Frequently Asked Questions", page.faqTitleId || "Pertanyaan yang Sering Diajukan")}</h2>
-            <div className="solution-faq-pills" role="tablist" aria-label={t("FAQ categories", "Kategori FAQ")}>
-              {page.faqCategories.map((category) => {
-                const categoryId = category.id ?? category.key;
-                const activeId = activeFaq.id ?? activeFaq.key;
-                const isActive = categoryId === activeId;
-                return (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={isActive ? "active" : ""}
-                    key={categoryId}
-                    onClick={() => { setActiveFaqCategory(categoryId); setOpenFaqId(category.items[0]?.id ?? null); }}
-                  >
-                    {t(category.labelEn, category.labelId)}
-                  </button>
-                );
-              })}
-            </div>
-            <h3>{t(activeFaq.labelEn, activeFaq.labelId)}</h3>
-            <div className="solution-faq-list">
-              {activeFaq.items.map((item, index) => {
-                const itemKey = item.id ?? `${activeFaq.key}-${index}`;
-                const isOpen = openFaqId === itemKey;
-                return (
-                  <article className={isOpen ? "open" : ""} key={itemKey}>
-                    <button type="button" aria-expanded={isOpen} onClick={() => setOpenFaqId(isOpen ? null : itemKey)}>
-                      <span><b>Q:</b> {t(item.questionEn, item.questionId)}</span>
-                      <i aria-hidden="true">{isOpen ? "−" : "+"}</i>
-                    </button>
-                    <div className="solution-faq-answer" aria-hidden={!isOpen}>
-                      <div className="solution-faq-answer-inner">
-                        <p>{t(item.answerEn, item.answerId)}</p>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
         {/* FINAL WAVE CTA MATCHING FIGMA */}
         {!activeProduct && page.slug !== "the-brain" && (
           <section className="solution-final-cta" id="contact" data-nav-theme="dark">
