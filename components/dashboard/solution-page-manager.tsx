@@ -69,13 +69,21 @@ function TextField({ label, value, onChange, type = "text", hint }: { label: str
   );
 }
 
-function TextArea({ label, value, onChange, rows = 4, hint }: { label: string; value: string; onChange: (value: string) => void; rows?: number; hint?: string }) {
+function TextArea({ label, value, onChange, rows = 4, hint, maxLength }: { label: string; value: string; onChange: (value: string) => void; rows?: number; hint?: string; maxLength?: number }) {
   return (
     <label className="block space-y-2">
-      <span className="text-sm font-medium text-gray-300">{label}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-medium text-gray-300">{label}</span>
+        {typeof maxLength === "number" && (
+          <span className={`text-xs ${value.length >= maxLength ? "text-amber-400" : "text-gray-500"}`}>
+            {value.length}/{maxLength}
+          </span>
+        )}
+      </div>
       <textarea
         value={value}
         rows={rows}
+        maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
         className="w-full resize-y rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm leading-6 text-white outline-none transition focus:border-brand"
       />
@@ -91,6 +99,8 @@ function FieldPair({
   onChangeEn,
   onChangeId,
   multiline = false,
+  maxLength,
+  hint,
 }: {
   label: string;
   valueEn: string;
@@ -98,13 +108,15 @@ function FieldPair({
   onChangeEn: (value: string) => void;
   onChangeId: (value: string) => void;
   multiline?: boolean;
+  maxLength?: number;
+  hint?: string;
 }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {multiline ? (
         <>
-          <TextArea label={`${label} — EN`} value={valueEn} onChange={onChangeEn} />
-          <TextArea label={`${label} — ID`} value={valueId} onChange={onChangeId} />
+          <TextArea label={`${label} — EN`} value={valueEn} onChange={onChangeEn} maxLength={maxLength} hint={hint} />
+          <TextArea label={`${label} — ID`} value={valueId} onChange={onChangeId} maxLength={maxLength} hint={hint} />
         </>
       ) : (
         <>
@@ -883,7 +895,7 @@ export function SolutionPageManager({
                             onToggle={() => toggleProductSection(1)}
                             onFocusSection={() => focusPreviewSection(index, ".moled-hero", "1. Hero Banner")}
                           >
-                            <FieldPair multiline label="Hero Subtitle (Detail Description)" valueEn={item.detailDescriptionEn ?? ""} valueId={item.detailDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailDescriptionId: value } : entry))} />
+                            <FieldPair multiline maxLength={160} hint="Maksimal 2 baris (±160 karakter)" label="Hero Subtitle (Detail Description)" valueEn={item.detailDescriptionEn ?? ""} valueId={item.detailDescriptionId ?? ""} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailDescriptionEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailDescriptionId: value } : entry))} />
                             <div className="grid gap-4 md:grid-cols-2">
                               <FontPresetSelect label="Font Hero Title Produk" value={item.heroTitleFontId} defaultCode="3xl" presets={typographyPresets} onChange={(val) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, heroTitleFontId: val } : entry))} />
                               <FontPresetSelect label="Font Hero Subtitle Produk" value={item.detailDescFontId} defaultCode="lg" presets={typographyPresets} onChange={(val) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, detailDescFontId: val } : entry))} />

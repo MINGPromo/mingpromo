@@ -15,10 +15,10 @@
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   background-size: cover;
   background-position: center;
-  padding: 132px 0 88px;
+  padding: clamp(210px, 28vh, 270px) 0 88px;
   overflow: hidden;
 }
 
@@ -301,7 +301,7 @@
   .insight-hero {
     min-height: 100vh;
     min-height: 100svh;
-    padding: 96px 0 36px;
+    padding: 164px 0 64px;
   }
 
   .insight-hero-ribbon {

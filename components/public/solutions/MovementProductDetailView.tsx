@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { FaqCategoryInput, SolutionProductInput } from "@/lib/solution-types";
@@ -9,6 +9,7 @@ import { useLanguage } from "@/components/public/LanguageContext";
 import { Billboard2dMockupPreview } from "@/components/public/mockups/Billboard2dMockupPreview";
 import { Truck3dMockupPreview } from "@/components/public/mockups/Truck3dMockupPreview";
 import { Showcase3dMockupPreview } from "@/components/public/mockups/Showcase3dMockupPreview";
+import { BlurredInsightGateCard } from "@/components/public/solutions/BlurredInsightGateCard";
 
 type Translate = (english: string, indonesian: string) => string;
 
@@ -29,44 +30,29 @@ export function MovementProductDetailView({
   products,
   solutionBadge,
   solutionSlug,
-  solutionFaqCategories,
   typographyPresets = [],
   t,
   onSelectProduct,
   onBackToSolution,
 }: MovementProductDetailViewProps) {
-  const worksGridRef = useRef<HTMLDivElement | null>(null);
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-
-  const updateWorksScrollState = () => {
-    const el = worksGridRef.current;
-    if (!el) return;
-    setCanScrollPrev(el.scrollLeft > 4);
-    setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  };
+  const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
 
   useEffect(() => {
-    updateWorksScrollState();
-  }, [product.caseStudies, product.slug]);
+    setSelectedCaseIdx(0);
+  }, [product.slug]);
 
-  // Semua FAQ bersifat Global (mengambil langsung dari FAQ Global)
-  const faqCategories = solutionFaqCategories;
-
-  const [activeFaqCategory, setActiveFaqCategory] = useState(
-    faqCategories[0]?.id ?? faqCategories[0]?.key ?? ""
-  );
-  const [openFaqId, setOpenFaqId] = useState<string | null>(
-    faqCategories[0]?.items?.[0]?.id ?? null
-  );
-
-  useEffect(() => {
-    setActiveFaqCategory(faqCategories[0]?.id ?? faqCategories[0]?.key ?? "");
-    setOpenFaqId(faqCategories[0]?.items?.[0]?.id ?? null);
-  }, [faqCategories, product.slug]);
-
-  const activeFaq =
-    faqCategories.find((category) => (category.id ?? category.key) === activeFaqCategory) ?? faqCategories[0];
+  const rawStudies = product.caseStudies ?? [];
+  const sortedStudies = [...rawStudies].sort((a, b) => {
+    const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return tb - ta;
+  });
+  const totalStudies = sortedStudies.length;
+  const displayCount =
+    totalStudies >= 9 ? 9 : totalStudies >= 6 ? 6 : totalStudies >= 3 ? 3 : totalStudies;
+  const visibleStudies = sortedStudies.slice(0, displayCount);
+  const rightCols = displayCount >= 9 ? 3 : displayCount >= 6 ? 2 : 1;
+  const activeStudy = visibleStudies[selectedCaseIdx] ?? visibleStudies[0];
 
   const { localizePath } = useLanguage();
   const heroImage = product.detailHeroImage || product.imageUrl;
@@ -104,61 +90,31 @@ export function MovementProductDetailView({
 
   return (
     <>
-      {/* SECTION 1: HERO BANNER */}
+      {/* SECTION 1: CENTERED EDITORIAL HERO BANNER */}
       <section
-        className="moled-hero"
+        className="moled-hero moled-hero--centered"
         aria-label={`${product.nameEn} Overview`}
         style={{ backgroundImage: `url(${heroImage})` }}
         data-nav-theme="dark"
       >
         <div className="moled-hero-content">
-          <nav className="hero-breadcrumb" aria-label="Breadcrumb">
-            <Link href={localizePath("/")}>{t("Home", "Beranda")}</Link>
-            <span>/</span>
-            <Link href={localizePath("/our-solution")}>{t("Our Solution", "Solusi Kami")}</Link>
-            <span>/</span>
-            <button type="button" onClick={onBackToSolution}>
-              {solutionBadge}
-            </button>
-            <span className="hero-breadcrumb-dash">-</span>
-            <span className="active">{productName}</span>
-          </nav>
-
-          <div className="hero-badge" style={resolveTypographyStyle("xs", typographyPresets)}>{solutionBadge}</div>
+          <div className="hero-badge" style={resolveTypographyStyle("xs", typographyPresets)}>
+            {solutionBadge}
+          </div>
 
           <h1 className="hero-title" style={resolveTypographyStyle(product.heroTitleFontId || "3xl", typographyPresets)}>
             <span className="highlight-yellow">{firstWord}</span>
-            {restWords ? ` ${restWords}` : ""}
+            {restWords ? (
+              <>
+                <br />
+                <span>{restWords}</span>
+              </>
+            ) : null}
           </h1>
 
-          <p className="hero-subtitle" style={resolveTypographyStyle(product.detailDescFontId || "lg", typographyPresets)}>{detailDescription}</p>
-
-          <div className="hero-cta-group">
-            <a
-              href={localizePath(product.heroPrimaryCtaHref || product.href || "#contact")}
-              className="btn-hero-primary"
-            >
-              {t(
-                product.heroPrimaryCtaLabelEn || "Book Campaign",
-                product.heroPrimaryCtaLabelId || "Pesan Kampanye"
-              )}
-            </a>
-            <a
-              href={
-                !product.heroSecondaryCtaHref ||
-                  product.heroSecondaryCtaHref === "#gallery" ||
-                  product.heroSecondaryCtaHref === "#specs"
-                  ? "#showcase"
-                  : product.heroSecondaryCtaHref
-              }
-              className="btn-hero-secondary"
-            >
-              {t(
-                product.heroSecondaryCtaLabelEn || "View Specs",
-                product.heroSecondaryCtaLabelId || "Lihat Spesifikasi"
-              )}
-            </a>
-          </div>
+          <p className="hero-subtitle" style={resolveTypographyStyle(product.detailDescFontId || "lg", typographyPresets)}>
+            {detailDescription}
+          </p>
         </div>
       </section>
 
@@ -217,104 +173,156 @@ export function MovementProductDetailView({
         </div>
       </section>
 
-      {/* SECTION 5: FEATURED WORKS CAROUSEL */}
-      {product.caseStudies && product.caseStudies.length > 0 && (
-        <section className="moled-works-section" id="works">
+      {/* SECTION 5: CASE STUDY GALLERY (HIGHLIGHT LEFT + 3/6/9 THUMBNAIL GRID RIGHT) */}
+      {visibleStudies.length > 0 && activeStudy && (
+        <section className="moled-works-section moled-works-section--gallery" id="works">
           <div className="works-inner">
-            <div className="works-header-row">
-              <div className="section-head" style={{ marginBottom: 0 }}>
-                <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
-                  {t(
-                    product.worksTitleEn || "Real Campaigns. Proven Brand Stories.",
-                    product.worksTitleId || "Kampanye Nyata. Cerita Brand yang Terbukti."
-                  )}
-                </h2>
-                <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
-                  {t(
-                    product.worksDescriptionEn ||
+            <div className="works-header-centered">
+              <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
+                {t(
+                  product.worksTitleEn || "Real Campaigns. Moving Brand Stories.",
+                  product.worksTitleId || "Kampanye Nyata. Cerita Brand yang Terbukti."
+                )}
+              </h2>
+              <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
+                {t(
+                  product.worksDescriptionEn ||
                     `See how brands deploy ${product.nameEn} to capture attention and connect with audiences across Indonesia.`,
-                    product.worksDescriptionId ||
+                  product.worksDescriptionId ||
                     `Lihat bagaimana brand memanfaatkan ${product.nameId} untuk menarik perhatian dan menjangkau audiens di seluruh Indonesia.`
-                  )}
-                </p>
-              </div>
-              {(canScrollPrev || canScrollNext) && (
-                <div className="works-nav-group">
-                  <button
-                    type="button"
-                    className="works-nav-btn"
-                    aria-label="Previous featured work"
-                    disabled={!canScrollPrev}
-                    onClick={() =>
-                      worksGridRef.current?.scrollBy({ left: -380, behavior: "smooth" })
-                    }
-                  >
-                    ←
-                  </button>
-                  <button
-                    type="button"
-                    className="works-nav-btn"
-                    aria-label="Next featured work"
-                    disabled={!canScrollNext}
-                    onClick={() =>
-                      worksGridRef.current?.scrollBy({ left: 380, behavior: "smooth" })
-                    }
-                  >
-                    →
-                  </button>
-                </div>
-              )}
+                )}
+              </p>
             </div>
 
-            <div className="works-grid" ref={worksGridRef} onScroll={updateWorksScrollState}>
-              {product.caseStudies.map((study) => {
-                const caseKey = study.slug || study.id;
-                const targetHref =
-                  caseKey && product.slug
-                    ? `/solutions/${solutionSlug}/${encodeURIComponent(product.slug)}/${encodeURIComponent(caseKey)}`
-                    : study.href || "#contact";
+            <div className={`works-gallery-layout cols-${rightCols}`}>
+              {/* Left Adaptive Highlight Card */}
+              {(() => {
+                const activeKey = activeStudy.slug || activeStudy.id;
+                const activeHref =
+                  activeKey && product.slug
+                    ? `/solutions/${solutionSlug}/${encodeURIComponent(product.slug)}/${encodeURIComponent(activeKey)}`
+                    : activeStudy.href || "#contact";
+
                 return (
-                  <Link
-                    href={localizePath(targetHref)}
-                    className="work-card"
-                    key={study.id ?? study.titleEn}
-                  >
-                    <div className="work-card-media">
+                  <Link href={localizePath(activeHref)} className="works-highlight-card">
+                    <div className="works-highlight-media">
                       <Image
-                        src={study.imageUrl || heroImage}
-                        alt={study.clientName}
+                        src={activeStudy.imageUrl || heroImage}
+                        alt={activeStudy.clientName || activeStudy.titleEn}
                         fill
-                        sizes="(max-width: 860px) 100vw, 48vw"
+                        sizes="(max-width: 960px) 100vw, 50vw"
                       />
                     </div>
-                    <div className="work-card-body">
-                      <h3 className="work-card-title">{t(study.titleEn, study.titleId)}</h3>
-                      <p className="work-card-desc">
-                        {t(study.descriptionEn, study.descriptionId)}
+                    <div className="works-highlight-body">
+                      <div className="works-highlight-kicker">
+                        <strong>{activeStudy.clientName}</strong>
+                        <span>{t(activeStudy.titleEn, activeStudy.titleId)}</span>
+                      </div>
+                      <p className="works-highlight-desc">
+                        {t(activeStudy.descriptionEn, activeStudy.descriptionId)}
                       </p>
                     </div>
                   </Link>
                 );
-              })}
+              })()}
+
+              {/* Right Thumbnail Grid (3 / 6 / 9 cards) */}
+              <div className={`works-thumb-grid cols-${rightCols}`}>
+                {visibleStudies.map((study, idx) => {
+                  const isActive = idx === selectedCaseIdx;
+                  return (
+                    <button
+                      type="button"
+                      key={study.id ?? `${study.titleEn}-${idx}`}
+                      onClick={() => setSelectedCaseIdx(idx)}
+                      className={`works-thumb-card${isActive ? " is-active" : ""}`}
+                      aria-label={t(study.titleEn, study.titleId)}
+                      aria-pressed={isActive}
+                    >
+                      <Image
+                        src={study.imageUrl || heroImage}
+                        alt={study.clientName || study.titleEn}
+                        fill
+                        sizes="(max-width: 960px) 33vw, 180px"
+                      />
+                      <span className="works-thumb-overlay">
+                        <span>{study.clientName || t(study.titleEn, study.titleId)}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* SECTION 6: GUIDES & INSIGHTS */}
+      {/* SECTION 5B: CAMPAIGN PERFORMANCE (GATED BLURRED PREVIEW) */}
+      <section className="cs-outcomes-section moled-performance-section" id="performance">
+        <div className="cs-container">
+          <span className="cs-eyebrow" style={resolveTypographyStyle("xs", typographyPresets)}>
+            {t("CAMPAIGN PERFORMANCE", "PERFORMA KAMPANYE")}
+          </span>
+          <div className="cs-split-head">
+            <h2 style={resolveTypographyStyle("2xl", typographyPresets)}>
+              {t("The Impact,", "Dampak Nyata,")}
+              <br />
+              {t("In Numbers.", "Dalam Angka.")}
+            </h2>
+            <p style={resolveTypographyStyle("lg", typographyPresets)}>
+              {t(
+                "Explore audience exposure and profile through interactive reporting. Select a metric or audience breakdown to change the visualization.",
+                "Eksplorasi eksposur dan profil audiens melalui laporan interaktif kami."
+              )}
+            </p>
+          </div>
+
+          <BlurredInsightGateCard
+            metric1Value="1.24M"
+            metric1Label={t("Estimated Impressions", "Estimasi Impresi")}
+            metric2Value="426K"
+            metric2Label={t("Unique Reach", "Jangkauan Unik")}
+            metric3Value="426K"
+            metric3Label={t("Route Touchpoints", "Titik Temu Rute")}
+            lockTitle={t("Want to see complete insight?", "Ingin melihat insight lengkap?")}
+            lockDescription={t(
+              "Discuss with our team to explore available campaign data, audience insights, and how a similar strategy can work for your brand.",
+              "Diskusikan dengan tim kami untuk mengeksplorasi data kampanye, insight audiens, dan strategi serupa untuk brand Anda."
+            )}
+            ctaLabel={t("Request Campaign Insight", "Minta Insight Kampanye")}
+            ctaHref="/contact"
+          />
+
+          <p className="cs-outcomes-footnote">
+            {t(
+              "What the data tells us: This is a demonstration of how a verified case study could connect delivery metrics with audience context. Insights should be written from the real report, not inferred from mock figures.",
+              "Catatan data: Metrik di atas merupakan ilustrasi estimasi performa kampanye. Laporan lengkap dibagikan saat sesi konsultasi."
+            )}
+          </p>
+        </div>
+      </section>
+
+      {/* SECTION 6: THE INSIGHT (4 COLUMNS) */}
       {(product.insights ?? []).some((item) => Boolean(item.post)) && (
         <section className="moled-guides-section" id="guides">
-          <div className="section-head">
-            <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
-              {t(
-                product.guidesTitleEn || `${product.nameEn} Guides & Insights`,
-                product.guidesTitleId || `Panduan & Insight ${product.nameId}`
-              )}
-            </h2>
+          <div className="guides-head-split">
+            <div>
+              <span className="guides-eyebrow" style={resolveTypographyStyle("xs", typographyPresets)}>
+                {t("THE INSIGHT", "WAWASAN")}
+              </span>
+              <h2 className="section-h2" style={resolveTypographyStyle("2xl", typographyPresets)}>
+                {t(
+                  product.guidesTitleEn || "One clear objective.\nOne visible idea.",
+                  product.guidesTitleId || "Satu tujuan jelas.\nSatu ide yang terlihat."
+                )}
+              </h2>
+            </div>
             <p className="section-desc" style={resolveTypographyStyle("md", typographyPresets)}>
               {t(
-                product.guidesDescriptionEn || "Read for detail insight",
-                product.guidesDescriptionId || "Baca insight selengkapnya"
+                product.guidesDescriptionEn ||
+                  "A concise view of the brand challenge and how the chosen media supported the communication objective.",
+                product.guidesDescriptionId ||
+                  "Ringkasan tantangan brand dan bagaimana media pilihan mendukung tujuan komunikasi."
               )}
             </p>
           </div>

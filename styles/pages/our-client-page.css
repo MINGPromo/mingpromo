@@ -12,13 +12,13 @@
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   background-color: #0b0f19;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   color: #ffffff;
-  padding: 120px 0 76px;
+  padding: clamp(210px, 28vh, 270px) 0 88px;
 }
 
 .oc-hero-overlay {
@@ -467,7 +467,7 @@
   .oc-hero {
     min-height: 100vh;
     min-height: 100svh;
-    padding: 112px 0 60px;
+    padding: 164px 0 64px;
   }
 
   .oc-hero-ribbon {
