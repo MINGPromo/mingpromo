@@ -57,9 +57,10 @@ export function MovementProductDetailView({
   const { localizePath } = useLanguage();
   const heroImage = product.detailHeroImage || product.imageUrl;
   const productName = t(product.nameEn, product.nameId);
-  const nameWords = productName.trim().split(/\s+/);
-  const firstWord = nameWords[0] || productName;
-  const restWords = nameWords.slice(1).join(" ");
+  const nameWords = productName.trim().split(/\s+/).filter(Boolean);
+  const splitCount = Math.max(0, Math.min(nameWords.length, product.titleSplitWords ?? 1));
+  const firstWord = nameWords.slice(0, splitCount).join(" ");
+  const restWords = nameWords.slice(splitCount).join(" ");
 
   const detailDescription = t(
     product.detailDescriptionEn ||
@@ -103,13 +104,9 @@ export function MovementProductDetailView({
           </div>
 
           <h1 className="hero-title" style={resolveTypographyStyle(product.heroTitleFontId || "3xl", typographyPresets)}>
-            <span className="highlight-yellow">{firstWord}</span>
-            {restWords ? (
-              <>
-                <br />
-                <span>{restWords}</span>
-              </>
-            ) : null}
+            {firstWord ? <span className="highlight-yellow">{firstWord}</span> : null}
+            {firstWord && restWords ? <br /> : null}
+            {restWords ? <span>{restWords}</span> : null}
           </h1>
 
           <p className="hero-subtitle" style={resolveTypographyStyle(product.detailDescFontId || "lg", typographyPresets)}>
@@ -198,10 +195,9 @@ export function MovementProductDetailView({
               {/* Left Adaptive Highlight Card */}
               {(() => {
                 const activeKey = activeStudy.slug || activeStudy.id;
-                const activeHref =
-                  activeKey && product.slug
-                    ? `/solutions/${solutionSlug}/${encodeURIComponent(product.slug)}/${encodeURIComponent(activeKey)}`
-                    : activeStudy.href || "#contact";
+                const activeHref = activeKey
+                  ? `/case-study/${encodeURIComponent(activeKey)}`
+                  : activeStudy.href || "#contact";
 
                 return (
                   <Link href={localizePath(activeHref)} className="works-highlight-card">

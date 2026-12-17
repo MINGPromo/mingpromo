@@ -35,7 +35,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...buildBilingualEntries(siteUrl, "/", now, "weekly", 1.0),
         ...buildBilingualEntries(siteUrl, "/our-solution", now, "weekly", 0.9),
         ...buildBilingualEntries(siteUrl, "/our-client", now, "weekly", 0.8),
-        ...buildBilingualEntries(siteUrl, "/blog", now, "daily", 0.9),
+        ...buildBilingualEntries(siteUrl, "/insight", now, "daily", 0.9),
+        ...buildBilingualEntries(siteUrl, "/blog", now, "daily", 0.85),
+        ...buildBilingualEntries(siteUrl, "/case-study", now, "weekly", 0.85),
         ...buildBilingualEntries(siteUrl, "/about", now, "monthly", 0.7),
         ...buildBilingualEntries(siteUrl, "/contact", now, "monthly", 0.7),
     ];
@@ -89,7 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                     entries.push(
                         ...buildBilingualEntries(
                             siteUrl,
-                            `/solutions/${sol.slug}/${prod.slug}/${csSlug}`,
+                            `/case-study/${csSlug}`,
                             sol.updatedAt,
                             "monthly",
                             0.7

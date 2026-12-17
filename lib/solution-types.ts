@@ -90,6 +90,7 @@ export interface SolutionProductInput {
   detailTitleFontId?: string | null;
   detailDescFontId?: string | null;
   detailBodyFontId?: string | null;
+  titleSplitWords?: number | null;
   mockupPresetId?: string | null;
   mockupPreset?: {
     id: string;

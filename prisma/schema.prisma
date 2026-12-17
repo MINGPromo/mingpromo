@@ -316,7 +316,8 @@ model SolutionProduct {
   detailTitleFontId String?
   detailDescFontId String?
   detailBodyFontId String?
-  mockupPresetId String?
+  titleSplitWords  Int     @default(1)
+  mockupPresetId   String?
   mockupPreset   MockupPreset? @relation(fields: [mockupPresetId], references: [id], onDelete: SetNull)
   gallery        SolutionProductGallery[]
   features       SolutionProductFeature[]

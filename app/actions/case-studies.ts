@@ -139,13 +139,13 @@ function mapCaseStudyData(input: SolutionProductCaseStudyInput) {
   };
 }
 
-async function ensureUniqueCaseStudySlug(productId: string, baseSlug: string | null) {
+async function ensureUniqueCaseStudySlug(_productId: string, baseSlug: string | null) {
   if (!baseSlug) return null;
   let candidate = baseSlug;
   let suffix = 2;
   while (
     await prisma.solutionProductCaseStudy.findFirst({
-      where: { productId, slug: candidate },
+      where: { slug: candidate },
       select: { id: true },
     })
   ) {
@@ -268,6 +268,11 @@ function revalidateCaseStudyPaths(
 ) {
   revalidatePath("/dashboard/case-studies");
   revalidatePath("/dashboard/solutions");
+  revalidatePath("/insight");
+  revalidatePath("/case-study");
+  if (caseStudySlug) {
+    revalidatePath(`/case-study/${caseStudySlug}`);
+  }
   if (solutionSlug) {
     revalidatePath(`/solutions/${solutionSlug}`);
     if (productSlug) {

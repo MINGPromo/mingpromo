@@ -310,7 +310,24 @@ export function SolutionPageView({
                           <Image src={product.detailHeroImage || product.imageUrl} alt={t(product.imageAltEn, product.imageAltId)} fill sizes="(max-width: 720px) 100vw, (max-width: 1024px) 50vw, 33vw" />
                           {product.tagLabelEn && <span className="solution-product-city-badge">{t(product.tagLabelEn, product.tagLabelId)}</span>}
                         </div>
-                        <div className="solution-product-footer-bar">{t(product.nameEn, product.nameId)}</div>
+                        <div className="solution-product-footer-bar">
+                          {(() => {
+                            const fullName = t(product.nameEn, product.nameId);
+                            const words = fullName.trim().split(/\s+/).filter(Boolean);
+                            const splitAt = Math.max(0, Math.min(words.length, product.titleSplitWords ?? 1));
+                            const line1 = words.slice(0, splitAt).join(" ");
+                            const line2 = words.slice(splitAt).join(" ");
+                            return line1 && line2 ? (
+                              <>
+                                <span>{line1}</span>
+                                <br />
+                                <span>{line2}</span>
+                              </>
+                            ) : (
+                              fullName
+                            );
+                          })()}
+                        </div>
                       </Link>
                     );
                   })}

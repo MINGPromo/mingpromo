@@ -186,11 +186,9 @@ export function CaseStudyManager({
   );
 
   const livePreviewHref = useMemo(() => {
-    const solSlug = selectedSolution?.slug || "solutions";
-    const prodSlug = selectedProduct?.slug || "product";
     const csSlug = formData.slug || "case-study-slug";
-    return `/solutions/${solSlug}/${prodSlug}/${csSlug}`;
-  }, [selectedSolution, selectedProduct, formData.slug]);
+    return `/case-study/${csSlug}`;
+  }, [formData.slug]);
 
   useEffect(() => {
     if (!isEditorOpen) return;
@@ -385,11 +383,8 @@ export function CaseStudyManager({
             </div>
           ) : (
             initialCaseStudies.map((cs) => {
-              const solSlug = cs.product?.solutionPage?.slug;
-              const prodSlug = cs.product?.slug;
               const csSlug = cs.slug || cs.id;
-              const liveUrl =
-                solSlug && prodSlug ? `/solutions/${solSlug}/${prodSlug}/${csSlug}` : null;
+              const liveUrl = `/case-study/${csSlug}`;
 
               return (
                 <div
@@ -589,9 +584,7 @@ export function CaseStudyManager({
                   placeholder="Enter case study headline..."
                 />
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10 text-xs text-gray-400">
-                  <span className="font-mono text-gray-500">
-                    /solutions/{selectedSolution?.slug || "[solution]"}/{selectedProduct?.slug || "[product]"}/
-                  </span>
+                  <span className="font-mono text-gray-500">/case-study/</span>
                   <input
                     type="text"
                     required

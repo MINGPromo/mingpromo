@@ -243,6 +243,10 @@ async function syncProducts(tx: Prisma.TransactionClient, pageId: string, items:
       ? await tx.solutionProduct.update({ where: { id: existing.id }, data, select: { id: true } })
       : await tx.solutionProduct.create({ data: { ...data, solutionPageId: pageId }, select: { id: true } });
 
+    const parsedSplit = Number(item.titleSplitWords);
+    const splitWords = Number.isFinite(parsedSplit) ? Math.max(0, Math.floor(parsedSplit)) : 1;
+    await tx.$executeRaw`UPDATE "SolutionProduct" SET "titleSplitWords" = ${splitWords} WHERE "id" = ${product.id}`;
+
     // Child content belongs to the product on the same solution page. Replacing
     // the ordered collections keeps the editor deterministic and transactional.
     await tx.solutionProductGallery.deleteMany({ where: { productId: product.id } });

@@ -728,6 +728,43 @@ export function SolutionPageManager({
                       <div className="overflow-hidden">
                         <div className="space-y-4 border-t border-white/10 p-4 pt-4">
                       <FieldPair label="Nama" valueEn={item.nameEn} valueId={item.nameId} onChangeEn={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, nameEn: value } : entry))} onChangeId={(value) => setField("products", page.products.map((entry, itemIndex) => itemIndex === index ? { ...entry, nameId: value } : entry))} />
+                      {(() => {
+                        const words = (item.nameEn || "").trim().split(/\s+/).filter(Boolean);
+                        const wordCount = Math.max(1, words.length);
+                        const currentSplit = Math.min(wordCount, Math.max(0, item.titleSplitWords ?? 1));
+                        return (
+                          <label className="block space-y-2">
+                            <span className="text-sm font-medium text-gray-300">Pemisah Baris Judul Produk (Atas / Bawah)</span>
+                            <select
+                              value={currentSplit}
+                              onChange={(e) =>
+                                setField(
+                                  "products",
+                                  page.products.map((entry, itemIndex) =>
+                                    itemIndex === index ? { ...entry, titleSplitWords: Number(e.target.value) } : entry
+                                  )
+                                )
+                              }
+                              className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none transition focus:border-brand"
+                            >
+                              {Array.from({ length: wordCount + 1 }, (_, i) => i).map((n) => (
+                                <option key={n} value={n}>
+                                  {n === 0
+                                    ? "0 Kata di Atas (Semua Putih)"
+                                    : n === wordCount
+                                    ? `${n} Kata di Atas (Semua Kuning)`
+                                    : n === 1
+                                    ? "1 Kata Pertama di Atas (Default)"
+                                    : `${n} Kata Pertama di Atas`}
+                                </option>
+                              ))}
+                            </select>
+                            <span className="block text-xs text-gray-500">
+                              Mengatur jumlah kata di baris atas (kuning di detail produk, baris 1 di kartu solusi) tanpa mengubah teks SEO.
+                            </span>
+                          </label>
+                        );
+                      })()}
                       <TextField
                         label={`URL Slug Produk (/solutions/${page.slug}/${item.slug || "..."})`}
                         value={item.slug ?? ""}

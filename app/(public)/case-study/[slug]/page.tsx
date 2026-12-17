@@ -1,0 +1,191 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { getPublishedSolutionLinks } from "@/lib/solutions";
+import { getRequestLocale } from "@/lib/locale-server";
+import { buildPageMetadata } from "@/lib/seo-metadata";
+import { getTypographyPresets } from "@/lib/typography";
+import { buildCaseStudyContentHtml } from "@/lib/insight-data";
+import { BlogDetailView } from "@/components/public/BlogDetailView";
+import { JsonLd } from "@/components/public/JsonLd";
+import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo-schema";
+
+interface CaseStudyDetailProps {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ preview?: string }>;
+}
+
+export const dynamic = "force-dynamic";
+
+async function findCaseStudyBySlug(slug: string) {
+  return prisma.solutionProductCaseStudy.findFirst({
+    where: {
+      OR: [{ slug }, { id: slug }],
+    },
+    include: {
+      author: { select: { name: true } },
+      product: {
+        select: {
+          id: true,
+          slug: true,
+          nameEn: true,
+          nameId: true,
+          detailHeroImage: true,
+          solutionPage: {
+            select: {
+              id: true,
+              slug: true,
+              badgeText: true,
+              published: true,
+              heroImage: true,
+              seoDescriptionEn: true,
+              seoDescriptionId: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+export async function generateMetadata({
+  params,
+}: Pick<CaseStudyDetailProps, "params">): Promise<Metadata> {
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  const study = await findCaseStudyBySlug(slug);
+  const page = study?.product?.solutionPage;
+  if (!study || !page || !page.published || !study.isActive) return {};
+
+  const title =
+    study.seoTitleEn?.trim() ||
+    `${study.titleEn} | Case Study | MING Media Promotion`;
+  const description =
+    study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn;
+  const image = study.imageUrl || study.product.detailHeroImage || page.heroImage;
+
+  return buildPageMetadata({
+    path: `/case-study/${slug}`,
+    locale,
+    title,
+    description,
+    image,
+    type: "article",
+    publishedTime: study.createdAt,
+    modifiedTime: study.updatedAt,
+  });
+}
+
+export default async function CaseStudyDetailPage({
+  params,
+  searchParams,
+}: CaseStudyDetailProps) {
+  const [{ slug }, query, cookieStore] = await Promise.all([
+    params,
+    searchParams,
+    cookies(),
+  ]);
+
+  const study = await findCaseStudyBySlug(slug);
+  const page = study?.product?.solutionPage;
+  const isPreview = query.preview === "1" && cookieStore.get("ming_session")?.value === "true";
+
+  if (!study || !page || (!page.published && !isPreview) || (!study.isActive && !isPreview)) {
+    notFound();
+  }
+
+  const [relatedStudies, solutionLinks, typographyPresets] = await Promise.all([
+    prisma.solutionProductCaseStudy.findMany({
+      where: {
+        isActive: true,
+        id: { not: study.id },
+      },
+      orderBy: [{ createdAt: "desc" }, { order: "asc" }],
+      take: 3,
+      select: {
+        id: true,
+        titleEn: true,
+        slug: true,
+        descriptionEn: true,
+        imageUrl: true,
+        product: {
+          select: {
+            solutionPage: {
+              select: { id: true, slug: true, badgeText: true },
+            },
+          },
+        },
+      },
+    }),
+    getPublishedSolutionLinks(),
+    getTypographyPresets(),
+  ]);
+
+  const resolvedSlug = study.slug || study.id;
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          buildArticleSchema({
+            headline: study.seoTitleEn?.trim() || study.titleEn,
+            description:
+              study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn,
+            url: `/case-study/${resolvedSlug}`,
+            image: study.imageUrl || study.product.detailHeroImage || page.heroImage,
+            type: "Article",
+          }),
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Insight", url: "/insight" },
+            { name: "Case Studies", url: "/case-study" },
+            {
+              name: study.titleEn,
+              url: `/case-study/${resolvedSlug}`,
+            },
+          ]),
+        ]}
+      />
+      <BlogDetailView
+        post={{
+          id: study.id,
+          title: study.titleEn,
+          slug: resolvedSlug,
+          content: buildCaseStudyContentHtml(study),
+          excerpt: study.descriptionEn || null,
+          coverImage: study.imageUrl || null,
+          createdAt: study.createdAt.toISOString(),
+          authorName: study.author?.name || study.clientName || "MING Editorial",
+          solutionPage: {
+            id: page.id,
+            slug: page.slug,
+            badgeText: page.badgeText,
+          },
+        }}
+        relatedPosts={relatedStudies.map((item) => {
+          const itemSlug = item.slug || item.id;
+          return {
+            id: item.id,
+            title: item.titleEn,
+            slug: itemSlug,
+            href: `/case-study/${encodeURIComponent(itemSlug)}`,
+            excerpt: item.descriptionEn || null,
+            coverImage: item.imageUrl || null,
+            solutionPage: item.product?.solutionPage || null,
+          };
+        })}
+        solutionLinks={solutionLinks}
+        typographyPresets={typographyPresets}
+        activeNav="insight"
+        backHref="/case-study"
+        backLabelEn="Back to Case Studies"
+        backLabelId="Kembali ke Studi Kasus"
+        relatedHeadingEn="More Case Studies"
+        relatedHeadingId="Studi Kasus Lainnya"
+        relatedAllHref="/case-study"
+        relatedAllLabelEn="View All Case Studies →"
+        relatedAllLabelId="Lihat Semua Studi Kasus →"
+      />
+    </>
+  );
+}

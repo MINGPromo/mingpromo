@@ -32,7 +32,7 @@ export default async function SolutionPagesDashboard() {
     },
   });
 
-  const [posts, typographyPresets, mockupPresets] = await Promise.all([
+  const [posts, typographyPresets, mockupPresets, splitWordRows] = await Promise.all([
     prisma.post.findMany({
       where: { published: true },
       orderBy: { createdAt: "desc" },
@@ -40,9 +40,19 @@ export default async function SolutionPagesDashboard() {
     }),
     getTypographyPresets(),
     getMockupPresets(true),
+    prisma.$queryRaw<Array<{ id: string; titleSplitWords: number | null }>>`
+      SELECT "id", "titleSplitWords" FROM "SolutionProduct"
+    `,
   ]);
 
-  const initialPages = JSON.parse(JSON.stringify(pages)) as SolutionPageInput[];
+  const splitWordMap = new Map(splitWordRows.map((row) => [row.id, row.titleSplitWords ?? 1]));
+  const initialPages = (JSON.parse(JSON.stringify(pages)) as SolutionPageInput[]).map((page) => ({
+    ...page,
+    products: page.products.map((product) => ({
+      ...product,
+      titleSplitWords: product.id ? (splitWordMap.get(product.id) ?? product.titleSplitWords ?? 1) : (product.titleSplitWords ?? 1),
+    })),
+  }));
   return (
     <SolutionPageManager
       initialPages={initialPages}

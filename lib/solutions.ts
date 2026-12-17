@@ -65,7 +65,7 @@ export async function getSolutionBySlug(slug: string) {
   ]);
 
   if (page) {
-    const [presetMap, publishedSolutionPosts] = await Promise.all([
+    const [presetMap, publishedSolutionPosts, splitWordRows] = await Promise.all([
       Promise.resolve(new Map(mockupPresets.map((p) => [p.id, p]))),
       prisma.post.findMany({
         where: {
@@ -82,7 +82,13 @@ export async function getSolutionBySlug(slug: string) {
           solutionProductId: true,
         },
       }),
+      prisma.$queryRaw<Array<{ id: string; titleSplitWords: number | null }>>`
+        SELECT "id", "titleSplitWords"
+        FROM "SolutionProduct"
+        WHERE "solutionPageId" = ${page.id}
+      `,
     ]);
+    const splitWordMap = new Map(splitWordRows.map((row) => [row.id, row.titleSplitWords ?? 1]));
 
     page.products = page.products.map((product) => {
       const specificPosts = publishedSolutionPosts.filter(
@@ -108,6 +114,7 @@ export async function getSolutionBySlug(slug: string) {
 
       return {
         ...product,
+        titleSplitWords: splitWordMap.get(product.id) ?? 1,
         mockupPreset: product.mockupPresetId ? presetMap.get(product.mockupPresetId) ?? null : null,
         insights: autoInsights,
       };
