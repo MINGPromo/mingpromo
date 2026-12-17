@@ -319,7 +319,7 @@ export function SolutionPageView({
                             const line2 = words.slice(splitAt).join(" ");
                             return line1 && line2 ? (
                               <>
-                                <span>{line1}</span>
+                                <span>{line1}</span>{" "}
                                 <br />
                                 <span>{line2}</span>
                               </>

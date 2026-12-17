@@ -106,7 +106,12 @@ export function MovementProductDetailView({
 
           <h1 className="hero-title" style={resolveTypographyStyle(product.heroTitleFontId || "3xl", typographyPresets)}>
             {firstWord ? <span className="highlight-yellow">{firstWord}</span> : null}
-            {firstWord && restWords ? <br /> : null}
+            {firstWord && restWords ? (
+              <>
+                {" "}
+                <br />
+              </>
+            ) : null}
             {restWords ? <span>{restWords}</span> : null}
           </h1>
 
