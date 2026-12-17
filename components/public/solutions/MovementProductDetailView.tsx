@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { FaqCategoryInput, SolutionProductInput } from "@/lib/solution-types";
 import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 import { useLanguage } from "@/components/public/LanguageContext";
@@ -210,13 +211,18 @@ export function MovementProductDetailView({
                       />
                     </div>
                     <div className="works-highlight-body">
-                      <div className="works-highlight-kicker">
-                        <strong>{activeStudy.clientName}</strong>
-                        <span>{t(activeStudy.titleEn, activeStudy.titleId)}</span>
+                      <div className="works-highlight-copy">
+                        <div className="works-highlight-kicker">
+                          <strong>{activeStudy.clientName}</strong>
+                          <span>{t(activeStudy.titleEn, activeStudy.titleId)}</span>
+                        </div>
+                        <p className="works-highlight-desc">
+                          {t(activeStudy.descriptionEn, activeStudy.descriptionId)}
+                        </p>
                       </div>
-                      <p className="works-highlight-desc">
-                        {t(activeStudy.descriptionEn, activeStudy.descriptionId)}
-                      </p>
+                      <span className="works-highlight-go" aria-hidden="true">
+                        <ArrowRight size={18} strokeWidth={2.4} />
+                      </span>
                     </div>
                   </Link>
                 );

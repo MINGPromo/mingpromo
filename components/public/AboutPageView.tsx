@@ -103,20 +103,6 @@ export function AboutPageView({
                 >
                   {t(config.heroSubtitleEn, config.heroSubtitleId)}
                 </p>
-                <div className="about-hero-actions">
-                  <a
-                    href={localizePath(config.heroPrimaryCtaHref || "#who-we-are")}
-                    className="about-btn about-btn-teal"
-                  >
-                    {t(config.heroPrimaryCtaLabelEn, config.heroPrimaryCtaLabelId)}
-                  </a>
-                  <Link
-                    href={localizePath(config.heroSecondaryCtaHref || "/our-solution")}
-                    className="about-btn about-btn-ghost"
-                  >
-                    {t(config.heroSecondaryCtaLabelEn, config.heroSecondaryCtaLabelId)}
-                  </Link>
-                </div>
               </div>
             </div>
           </div>
