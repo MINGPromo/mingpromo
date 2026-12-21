@@ -16,6 +16,7 @@ import {
   ChevronUp,
   Globe,
   RotateCcw,
+  Search,
   X,
 } from "lucide-react";
 import { createPost, updatePost, deletePost } from "@/app/actions/posts";
@@ -118,6 +119,45 @@ export function PostManager({
 
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isCoverPickerOpen, setIsCoverPickerOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [solutionFilter, setSolutionFilter] = useState("");
+  const [productFilter, setProductFilter] = useState("");
+
+  const allFilterProducts = useMemo(() => {
+    if (solutionFilter && solutionFilter !== "__none__") {
+      return solutions.find((s) => s.id === solutionFilter)?.products || [];
+    }
+    return solutions.flatMap((s) => s.products || []);
+  }, [solutions, solutionFilter]);
+
+  const filteredPosts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return initialPosts.filter((post) => {
+      if (statusFilter === "published" && !post.published) return false;
+      if (statusFilter === "draft" && post.published) return false;
+      const solId = post.solutionPageId || "";
+      if (solutionFilter === "__none__" && solId) return false;
+      if (solutionFilter && solutionFilter !== "__none__" && solId !== solutionFilter) return false;
+      if (productFilter && (post.solutionProductId || "") !== productFilter) return false;
+      if (q) {
+        const hay = `${post.title} ${post.slug}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [initialPosts, searchQuery, statusFilter, solutionFilter, productFilter]);
+
+  const hasActiveFilter = Boolean(
+    searchQuery.trim() || statusFilter !== "all" || solutionFilter || productFilter
+  );
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setStatusFilter("all");
+    setSolutionFilter("");
+    setProductFilter("");
+  };
   const [isSeoOpen, setIsSeoOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Post | null>(null);
   const [loading, setLoading] = useState(false);
@@ -668,8 +708,91 @@ export function PostManager({
         </button>
       </div>
 
+      {initialPosts.length > 0 && (
+        <div className="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 space-y-3 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div className="relative md:col-span-5">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari judul artikel atau slug..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-white/10 bg-black/40 text-sm text-white placeholder:text-gray-500 outline-none focus:border-brand transition"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as "all" | "published" | "draft")}
+              className="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-white/10 bg-black/40 text-sm text-white outline-none focus:border-brand transition"
+            >
+              <option value="all">Semua Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+            <select
+              value={solutionFilter}
+              onChange={(e) => {
+                setSolutionFilter(e.target.value);
+                setProductFilter("");
+              }}
+              className="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-white/10 bg-black/40 text-sm text-white outline-none focus:border-brand transition"
+            >
+              <option value="">Semua Solution</option>
+              <option value="__none__">Tanpa Solution</option>
+              {solutions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.badgeText}
+                </option>
+              ))}
+            </select>
+            <select
+              value={productFilter}
+              onChange={(e) => setProductFilter(e.target.value)}
+              className="md:col-span-3 px-3.5 py-2.5 rounded-xl border border-white/10 bg-black/40 text-sm text-white outline-none focus:border-brand transition"
+            >
+              <option value="">Semua Product</option>
+              {allFilterProducts.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nameEn}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+            <span>
+              Menampilkan <strong className="text-white">{filteredPosts.length}</strong> dari{" "}
+              <strong className="text-white">{initialPosts.length}</strong> artikel
+            </span>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1.5 text-brand hover:underline cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset Filter
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4">
-        {initialPosts.map((post) => (
+        {initialPosts.length > 0 && filteredPosts.length === 0 ? (
+          <div className="text-center py-12 bg-zinc-900 border border-white/10 rounded-2xl space-y-3">
+            <Search className="w-10 h-10 text-gray-600 mx-auto" />
+            <p className="text-gray-400">Tidak ada artikel yang cocok dengan filter.</p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="px-4 py-2 rounded-xl bg-white/10 text-sm text-white hover:bg-white/20 transition cursor-pointer"
+            >
+              Reset Filter
+            </button>
+          </div>
+        ) : (
+        filteredPosts.map((post) => (
           <div
             key={post.id}
             className="bg-zinc-900 border border-white/10 rounded-2xl p-6 group hover:border-brand/30 transition-colors flex items-center justify-between gap-4"
@@ -734,7 +857,8 @@ export function PostManager({
               </button>
             </div>
           </div>
-        ))}
+        ))
+        )}
 
         {initialPosts.length === 0 && (
           <div className="text-center py-12 text-gray-500 bg-zinc-900/50 rounded-2xl border border-white/5 border-dashed">
