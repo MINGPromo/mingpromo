@@ -3,6 +3,13 @@ import type { NextRequest } from "next/server";
 import { stripLocalePrefix } from "@/lib/locale-path";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session-token";
 
+const LEGACY_PRODUCT_REDIRECTS: Record<string, string> = {
+    "/mobile-led-ming-promotion.html": "/solutions/the-movement/mobile-led",
+    "/adsman-ming-promotion.html": "/solutions/the-movement/adsman",
+    "/mobile-showcase-ming-promotion.html": "/solutions/the-experience/mobile-showcase",
+    "/mobile-led-transformer-ming.html": "/solutions/the-experience/mobile-transformer",
+};
+
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const isDashboard = pathname.startsWith("/dashboard");
@@ -39,6 +46,16 @@ export async function middleware(request: NextRequest) {
         const targetUrl = request.nextUrl.clone();
         const isId = /^\/id\//i.test(pathname);
         targetUrl.pathname = isId ? "/id/blog" : "/blog";
+        return NextResponse.redirect(targetUrl, { status: 301 });
+    }
+
+    // 301 Redirect legacy product HTML URLs (Mobile LED, Adsman, Mobile Showcase, Mobile Transformer)
+    const normalizedLegacyPath = pathname.replace(/^\/(?:id|en)(?=\/)/i, "").toLowerCase();
+    const legacyProductTarget = LEGACY_PRODUCT_REDIRECTS[normalizedLegacyPath];
+    if (legacyProductTarget) {
+        const targetUrl = request.nextUrl.clone();
+        const isId = /^\/id\//i.test(pathname);
+        targetUrl.pathname = isId ? `/id${legacyProductTarget}` : legacyProductTarget;
         return NextResponse.redirect(targetUrl, { status: 301 });
     }
 
@@ -121,5 +138,30 @@ export const config = {
         "/en/about-us.html",
         "/en/Blog.html",
         "/en/blog.html",
+        "/Mobile-LED-MING-Promotion.html",
+        "/mobile-led-ming-promotion.html",
+        "/Adsman-MING-Promotion.html",
+        "/adsman-ming-promotion.html",
+        "/Mobile-showcase-MING-Promotion.html",
+        "/Mobile-Showcase-MING-Promotion.html",
+        "/mobile-showcase-ming-promotion.html",
+        "/Mobile-LED-Transformer-MING.html",
+        "/mobile-led-transformer-ming.html",
+        "/id/Mobile-LED-MING-Promotion.html",
+        "/id/mobile-led-ming-promotion.html",
+        "/id/Adsman-MING-Promotion.html",
+        "/id/adsman-ming-promotion.html",
+        "/id/Mobile-showcase-MING-Promotion.html",
+        "/id/mobile-showcase-ming-promotion.html",
+        "/id/Mobile-LED-Transformer-MING.html",
+        "/id/mobile-led-transformer-ming.html",
+        "/en/Mobile-LED-MING-Promotion.html",
+        "/en/mobile-led-ming-promotion.html",
+        "/en/Adsman-MING-Promotion.html",
+        "/en/adsman-ming-promotion.html",
+        "/en/Mobile-showcase-MING-Promotion.html",
+        "/en/mobile-showcase-ming-promotion.html",
+        "/en/Mobile-LED-Transformer-MING.html",
+        "/en/mobile-led-transformer-ming.html",
     ],
 };
