@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { hasValidDashboardSession } from "@/lib/dashboard-auth";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
@@ -82,15 +82,17 @@ export default async function CaseStudyDetailPage({
   params,
   searchParams,
 }: CaseStudyDetailProps) {
-  const [{ slug }, query, cookieStore] = await Promise.all([
+  const [{ slug }, query] = await Promise.all([
     params,
     searchParams,
-    cookies(),
   ]);
 
-  const study = await findCaseStudyBySlug(slug);
+  const [study, hasSession] = await Promise.all([
+    findCaseStudyBySlug(slug),
+    query.preview === "1" ? hasValidDashboardSession() : Promise.resolve(false),
+  ]);
   const page = study?.product?.solutionPage;
-  const isPreview = query.preview === "1" && cookieStore.get("ming_session")?.value === "true";
+  const isPreview = query.preview === "1" && hasSession;
 
   if (!study || !page || (!page.published && !isPreview) || (!study.isActive && !isPreview)) {
     notFound();

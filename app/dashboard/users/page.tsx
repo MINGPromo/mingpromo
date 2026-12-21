@@ -1,18 +1,16 @@
 import { prisma } from "@/lib/db";
 import { UserManager } from "@/components/dashboard/user-manager";
-import { cookies } from "next/headers";
+import { requireDashboardUser } from "@/lib/dashboard-auth";
 
 export const dynamic = 'force-dynamic';
 
 export default async function UsersPage() {
-    const users = await prisma.user.findMany({
-        orderBy: { createdAt: 'desc' }
-    });
+    const [users, currentUser] = await Promise.all([
+        prisma.user.findMany({
+            orderBy: { createdAt: 'desc' }
+        }),
+        requireDashboardUser(),
+    ]);
 
-    // In a real app, verifying the session token would yield the user info.
-    // Here we will try to read a hypothetical 'ming_user_email' cookie 
-    // which we will add in the next step to auth.ts
-    const userEmail = (await cookies()).get("ming_user_email")?.value;
-
-    return <UserManager initialUsers={users} currentUserEmail={userEmail} />;
+    return <UserManager initialUsers={users} currentUserEmail={currentUser.email} />;
 }

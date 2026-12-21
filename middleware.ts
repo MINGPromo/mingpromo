@@ -1,18 +1,45 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { stripLocalePrefix } from "@/lib/locale-path";
+import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session-token";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
-    const session = request.cookies.get("ming_session");
     const isDashboard = pathname.startsWith("/dashboard");
+    const isLogin = pathname.startsWith("/login");
 
-    if (isDashboard && !session) {
-        return NextResponse.redirect(new URL("/login", request.url));
+    if (isDashboard) {
+        const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+        const verified = await verifySessionToken(sessionToken);
+        if (!verified) {
+            const redirectRes = NextResponse.redirect(new URL("/login", request.url));
+            if (sessionToken) {
+                redirectRes.cookies.delete(SESSION_COOKIE_NAME);
+            }
+            return redirectRes;
+        }
     }
 
-    if (isDashboard || pathname.startsWith("/login")) {
-        return NextResponse.next();
+    if (isDashboard || isLogin) {
+        const res = NextResponse.next();
+        res.headers.set("X-Robots-Tag", "noindex, nofollow");
+        return res;
+    }
+
+    // 301 Redirect legacy landing page URLs (/index.html, /index.php, /Home.html, /About-us.html -> /)
+    if (/^\/(?:(id|en)\/)?(?:index\.(?:html|php)|home\.html|about-us\.html)$/i.test(pathname)) {
+        const targetUrl = request.nextUrl.clone();
+        const isId = /^\/id\//i.test(pathname);
+        targetUrl.pathname = isId ? "/id" : "/";
+        return NextResponse.redirect(targetUrl, { status: 301 });
+    }
+
+    // 301 Redirect legacy root blog index (/Blog.html -> /blog)
+    if (/^\/(?:(id|en)\/)?blog\.html$/i.test(pathname)) {
+        const targetUrl = request.nextUrl.clone();
+        const isId = /^\/id\//i.test(pathname);
+        targetUrl.pathname = isId ? "/id/blog" : "/blog";
+        return NextResponse.redirect(targetUrl, { status: 301 });
     }
 
     // 301 Redirect legacy static blog HTML URLs (/blog/*.html -> /blog/*)
@@ -70,5 +97,29 @@ export const config = {
         "/blog/:path*.html",
         "/id/blog/:path*.html",
         "/en/blog/:path*.html",
+        "/index.html",
+        "/index.php",
+        "/home.html",
+        "/Home.html",
+        "/About-us.html",
+        "/about-us.html",
+        "/Blog.html",
+        "/blog.html",
+        "/id/index.html",
+        "/id/index.php",
+        "/id/home.html",
+        "/id/Home.html",
+        "/id/About-us.html",
+        "/id/about-us.html",
+        "/id/Blog.html",
+        "/id/blog.html",
+        "/en/index.html",
+        "/en/index.php",
+        "/en/home.html",
+        "/en/Home.html",
+        "/en/About-us.html",
+        "/en/about-us.html",
+        "/en/Blog.html",
+        "/en/blog.html",
     ],
 };

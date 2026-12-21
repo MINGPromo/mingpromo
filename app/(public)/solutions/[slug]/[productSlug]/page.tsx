@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { hasValidDashboardSession } from "@/lib/dashboard-auth";
 import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
 import { buildPageMetadata } from "@/lib/seo-metadata";
@@ -48,14 +48,16 @@ export default async function SolutionProductRoute({
   params,
   searchParams,
 }: SolutionProductRouteProps) {
-  const [{ slug, productSlug }, query, cookieStore] = await Promise.all([
+  const [{ slug, productSlug }, query] = await Promise.all([
     params,
     searchParams,
-    cookies(),
   ]);
 
-  const page = await getSolutionBySlug(slug);
-  const isPreview = query.preview === "1" && cookieStore.get("ming_session")?.value === "true";
+  const [page, hasSession] = await Promise.all([
+    getSolutionBySlug(slug),
+    query.preview === "1" ? hasValidDashboardSession() : Promise.resolve(false),
+  ]);
+  const isPreview = query.preview === "1" && hasSession;
 
   if (!page || (!page.published && !isPreview)) notFound();
 

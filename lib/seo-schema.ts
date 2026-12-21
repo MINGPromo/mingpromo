@@ -29,7 +29,7 @@ export function buildOrganizationSchema(options?: {
     "@type": "Organization",
     name: options?.name || "MING Media Promotion",
     url: SITE_URL,
-    logo: toAbsoluteUrl(options?.logo || "/images/ming-logo.png"),
+    logo: toAbsoluteUrl(options?.logo || "/assets/logos/ming-footer-logo.png"),
     description:
       options?.description ||
       "Indonesia's integrated OOH, DOOH, transit, and experiential media ecosystem.",

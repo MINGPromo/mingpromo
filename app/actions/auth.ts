@@ -2,6 +2,11 @@
 
 import { prisma } from "@/lib/db";
 import { cookies, headers } from "next/headers";
+import {
+    createSessionToken,
+    SESSION_COOKIE_NAME,
+    SESSION_TTL_SECONDS,
+} from "@/lib/session-token";
 
 export async function login(formData: FormData) {
     const emailValue = formData.get("email");
@@ -30,19 +35,19 @@ export async function login(formData: FormData) {
         httpOnly: true,
         secure,
         sameSite: "lax" as const,
-        maxAge: 60 * 60 * 24 * 7, // 1 week
+        maxAge: SESSION_TTL_SECONDS,
         path: "/",
     };
-    cookieStore.set("ming_session", "true", cookieOptions);
-
-    // Store email for ident (not secure auth, just for UI consistency in this simple demo)
-    cookieStore.set("ming_user_email", email, cookieOptions);
+    const token = await createSessionToken(user.email);
+    cookieStore.set(SESSION_COOKIE_NAME, token, cookieOptions);
+    cookieStore.delete("ming_user_email");
 
     return { success: true };
 }
 
 export async function logout() {
-    (await cookies()).delete("ming_session");
-    (await cookies()).delete("ming_user_email");
+    const cookieStore = await cookies();
+    cookieStore.delete(SESSION_COOKIE_NAME);
+    cookieStore.delete("ming_user_email");
     return { success: true };
 }
