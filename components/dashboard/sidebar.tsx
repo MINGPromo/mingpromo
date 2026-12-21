@@ -25,6 +25,7 @@ import {
     Info,
     Inbox,
     ChevronDown,
+    PanelBottom,
     type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -56,6 +57,7 @@ const menuGroups: MenuGroup[] = [
             { name: "Landing Page", href: "/dashboard/landing", icon: Home },
             { name: "About Us Page", href: "/dashboard/about", icon: Info },
             { name: "Contact Us", href: "/dashboard/contact", icon: Mail },
+            { name: "Footer", href: "/dashboard/footer", icon: PanelBottom },
         ],
     },
     {

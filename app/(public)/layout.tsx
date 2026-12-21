@@ -7,6 +7,8 @@ import "@/styles/intro.css";
 import "@/styles/pages/landing-hero.css";
 import "@/styles/pages/solution-page.css";
 import { LanguageProvider } from "@/components/public/LanguageContext";
+import { FooterConfigProvider } from "@/components/public/FooterConfigContext";
+import { getFooterConfig } from "@/lib/footer-server";
 import { CinematicIntro } from "@/components/public/CinematicIntro";
 import { RouteTransitionSkeleton } from "@/components/public/RouteTransitionSkeleton";
 import { AnalyticsTracker } from "@/components/public/AnalyticsTracker";
@@ -34,18 +36,23 @@ export default async function PublicLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const headerList = await headers();
+    const [headerList, footerConfig] = await Promise.all([
+        headers(),
+        getFooterConfig(),
+    ]);
     const initialLocale = headerList.get("x-ming-locale") === "id" ? "id" : "en";
 
     return (
         <LanguageProvider initialLocale={initialLocale}>
-            <script dangerouslySetInnerHTML={{ __html: INTRO_PREPAINT_SCRIPT }} />
-            <Suspense fallback={null}>
-                <RouteTransitionSkeleton />
-                <AnalyticsTracker />
-            </Suspense>
-            <CinematicIntro />
-            {children}
+            <FooterConfigProvider config={footerConfig}>
+                <script dangerouslySetInnerHTML={{ __html: INTRO_PREPAINT_SCRIPT }} />
+                <Suspense fallback={null}>
+                    <RouteTransitionSkeleton />
+                    <AnalyticsTracker />
+                </Suspense>
+                <CinematicIntro />
+                {children}
+            </FooterConfigProvider>
         </LanguageProvider>
     );
 }
