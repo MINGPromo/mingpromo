@@ -16,6 +16,7 @@ import {
   ChevronUp,
   Globe,
   RotateCcw,
+  Search,
   X,
 } from "lucide-react";
 import {
@@ -168,6 +169,46 @@ export function CaseStudyManager({
   const [errorMessage, setErrorMessage] = useState("");
   const [restorableDraft, setRestorableDraft] = useState<LocalDraftPayload | null>(null);
   const [lastAutosavedAt, setLastAutosavedAt] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
+  const [solutionFilter, setSolutionFilter] = useState("");
+  const [productFilter, setProductFilter] = useState("");
+
+  const filterProductOptions = useMemo(
+    () =>
+      solutionFilter
+        ? products.filter((p) => p.solutionPageId === solutionFilter)
+        : products,
+    [products, solutionFilter]
+  );
+
+  const filteredCaseStudies = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return initialCaseStudies.filter((cs) => {
+      if (statusFilter === "published" && !cs.isActive) return false;
+      if (statusFilter === "draft" && cs.isActive) return false;
+      const solId = cs.product?.solutionPageId || "";
+      if (solutionFilter === "__none__" && solId) return false;
+      if (solutionFilter && solutionFilter !== "__none__" && solId !== solutionFilter) return false;
+      if (productFilter && cs.productId !== productFilter) return false;
+      if (q) {
+        const hay = `${cs.titleEn} ${cs.titleId || ""} ${cs.clientName} ${cs.slug || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [initialCaseStudies, searchQuery, statusFilter, solutionFilter, productFilter]);
+
+  const hasActiveFilter = Boolean(
+    searchQuery.trim() || statusFilter !== "all" || solutionFilter || productFilter
+  );
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setStatusFilter("all");
+    setSolutionFilter("");
+    setProductFilter("");
+  };
 
   const slugify = (val: string) =>
     val
@@ -373,6 +414,76 @@ export function CaseStudyManager({
         </div>
       )}
 
+      {/* Filter Bar */}
+      {!isEditorOpen && initialCaseStudies.length > 0 && (
+        <div className="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div className="relative md:col-span-5">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari judul, client, atau slug..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-white/10 bg-black/40 text-sm text-white placeholder:text-gray-500 outline-none focus:border-brand transition"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as "all" | "published" | "draft")}
+              className="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-white/10 bg-black/40 text-sm text-white outline-none focus:border-brand transition"
+            >
+              <option value="all">Semua Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+            <select
+              value={solutionFilter}
+              onChange={(e) => {
+                setSolutionFilter(e.target.value);
+                setProductFilter("");
+              }}
+              className="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-white/10 bg-black/40 text-sm text-white outline-none focus:border-brand transition"
+            >
+              <option value="">Semua Solution</option>
+              {solutions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.badgeText}
+                </option>
+              ))}
+            </select>
+            <select
+              value={productFilter}
+              onChange={(e) => setProductFilter(e.target.value)}
+              className="md:col-span-3 px-3.5 py-2.5 rounded-xl border border-white/10 bg-black/40 text-sm text-white outline-none focus:border-brand transition"
+            >
+              <option value="">Semua Product</option>
+              {filterProductOptions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nameEn}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
+            <span>
+              Menampilkan <strong className="text-white">{filteredCaseStudies.length}</strong> dari{" "}
+              <strong className="text-white">{initialCaseStudies.length}</strong> case studies
+            </span>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1.5 text-brand hover:underline cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset Filter
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Case Studies List */}
       {!isEditorOpen ? (
         <div className="grid grid-cols-1 gap-4">
@@ -381,8 +492,20 @@ export function CaseStudyManager({
               <FileText className="w-12 h-12 text-gray-600 mx-auto mb-3" />
               <p className="text-gray-400">No case studies yet. Create your first case study!</p>
             </div>
+          ) : filteredCaseStudies.length === 0 ? (
+            <div className="text-center py-12 bg-zinc-900 border border-white/10 rounded-2xl space-y-3">
+              <Search className="w-10 h-10 text-gray-600 mx-auto" />
+              <p className="text-gray-400">Tidak ada case study yang cocok dengan filter.</p>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="px-4 py-2 rounded-xl bg-white/10 text-sm text-white hover:bg-white/20 transition cursor-pointer"
+              >
+                Reset Filter
+              </button>
+            </div>
           ) : (
-            initialCaseStudies.map((cs) => {
+            filteredCaseStudies.map((cs) => {
               const csSlug = cs.slug || cs.id;
               const liveUrl = `/case-study/${csSlug}`;
 
