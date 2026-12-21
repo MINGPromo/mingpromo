@@ -20,6 +20,8 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
   const post = await prisma.post.findUnique({
     where: { slug },
     select: {
+      slug: true,
+      published: true,
       title: true,
       excerpt: true,
       coverImage: true,
@@ -29,12 +31,12 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
       updatedAt: true,
     },
   });
-  if (!post) return {};
+  if (!post || !post.published) return {};
 
   const title = post.seoTitle?.trim() || `${post.title} | MING Media Promotion`;
   const description = post.seoDescription?.trim() || post.excerpt || post.title;
   return buildPageMetadata({
-    path: `/blog/${slug}`,
+    path: `/blog/${post.slug}`,
     locale,
     title,
     description,

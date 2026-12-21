@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Pick<SolutionRouteProps, "par
     page.seoDescriptionEn;
 
   return buildPageMetadata({
-    path: `/solutions/${slug}`,
+    path: `/solutions/${page.slug}`,
     locale,
     title,
     description,

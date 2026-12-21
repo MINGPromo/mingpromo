@@ -64,8 +64,10 @@ export async function generateMetadata({
     study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn;
   const image = study.imageUrl || study.product.detailHeroImage || page.heroImage;
 
+  const canonicalSlug = study.slug || study.id;
+
   return buildPageMetadata({
-    path: `/case-study/${slug}`,
+    path: `/case-study/${canonicalSlug}`,
     locale,
     title,
     description,

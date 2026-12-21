@@ -36,7 +36,7 @@ export async function generateMetadata({
   const image = product.detailHeroImage || product.imageUrl || page.heroImage;
 
   return buildPageMetadata({
-    path: `/solutions/${slug}/${productSlug}`,
+    path: `/solutions/${page.slug}/${product.slug ?? productSlug}`,
     locale,
     title,
     description,

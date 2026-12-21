@@ -38,11 +38,11 @@ export function middleware(request: NextRequest) {
         return NextResponse.redirect(targetUrl, { status: 301 });
     }
 
-    // Redirect explicit /en prefix to unprefixed default URL
+    // Redirect explicit /en prefix to unprefixed default URL (301 for canonical SEO)
     if (pathname === "/en" || pathname.startsWith("/en/")) {
         const targetUrl = request.nextUrl.clone();
         targetUrl.pathname = stripLocalePrefix(pathname);
-        return NextResponse.redirect(targetUrl);
+        return NextResponse.redirect(targetUrl, { status: 301 });
     }
 
     const requestHeaders = new Headers(request.headers);

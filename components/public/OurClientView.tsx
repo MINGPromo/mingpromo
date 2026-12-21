@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import "@/styles/pages/our-client-page.css";
 import "@/styles/pages/contact-page.css";
 import { SiteHeader } from "@/components/public/SiteHeader";
@@ -150,11 +150,16 @@ export function OurClientView({
       rating: 5,
     };
 
-  const activeCase = caseStudies[activeCaseIdx] ?? caseStudies[0] ?? null;
-  const activeCaseHref =
-    activeCase && activeCase.slug && activeCase.productSlug
-      ? `/solutions/${activeCase.solutionSlug}/${activeCase.productSlug}/${activeCase.slug}`
-      : "/our-solution";
+  const totalCases = caseStudies.length;
+  const displayCaseCount =
+    totalCases >= 9 ? 9 : totalCases >= 6 ? 6 : totalCases >= 3 ? 3 : totalCases;
+  const visibleCases = caseStudies.slice(0, displayCaseCount);
+  const rightCols = displayCaseCount >= 9 ? 3 : displayCaseCount >= 6 ? 2 : 1;
+  const activeCase = visibleCases[activeCaseIdx] ?? visibleCases[0] ?? null;
+  const activeCaseKey = activeCase ? activeCase.slug || activeCase.id : "";
+  const activeCaseHref = activeCaseKey
+    ? `/case-study/${encodeURIComponent(activeCaseKey)}`
+    : "/our-solution";
 
   const starCount = Math.min(5, Math.max(1, activeTestimonial.rating ?? 5));
 
@@ -294,7 +299,7 @@ export function OurClientView({
         {activeCase && (
           <section className="oc-showcase-band" aria-label={t("Client Campaign Showcase", "Portofolio Kampanye Klien")}>
             <div className="oc-showcase-inner">
-              <article className="oc-featured-card">
+              <Link href={localizePath(activeCaseHref)} className="oc-featured-card">
                 <div className="oc-featured-media">
                   <Image
                     src={activeCase.imageUrl || "/assets/media/eco-the-roadside.webp"}
@@ -305,41 +310,37 @@ export function OurClientView({
                   />
                 </div>
                 <div className="oc-featured-body">
-                  <div>
-                    <h2 className="oc-featured-title" style={resolveTypographyStyle("xl", typographyPresets)}>
-                      {activeCase.clientName}{" "}
-                      <span className="font-normal text-gray-600">
-                        {t(activeCase.titleEn, activeCase.titleId)}
-                      </span>
+                  <div className="oc-featured-copy">
+                    <h2 className="oc-featured-title">
+                      <strong>{activeCase.clientName}</strong>{" "}
+                      <span>{t(activeCase.titleEn, activeCase.titleId)}</span>
                     </h2>
-                    <p className="oc-featured-desc" style={resolveTypographyStyle("sm", typographyPresets)}>
+                    <p className="oc-featured-desc">
                       {t(activeCase.descriptionEn, activeCase.descriptionId)}
                     </p>
                   </div>
-                  <Link
-                    href={localizePath(activeCaseHref)}
-                    className="oc-featured-play-btn"
-                    aria-label={t("View campaign details", "Lihat detail kampanye")}
-                  >
-                    <Play className="w-5 h-5 fill-current ml-0.5" />
-                  </Link>
+                  <span className="oc-featured-play-btn" aria-hidden="true">
+                    <ArrowRight size={18} strokeWidth={2.4} />
+                  </span>
                 </div>
-              </article>
+              </Link>
 
-              <div className="oc-thumbs-grid">
-                {caseStudies.slice(0, 9).map((cs, idx) => (
+              <div className={`oc-thumbs-grid cols-${rightCols}`}>
+                {visibleCases.map((cs, idx) => (
                   <button
                     key={cs.id}
                     type="button"
                     onClick={() => setActiveCaseIdx(idx)}
                     className={`oc-thumb-tile ${idx === activeCaseIdx ? "active" : ""}`}
+                    aria-label={t(cs.titleEn, cs.titleId)}
+                    aria-pressed={idx === activeCaseIdx}
                   >
                     <Image
                       src={cs.imageUrl || "/assets/media/eco-the-roadside.webp"}
                       alt={cs.clientName}
                       fill
                       className="object-cover"
-                      sizes="(max-width: 760px) 33vw, 18vw"
+                      sizes="(max-width: 760px) 33vw, 185px"
                     />
                     <span className="oc-thumb-caption">{cs.clientName}</span>
                   </button>
