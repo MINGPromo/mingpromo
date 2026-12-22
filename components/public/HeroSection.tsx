@@ -81,6 +81,8 @@ export function HeroSection({ heroData, metrics, tickers, forcedLang, typography
                     alt="MING 3D Visual"
                     className="hero-3d-img"
                     loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                 />
             </div>
 

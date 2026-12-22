@@ -136,26 +136,30 @@ export function CinematicIntro() {
         requestAnimationFrame(tick);
       }
 
-      const pageLoaded = new Promise<void>((res) => {
-        if (document.readyState === "complete") res();
-        else window.addEventListener("load", () => res(), { once: true });
-      });
+      const heroImg = document.querySelector<HTMLImageElement>(".hero-3d-img");
+      const heroReady =
+        !heroImg || heroImg.complete
+          ? Promise.resolve()
+          : new Promise<void>((res) => {
+              heroImg.addEventListener("load", () => res(), { once: true });
+              heroImg.addEventListener("error", () => res(), { once: true });
+            });
       const fontsReady =
         document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
 
       try {
-        await Promise.race([Promise.all([pageLoaded, fontsReady]), wait(4000)]);
+        await Promise.race([Promise.all([heroReady, fontsReady]), wait(350)]);
         if (cancelled) return;
         loaded = true;
-        await wait(Math.max(0, 900 - performance.now()));
+        await wait(Math.max(0, 250 - performance.now()));
         if (cancelled) return;
 
         const t0 = performance.now();
-        while (shown < 1 && performance.now() - t0 < 500) {
+        while (shown < 1 && performance.now() - t0 < 180) {
           await wait(30);
           if (cancelled) return;
         }
-        await wait(120);
+        await wait(60);
         if (cancelled) return;
 
         const T = (x: number, y: number, s: number) => `translate(${x}px, ${y}px) scale(${s})`;
@@ -211,22 +215,22 @@ export function CinematicIntro() {
 
         const rise = logo.animate(
           [{ transform: T(tx0, ty0, s0) }, { transform: T(tx1, 0, 1) }],
-          { duration: 900, easing: EASE_RISE, fill: "forwards" }
+          { duration: 450, easing: EASE_RISE, fill: "forwards" }
         );
 
-        await wait(600);
+        await wait(240);
         if (cancelled) return;
         pill.animate(
           [
             { opacity: 0, transform: "scale(0.88)", filter: "blur(4px)" },
             { opacity: 1, transform: "scale(1)", filter: "blur(0px)" },
           ],
-          { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+          { duration: 240, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
         );
         await rise.finished;
         if (cancelled) return;
 
-        const WIDE_MS = 950;
+        const WIDE_MS = 480;
         const widen = pill.animate(
           [
             { left: `${l0}px`, width: `${w0}px`, borderRadius: r0 },
@@ -250,24 +254,24 @@ export function CinematicIntro() {
         logo.style.visibility = "hidden";
         root.classList.add("mi-nav-in");
         pill.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 500,
+          duration: 280,
           easing: "ease",
           fill: "forwards",
         });
 
-        await wait(500);
+        await wait(160);
         if (cancelled) return;
         if (curtain) {
           curtain.style.pointerEvents = "none";
           root.classList.add("mi-reveal");
           curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 800,
+            duration: 450,
             easing: "cubic-bezier(0.4, 0, 0.2, 1)",
             fill: "forwards",
           });
         }
 
-        await wait(1400);
+        await wait(650);
         if (!cancelled) cleanup();
       } catch {
         if (!cancelled) cleanup();

@@ -159,6 +159,8 @@ export function InsightEditorialSection({ posts }: { posts?: DbInsightPost[] } =
                             src={selected.img}
                             alt={selected.titleEn}
                             className="insight-featured-img"
+                            loading="lazy"
+                            decoding="async"
                         />
                         <div className="insight-featured-overlay" aria-hidden="true"></div>
                         <div className="insight-featured-content">

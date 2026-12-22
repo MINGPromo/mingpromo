@@ -113,7 +113,8 @@ export function ConnectionLayers({
                                 className={`eco-bg-img ${isMatch ? "active" : ""}`}
                                 src={item.imageUrl}
                                 alt={item.badgeText}
-                                loading={idx === 0 ? "eager" : "lazy"}
+                                loading="lazy"
+                                decoding="async"
                             />
                         );
                     })}

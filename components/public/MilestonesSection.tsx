@@ -176,6 +176,8 @@ export function MilestonesSection({
                                 id="msStageImg"
                                 src={active.imageUrl}
                                 alt={`${active.year} ${active.nameEn}`}
+                                loading="lazy"
+                                decoding="async"
                             />
                         </div>
                         <div className="ms-stage-info">
