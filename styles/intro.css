@@ -207,15 +207,13 @@ html.mi-intro .nav-pill .nav-actions .mobile-toggle {
   --mi-d: 0.12s;
 }
 
-/* Page assets: hidden until menu animation completes */
+/* Page assets: keep opacity 1 for instant LCP while animating transform behind curtain */
 html.mi-intro .hero-3d-visual,
 html.mi-intro .hero-photos-layer,
 html.mi-intro .hero-section .type-row,
 html.mi-intro .hero-section .hero-summary-block,
 html.mi-intro .hero-section .hero-stats-bar {
-  opacity: 0;
-  transform: translateY(32px);
-  filter: blur(6px);
+  transform: translateY(16px);
 }
 
 html.mi-intro.mi-reveal .hero-3d-visual,
@@ -223,10 +221,8 @@ html.mi-intro.mi-reveal .hero-photos-layer,
 html.mi-intro.mi-reveal .hero-section .type-row,
 html.mi-intro.mi-reveal .hero-section .hero-summary-block,
 html.mi-intro.mi-reveal .hero-section .hero-stats-bar {
-  opacity: 1;
   transform: none;
-  filter: blur(0);
-  transition: opacity 0.45s ease var(--mi-r, 0s), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--mi-r, 0s), filter 0.45s ease var(--mi-r, 0s);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--mi-r, 0s);
 }
 
 html.mi-intro .hero-3d-visual {
