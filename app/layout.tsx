@@ -34,11 +34,25 @@ export default async function RootLayout({
   const headerList = await headers();
   const htmlLang = headerList.get("x-ming-locale") === "id" ? "id" : "en";
   const gtmId = (process.env.NEXT_PUBLIC_GTM_ID || "GTM-TLRB3DT").trim();
-  const enableGtm = Boolean(gtmId) && !isStagingSite();
+  const gaId = (process.env.NEXT_PUBLIC_GA_ID || "G-6T3VBV41JG").trim();
+  const isProdSite = !isStagingSite();
+  const enableGtm = Boolean(gtmId) && isProdSite;
+  const enableGa = Boolean(gaId) && isProdSite;
 
   return (
     <html lang={htmlLang} className={`${poppins.variable} ${jost.variable}`} suppressHydrationWarning>
       <body className="antialiased">
+        {enableGa && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics-ga4" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', ${JSON.stringify(gaId)});`}
+            </Script>
+          </>
+        )}
         {enableGtm && (
           <>
             <Script id="google-tag-manager" strategy="afterInteractive">
