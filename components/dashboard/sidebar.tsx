@@ -6,7 +6,6 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
     LayoutDashboard,
-    Settings,
     Layers,
     Star,
     Users,
@@ -67,7 +66,6 @@ const menuGroups: MenuGroup[] = [
             { name: "Solution Overview", href: "/dashboard/solution-overview", icon: Layers },
             { name: "Solution Pages", href: "/dashboard/solutions", icon: Compass },
             { name: "Case Studies", href: "/dashboard/case-studies", icon: Briefcase },
-            { name: "Services", href: "/dashboard/services", icon: Layers },
             { name: "Mockup Templates", href: "/dashboard/mockups", icon: MonitorPlay },
         ],
     },
@@ -103,7 +101,6 @@ const menuGroups: MenuGroup[] = [
         items: [
             { name: "Typography", href: "/dashboard/typography", icon: Type },
             { name: "Users", href: "/dashboard/users", icon: UserCog },
-            { name: "Settings", href: "/dashboard/settings", icon: Settings },
         ],
     },
 ];
