@@ -148,19 +148,17 @@ export function CinematicIntro() {
         document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
 
       try {
-        await Promise.race([Promise.all([heroReady, fontsReady]), wait(350)]);
+        await Promise.race([Promise.all([heroReady, fontsReady]), wait(200)]);
         if (cancelled) return;
         loaded = true;
-        await wait(Math.max(0, 250 - performance.now()));
+        await wait(Math.max(0, 120 - performance.now()));
         if (cancelled) return;
 
         const t0 = performance.now();
-        while (shown < 1 && performance.now() - t0 < 180) {
-          await wait(30);
+        while (shown < 1 && performance.now() - t0 < 100) {
+          await wait(25);
           if (cancelled) return;
         }
-        await wait(60);
-        if (cancelled) return;
 
         const T = (x: number, y: number, s: number) => `translate(${x}px, ${y}px) scale(${s})`;
         const EASE_RISE = "cubic-bezier(0.7, 0, 0.2, 1)";
@@ -215,22 +213,22 @@ export function CinematicIntro() {
 
         const rise = logo.animate(
           [{ transform: T(tx0, ty0, s0) }, { transform: T(tx1, 0, 1) }],
-          { duration: 450, easing: EASE_RISE, fill: "forwards" }
+          { duration: 280, easing: EASE_RISE, fill: "forwards" }
         );
 
-        await wait(240);
+        await wait(140);
         if (cancelled) return;
         pill.animate(
           [
             { opacity: 0, transform: "scale(0.88)", filter: "blur(4px)" },
             { opacity: 1, transform: "scale(1)", filter: "blur(0px)" },
           ],
-          { duration: 240, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+          { duration: 160, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
         );
         await rise.finished;
         if (cancelled) return;
 
-        const WIDE_MS = 480;
+        const WIDE_MS = 300;
         const widen = pill.animate(
           [
             { left: `${l0}px`, width: `${w0}px`, borderRadius: r0 },
@@ -254,24 +252,22 @@ export function CinematicIntro() {
         logo.style.visibility = "hidden";
         root.classList.add("mi-nav-in");
         pill.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 280,
+          duration: 180,
           easing: "ease",
           fill: "forwards",
         });
 
-        await wait(160);
-        if (cancelled) return;
         if (curtain) {
           curtain.style.pointerEvents = "none";
           root.classList.add("mi-reveal");
           curtain.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 450,
+            duration: 280,
             easing: "cubic-bezier(0.4, 0, 0.2, 1)",
             fill: "forwards",
           });
         }
 
-        await wait(650);
+        await wait(350);
         if (!cancelled) cleanup();
       } catch {
         if (!cancelled) cleanup();

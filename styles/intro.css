@@ -226,35 +226,35 @@ html.mi-intro.mi-reveal .hero-section .hero-stats-bar {
   opacity: 1;
   transform: none;
   filter: blur(0);
-  transition: opacity 0.8s ease var(--mi-r, 0s), transform 1s cubic-bezier(0.16, 1, 0.3, 1) var(--mi-r, 0s), filter 0.8s ease var(--mi-r, 0s);
+  transition: opacity 0.45s ease var(--mi-r, 0s), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--mi-r, 0s), filter 0.45s ease var(--mi-r, 0s);
 }
 
 html.mi-intro .hero-3d-visual {
-  --mi-r: 0.15s;
+  --mi-r: 0s;
 }
 
 html.mi-intro .hero-photos-layer {
-  --mi-r: 0.12s;
+  --mi-r: 0s;
 }
 
 html.mi-intro .hero-section .row-inside {
-  --mi-r: 0.18s;
+  --mi-r: 0s;
 }
 
 html.mi-intro .hero-section .row-out {
-  --mi-r: 0.30s;
+  --mi-r: 0.05s;
 }
 
 html.mi-intro .hero-section .row-home {
-  --mi-r: 0.42s;
+  --mi-r: 0.1s;
 }
 
 html.mi-intro .hero-section .hero-summary-block {
-  --mi-r: 0.54s;
+  --mi-r: 0.14s;
 }
 
 html.mi-intro .hero-section .hero-stats-bar {
-  --mi-r: 0.64s;
+  --mi-r: 0.18s;
 }
 
 @media (prefers-reduced-motion: reduce) {
