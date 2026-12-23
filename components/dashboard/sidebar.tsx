@@ -25,6 +25,7 @@ import {
     Inbox,
     ChevronDown,
     PanelBottom,
+    ArrowRightLeft,
     type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -99,6 +100,7 @@ const menuGroups: MenuGroup[] = [
         id: "system-design",
         label: "System & Design",
         items: [
+            { name: "Redirects (301)", href: "/dashboard/redirects", icon: ArrowRightLeft },
             { name: "Typography", href: "/dashboard/typography", icon: Type },
             { name: "Users", href: "/dashboard/users", icon: UserCog },
         ],

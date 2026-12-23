@@ -842,3 +842,16 @@ model AnalyticsEvent {
   @@index([path, createdAt])
   @@index([sessionId, createdAt])
 }
+
+model RedirectRule {
+  id              String   @id @default(cuid())
+  sourcePath      String   @unique
+  destinationPath String
+  statusCode      Int      @default(301)
+  isActive        Boolean  @default(true)
+  note            String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isActive])
+}

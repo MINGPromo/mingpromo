@@ -299,7 +299,15 @@ export function SolutionPageView({
 
             {products.length > 0 ? (
               <>
-                <div className="solution-product-grid">
+                <div
+                  className={`solution-product-grid${
+                    visibleProducts.length === 2
+                      ? " is-two-cols"
+                      : visibleProducts.length === 1
+                      ? " is-one-col"
+                      : ""
+                  }`}
+                >
                   {visibleProducts.map((product, index) => {
                     const targetHref = product.slug
                       ? `/solutions/${page.slug}/${encodeURIComponent(product.slug)}`
@@ -311,22 +319,24 @@ export function SolutionPageView({
                           {product.tagLabelEn && <span className="solution-product-city-badge">{t(product.tagLabelEn, product.tagLabelId)}</span>}
                         </div>
                         <div className="solution-product-footer-bar">
-                          {(() => {
-                            const fullName = t(product.nameEn, product.nameId);
-                            const words = fullName.trim().split(/\s+/).filter(Boolean);
-                            const splitAt = Math.max(0, Math.min(words.length, product.titleSplitWords ?? 1));
-                            const line1 = words.slice(0, splitAt).join(" ");
-                            const line2 = words.slice(splitAt).join(" ");
-                            return line1 && line2 ? (
-                              <>
-                                <span>{line1}</span>{" "}
-                                <br />
-                                <span>{line2}</span>
-                              </>
-                            ) : (
-                              fullName
-                            );
-                          })()}
+                          <span>
+                            {(() => {
+                              const fullName = t(product.nameEn, product.nameId);
+                              const words = fullName.trim().split(/\s+/).filter(Boolean);
+                              const splitAt = Math.max(0, Math.min(words.length, product.titleSplitWords ?? 1));
+                              const line1 = words.slice(0, splitAt).join(" ");
+                              const line2 = words.slice(splitAt).join(" ");
+                              return line1 && line2 ? (
+                                <>
+                                  <span>{line1}</span>{" "}
+                                  <br />
+                                  <span>{line2}</span>
+                                </>
+                              ) : (
+                                fullName
+                              );
+                            })()}
+                          </span>
                         </div>
                       </Link>
                     );

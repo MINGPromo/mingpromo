@@ -1,7 +1,88 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { stripLocalePrefix } from "@/lib/locale-path";
+import {
+    normalizeRedirectSourcePath,
+    type RedirectMap,
+} from "@/lib/redirects";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session-token";
+
+const EDGE_REDIRECT_TTL_MS = 5_000;
+let edgeRedirectCache: { data: RedirectMap; expiresAt: number } | null = null;
+
+async function fetchRedirectMapFromOrigin(baseUrl: string): Promise<RedirectMap | null> {
+    const res = await fetch(`${baseUrl}/api/redirects/map`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(800),
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { rules?: RedirectMap };
+    return json.rules && typeof json.rules === "object" ? json.rules : {};
+}
+
+async function getCmsRedirectMap(request: NextRequest): Promise<RedirectMap> {
+    const now = Date.now();
+    if (edgeRedirectCache && edgeRedirectCache.expiresAt > now) {
+        return edgeRedirectCache.data;
+    }
+
+    const port = process.env.PORT || "3000";
+    const candidates = [`http://127.0.0.1:${port}`, request.nextUrl.origin];
+
+    for (const baseUrl of candidates) {
+        try {
+            const rules = await fetchRedirectMapFromOrigin(baseUrl);
+            if (rules) {
+                edgeRedirectCache = {
+                    data: rules,
+                    expiresAt: now + EDGE_REDIRECT_TTL_MS,
+                };
+                return rules;
+            }
+        } catch {
+            // Try next candidate
+        }
+    }
+
+    return edgeRedirectCache?.data ?? {};
+}
+
+function resolveCmsRedirect(
+    pathname: string,
+    redirectMap: RedirectMap
+): { destination: string; statusCode: 301 | 302 } | null {
+    const normalized = normalizeRedirectSourcePath(pathname);
+    if (!normalized) return null;
+
+    const exact = redirectMap[normalized];
+    if (exact) {
+        return {
+            destination: exact.destinationPath,
+            statusCode: exact.statusCode,
+        };
+    }
+
+    if (normalized.startsWith("/id/")) {
+        const unprefixed = normalized.slice(3) || "/";
+        const baseMatch = redirectMap[unprefixed];
+        if (baseMatch) {
+            const isExternal = /^https?:\/\//i.test(baseMatch.destinationPath);
+            const dest = isExternal
+                ? baseMatch.destinationPath
+                : baseMatch.destinationPath === "/"
+                    ? "/id"
+                    : baseMatch.destinationPath.startsWith("/id/") || baseMatch.destinationPath === "/id"
+                        ? baseMatch.destinationPath
+                        : `/id${baseMatch.destinationPath}`;
+            return {
+                destination: dest,
+                statusCode: baseMatch.statusCode,
+            };
+        }
+    }
+
+    return null;
+}
 
 const LEGACY_PRODUCT_REDIRECTS: Record<string, string> = {
     "/mobile-led-ming-promotion.html": "/solutions/the-movement/mobile-led",
@@ -87,6 +168,24 @@ export async function middleware(request: NextRequest) {
         const targetUrl = request.nextUrl.clone();
         targetUrl.pathname = stripLocalePrefix(pathname);
         return NextResponse.redirect(targetUrl, { status: 301 });
+    }
+
+    // Dynamic CMS-managed redirects (301 / 302)
+    const cmsRedirectMap = await getCmsRedirectMap(request);
+    const cmsRedirect = resolveCmsRedirect(pathname, cmsRedirectMap);
+    if (cmsRedirect) {
+        if (/^https?:\/\//i.test(cmsRedirect.destination)) {
+            return NextResponse.redirect(cmsRedirect.destination, {
+                status: cmsRedirect.statusCode,
+            });
+        }
+        const targetUrl = new URL(cmsRedirect.destination, request.url);
+        if (!targetUrl.search && request.nextUrl.search) {
+            targetUrl.search = request.nextUrl.search;
+        }
+        return NextResponse.redirect(targetUrl, {
+            status: cmsRedirect.statusCode,
+        });
     }
 
     const requestHeaders = new Headers(request.headers);
