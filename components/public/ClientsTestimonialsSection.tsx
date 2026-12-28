@@ -152,7 +152,10 @@ export function ClientsTestimonialsSection({
         >
             {/* Top Infinite Brand Logo Marquee */}
             <div className="brand-marquee-container" aria-label="Partner brands marquee">
-                <div className="brand-marquee-track">
+                <div
+                    className="brand-marquee-track"
+                    style={{ animationDuration: `${Math.max(45, logos.length * 2 * 3.5)}s` }}
+                >
                     {/* Set 1 */}
                     <div className="brand-marquee-group" aria-hidden="true">
                         {[...logos, ...logos].map((b, i) => (

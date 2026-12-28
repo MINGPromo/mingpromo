@@ -213,7 +213,12 @@ export function OurClientView({
                     key={`logo-row-${rowIndex}`}
                     className={`oc-logos-marquee-row${row.reverse ? " is-reverse" : ""}`}
                   >
-                    <div className="oc-logos-marquee-track">
+                    <div
+                      className="oc-logos-marquee-track"
+                      style={{
+                        animationDuration: `${Math.max(45, row.items.length * 4.5) + (row.reverse ? 6 : 0)}s`,
+                      }}
+                    >
                       {[0, 1].map((dupIndex) => (
                         <div
                           key={`dup-${dupIndex}`}

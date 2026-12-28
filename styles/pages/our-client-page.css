@@ -127,12 +127,12 @@
 .oc-logos-marquee-track {
   display: flex;
   width: max-content;
-  animation: ocMarqueeLeft 30s linear infinite;
+  animation: ocMarqueeLeft 60s linear infinite;
   will-change: transform;
 }
 
 .oc-logos-marquee-row.is-reverse .oc-logos-marquee-track {
-  animation: ocMarqueeRight 34s linear infinite;
+  animation: ocMarqueeRight 68s linear infinite;
 }
 
 .oc-logos-marquee-row:hover .oc-logos-marquee-track {

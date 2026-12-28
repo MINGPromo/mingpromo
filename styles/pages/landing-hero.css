@@ -2794,7 +2794,7 @@ body {
 .brand-marquee-track {
   display: flex;
   width: max-content;
-  animation: brandMarqueeInfinite 28s linear infinite;
+  animation: brandMarqueeInfinite 60s linear infinite;
   will-change: transform;
 }
 
