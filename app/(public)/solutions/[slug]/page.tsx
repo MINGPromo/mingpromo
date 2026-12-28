@@ -6,6 +6,7 @@ import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
+import { getTheBrainPillars } from "@/lib/the-brain-server";
 import type { SolutionPageInput } from "@/lib/solution-types";
 import { SolutionPageView } from "@/components/public/solutions/SolutionPageView";
 import { JsonLd } from "@/components/public/JsonLd";
@@ -45,9 +46,10 @@ export default async function SolutionRoute({ params, searchParams }: SolutionRo
 
   if (!page || (!page.published && !isPreview)) notFound();
 
-  const [solutionLinks, typographyPresets] = await Promise.all([
+  const [solutionLinks, typographyPresets, brainPillars] = await Promise.all([
     getPublishedSolutionLinks(),
     getTypographyPresets(),
+    slug === "the-brain" ? getTheBrainPillars() : Promise.resolve(undefined),
   ]);
   const serializedPage = JSON.parse(JSON.stringify(page)) as SolutionPageInput;
   const faqItems = (serializedPage.faqCategories || []).flatMap((cat) =>
@@ -76,7 +78,7 @@ export default async function SolutionRoute({ params, searchParams }: SolutionRo
           buildFaqSchema(faqItems),
         ]}
       />
-      <SolutionPageView page={serializedPage} solutionLinks={solutionLinks} typographyPresets={typographyPresets} preview={isPreview && !page.published} />
+      <SolutionPageView page={serializedPage} solutionLinks={solutionLinks} typographyPresets={typographyPresets} brainPillars={brainPillars} preview={isPreview && !page.published} />
     </>
   );
 }

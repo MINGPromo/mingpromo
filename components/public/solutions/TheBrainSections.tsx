@@ -5,6 +5,10 @@ import Image from "next/image";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/components/public/LanguageContext";
 import { BlurredInsightGateCard } from "@/components/public/solutions/BlurredInsightGateCard";
+import {
+  DEFAULT_THE_BRAIN_PILLARS,
+  type TheBrainPillarItem,
+} from "@/lib/the-brain-config";
 
 const WORKFLOW_STEPS = [
   {
@@ -41,39 +45,14 @@ const WORKFLOW_STEPS = [
   },
 ] as const;
 
-const DATA_PILLARS = [
-  {
-    titleEn: "ROADSIDE",
-    titleId: "ROADSIDE",
-    subEn: "MOBILITY DATA",
-    subId: "DATA MOBILITAS",
-    techEn: "MAID & GEOFENCING",
-    techId: "MAID & GEOFENCING",
-    image: "/assets/media/eco-the-roadside.webp",
-  },
-  {
-    titleEn: "MOBILE",
-    titleId: "MOBILE",
-    subEn: "VISUAL DETECTION",
-    subId: "DETEKSI VISUAL",
-    techEn: "COMPUTER VISION",
-    techId: "COMPUTER VISION",
-    image: "/assets/media/eco-the-movement.webp",
-  },
-  {
-    titleEn: "INDOOR",
-    titleId: "INDOOR",
-    subEn: "SENSOR TECHNOLOGY",
-    subId: "TEKNOLOGI SENSOR",
-    techEn: "WI-FI SENSOR & DEMOGRAPHIC AI",
-    techId: "SENSOR WI-FI & AI DEMOGRAFI",
-    image: "/assets/media/eco-the-inside.webp",
-  },
-] as const;
-
-export function TheBrainSections() {
+export function TheBrainSections({
+  pillars,
+}: {
+  pillars?: TheBrainPillarItem[];
+} = {}) {
   const { t } = useLanguage();
   const [activePillar, setActivePillar] = useState<number | null>(null);
+  const dataPillars = pillars && pillars.length === 3 ? pillars : DEFAULT_THE_BRAIN_PILLARS;
 
   const handlePillarToggle = (index: number) => {
     setActivePillar((prev) => (prev === index ? null : index));
@@ -118,13 +97,13 @@ export function TheBrainSections() {
       <section className="brain-ecosystem-section">
         <div className="brain-ecosystem-inner">
           <div className="brain-pillars-grid">
-            {DATA_PILLARS.map((pillar, index) => {
+            {dataPillars.map((pillar, index) => {
               const isActive = activePillar === index;
               const isDimmed = activePillar !== null && activePillar !== index;
               return (
                 <article
                   className={`brain-pillar-card${isActive ? " is-active" : ""}${isDimmed ? " is-dimmed" : ""}`}
-                  key={pillar.titleEn}
+                  key={pillar.key}
                   tabIndex={0}
                   role="button"
                   aria-pressed={isActive}

@@ -22,6 +22,11 @@ import {
   duplicateSolutionPage,
   saveSolutionPage,
 } from "@/app/actions/solutions";
+import { saveTheBrainPillars } from "@/app/actions/the-brain";
+import {
+  DEFAULT_THE_BRAIN_PILLARS,
+  type TheBrainPillarItem,
+} from "@/lib/the-brain-config";
 import { uploadImage } from "@/app/actions/upload";
 import { useImageEditor } from "@/components/dashboard/image-editor-provider";
 import { ProductLivePreview } from "@/components/dashboard/product-live-preview";
@@ -44,13 +49,14 @@ import {
   type SolutionInsightPostInput,
 } from "@/lib/solution-types";
 
-type Tab = "general" | "hero" | "benefits" | "products" | "faq" | "cta";
+type Tab = "general" | "hero" | "benefits" | "products" | "brainPillars" | "faq" | "cta";
 
 const tabs: Array<{ key: Tab; label: string }> = [
   { key: "general", label: "General & SEO" },
   { key: "hero", label: "Hero" },
   { key: "benefits", label: "Benefits" },
   { key: "products", label: "Products & Filters" },
+  { key: "brainPillars", label: "Data Pillars (Foto)" },
   { key: "faq", label: "FAQ" },
   { key: "cta", label: "Final CTA" },
 ];
@@ -164,15 +170,18 @@ export function SolutionPageManager({
   availablePosts = [],
   typographyPresets = [],
   mockupPresets = [],
+  initialBrainPillars = DEFAULT_THE_BRAIN_PILLARS,
 }: {
   initialPages: SolutionPageInput[];
   availablePosts?: SolutionInsightPostInput[];
   typographyPresets?: TypographyPresetItem[];
   mockupPresets?: MockupPresetItem[];
+  initialBrainPillars?: TheBrainPillarItem[];
 }) {
   const router = useRouter();
   const { editImage } = useImageEditor();
   const [pages, setPages] = useState(initialPages);
+  const [brainPillars, setBrainPillars] = useState<TheBrainPillarItem[]>(initialBrainPillars);
   const [selectedId, setSelectedId] = useState(initialPages[0]?.id ?? "");
   const [pendingSelectedId, setPendingSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("general");
@@ -235,11 +244,15 @@ export function SolutionPageManager({
   const selectedIndex = pages.findIndex((page) => page.id === selectedId);
   const page = pages[selectedIndex];
   const isTheBrain = page?.slug === "the-brain";
-  const visibleTabs = isTheBrain ? tabs.filter((tab) => tab.key !== "products") : tabs;
+  const visibleTabs = isTheBrain
+    ? tabs.filter((tab) => tab.key !== "products")
+    : tabs.filter((tab) => tab.key !== "brainPillars");
   const publicUrl = page ? `/solutions/${page.slug}` : "";
 
   useEffect(() => {
     if (isTheBrain && activeTab === "products") {
+      setActiveTab("brainPillars");
+    } else if (!isTheBrain && activeTab === "brainPillars") {
       setActiveTab("general");
     }
   }, [isTheBrain, activeTab]);
@@ -295,11 +308,18 @@ export function SolutionPageManager({
     setSaving(true);
     setNotice(null);
     const result = await saveSolutionPage(page);
-    setSaving(false);
     if (!result.success) {
+      setSaving(false);
       setNotice({ type: "error", message: result.error });
       return;
     }
+    if (isTheBrain) {
+      const brainRes = await saveTheBrainPillars(brainPillars);
+      if (brainRes.success) {
+        setBrainPillars(brainRes.pillars);
+      }
+    }
+    setSaving(false);
     setPendingSelectedId(result.id);
     setNotice({ type: "success", message: "Solution page berhasil disimpan." });
     router.refresh();
@@ -484,6 +504,155 @@ export function SolutionPageManager({
             </Panel>
           )}
 
+          {isTheBrain && activeTab === "brainPillars" && (
+            <Panel
+              title="Data Pillars — Diagram 3 Channel (ROADSIDE, MOBILE, INDOOR)"
+              description="Atur 3 foto dan teks pada diagram 'Audience & Campaign Intelligence' di halaman The Brain. Upload foto otomatis membuka Image Editor tanpa menimpa file default halaman lain."
+            >
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setBrainPillars(DEFAULT_THE_BRAIN_PILLARS.map((item) => ({ ...item })))}
+                  className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white"
+                >
+                  Reset ke Default
+                </button>
+              </div>
+              <div className="space-y-5">
+                {brainPillars.map((pillar, index) => (
+                  <div
+                    key={pillar.key}
+                    className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-4"
+                  >
+                    <div className="flex flex-col sm:flex-row gap-4">
+                      <div className="w-full sm:w-44 h-36 rounded-xl overflow-hidden border border-white/10 bg-zinc-900 shrink-0 relative">
+                        <img
+                          src={pillar.image}
+                          alt={pillar.titleEn}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="font-semibold text-white">
+                            Pillar {index + 1}: {pillar.titleEn}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-black hover:bg-white transition-colors">
+                              {uploading === `brain-${pillar.key}` ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <ImagePlus className="h-3.5 w-3.5" />
+                              )}
+                              Upload Foto
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  e.target.value = "";
+                                  if (!file) return;
+                                  uploadProductAsset(`brain-${pillar.key}`, file, (url) => {
+                                    setBrainPillars((prev) =>
+                                      prev.map((item, i) =>
+                                        i === index ? { ...item, image: url } : item
+                                      )
+                                    );
+                                  });
+                                }}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setMediaPicker({
+                                  title: `Pilih Foto ${pillar.titleEn}`,
+                                  onSelect: (url) => {
+                                    setBrainPillars((prev) =>
+                                      prev.map((item, i) =>
+                                        i === index ? { ...item, image: url } : item
+                                      )
+                                    );
+                                  },
+                                })
+                              }
+                              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-gray-200 hover:bg-white/10"
+                            >
+                              Media Library
+                            </button>
+                          </div>
+                        </div>
+                        <TextField
+                          label="URL Gambar"
+                          value={pillar.image}
+                          onChange={(value) =>
+                            setBrainPillars((prev) =>
+                              prev.map((item, i) =>
+                                i === index ? { ...item, image: value } : item
+                              )
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 pt-2 border-t border-white/10">
+                      <FieldPair
+                        label="Judul Kartu"
+                        valueEn={pillar.titleEn}
+                        valueId={pillar.titleId}
+                        onChangeEn={(value) =>
+                          setBrainPillars((prev) =>
+                            prev.map((item, i) => (i === index ? { ...item, titleEn: value } : item))
+                          )
+                        }
+                        onChangeId={(value) =>
+                          setBrainPillars((prev) =>
+                            prev.map((item, i) => (i === index ? { ...item, titleId: value } : item))
+                          )
+                        }
+                      />
+                      <FieldPair
+                        label="Subjudul"
+                        valueEn={pillar.subEn}
+                        valueId={pillar.subId}
+                        onChangeEn={(value) =>
+                          setBrainPillars((prev) =>
+                            prev.map((item, i) => (i === index ? { ...item, subEn: value } : item))
+                          )
+                        }
+                        onChangeId={(value) =>
+                          setBrainPillars((prev) =>
+                            prev.map((item, i) => (i === index ? { ...item, subId: value } : item))
+                          )
+                        }
+                      />
+                      <FieldPair
+                        label="Label Teknologi"
+                        valueEn={pillar.techEn}
+                        valueId={pillar.techId}
+                        onChangeEn={(value) =>
+                          setBrainPillars((prev) =>
+                            prev.map((item, i) => (i === index ? { ...item, techEn: value } : item))
+                          )
+                        }
+                        onChangeId={(value) =>
+                          setBrainPillars((prev) =>
+                            prev.map((item, i) => (i === index ? { ...item, techId: value } : item))
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-gray-400">
+                Klik tombol <strong>Simpan Perubahan</strong> di bagian bawah untuk menyimpan foto & teks Data Pillars ke halaman <code>/solutions/the-brain</code>.
+              </p>
+            </Panel>
+          )}
+
           {!isTheBrain && activeTab === "products" && (
             <div className="space-y-5">
               <Panel title="Product Section">
@@ -603,6 +772,7 @@ export function SolutionPageManager({
                 page={page}
                 solutionLinks={solutionLinks}
                 typographyPresets={typographyPresets}
+                brainPillars={brainPillars}
                 activeTab={activeTab}
               />
             )}

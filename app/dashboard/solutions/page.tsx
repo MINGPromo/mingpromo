@@ -3,6 +3,7 @@ import { SolutionPageManager } from "@/components/dashboard/solution-page-manage
 import type { SolutionPageInput } from "@/lib/solution-types";
 import { getTypographyPresets } from "@/lib/typography";
 import { getMockupPresets } from "@/lib/mockups";
+import { getTheBrainPillars } from "@/lib/the-brain-server";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export default async function SolutionPagesDashboard() {
     },
   });
 
-  const [posts, typographyPresets, mockupPresets, splitWordRows] = await Promise.all([
+  const [posts, typographyPresets, mockupPresets, brainPillars, splitWordRows] = await Promise.all([
     prisma.post.findMany({
       where: { published: true },
       orderBy: { createdAt: "desc" },
@@ -40,6 +41,7 @@ export default async function SolutionPagesDashboard() {
     }),
     getTypographyPresets(),
     getMockupPresets(true),
+    getTheBrainPillars(),
     prisma.$queryRaw<Array<{ id: string; titleSplitWords: number | null }>>`
       SELECT "id", "titleSplitWords" FROM "SolutionProduct"
     `,
@@ -59,6 +61,7 @@ export default async function SolutionPagesDashboard() {
       availablePosts={JSON.parse(JSON.stringify(posts))}
       typographyPresets={typographyPresets}
       mockupPresets={mockupPresets}
+      initialBrainPillars={brainPillars}
     />
   );
 }

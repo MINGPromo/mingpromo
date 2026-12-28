@@ -9,12 +9,14 @@ import { PreviewLanguageProvider } from "@/components/public/LanguageContext";
 import { SolutionPageView } from "@/components/public/solutions/SolutionPageView";
 import type { SolutionNavLink, SolutionPageInput } from "@/lib/solution-types";
 import type { TypographyPresetItem } from "@/lib/typography-defaults";
+import type { TheBrainPillarItem } from "@/lib/the-brain-config";
 
 interface SolutionPageLivePreviewProps {
   page: SolutionPageInput;
   solutionLinks: SolutionNavLink[];
   typographyPresets?: TypographyPresetItem[];
-  activeTab: "general" | "hero" | "benefits" | "products" | "faq" | "cta";
+  brainPillars?: TheBrainPillarItem[];
+  activeTab: "general" | "hero" | "benefits" | "products" | "brainPillars" | "faq" | "cta";
 }
 
 const TAB_SECTION_TARGET: Record<
@@ -25,6 +27,7 @@ const TAB_SECTION_TARGET: Record<
   hero: { selector: ".solution-hero", label: "Hero Section" },
   benefits: { selector: ".solution-benefits, .brain-architecture", label: "Benefits / Architecture" },
   products: { selector: "#products", label: "Products & Filters" },
+  brainPillars: { selector: ".brain-ecosystem-section", label: "Data Pillars (The Brain)" },
   faq: { selector: "#faq", label: "FAQ Section" },
   cta: { selector: "#contact", label: "Final CTA" },
 };
@@ -33,6 +36,7 @@ export function SolutionPageLivePreview({
   page,
   solutionLinks,
   typographyPresets = [],
+  brainPillars,
   activeTab,
 }: SolutionPageLivePreviewProps) {
   const [locale, setLocale] = useState<"en" | "id">("en");
@@ -167,6 +171,7 @@ export function SolutionPageLivePreview({
               page={page}
               solutionLinks={solutionLinks}
               typographyPresets={typographyPresets}
+              brainPillars={brainPillars}
               preview={!page.published}
             />
           </PreviewLanguageProvider>

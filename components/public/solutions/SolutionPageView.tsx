@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { TheBrainSections } from "@/components/public/solutions/TheBrainSections";
+import type { TheBrainPillarItem } from "@/lib/the-brain-config";
 import { useLanguage } from "@/components/public/LanguageContext";
 import { SolutionProductDetailView } from "@/components/public/solutions/SolutionProductDetailView";
 import {
@@ -31,12 +32,14 @@ export function SolutionPageView({
   initialProductSlug = null,
   preview = false,
   typographyPresets = [],
+  brainPillars,
 }: {
   page: SolutionPageInput;
   solutionLinks: SolutionNavLink[];
   initialProductSlug?: string | null;
   preview?: boolean;
   typographyPresets?: TypographyPresetItem[];
+  brainPillars?: TheBrainPillarItem[];
 }) {
   const router = useRouter();
   const { t, localizePath } = useLanguage();
@@ -191,7 +194,7 @@ export function SolutionPageView({
           </section>
 
           {page.slug === "the-brain" ? (
-            <TheBrainSections />
+            <TheBrainSections pillars={brainPillars} />
           ) : (
             <>
           {/* SECTION 3: WHY CHOOSE / BENEFITS (Figma: Pitch Black background, Single White 5-Column Card) */}
