@@ -18,6 +18,7 @@ import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
+import { getLogoMarqueeSpeed } from "@/lib/logo-marquee-server";
 import { parseQuizResultsConfig } from "@/lib/quiz-results-defaults";
 import type { SolutionNavLink, FaqCategoryInput } from "@/lib/solution-types";
 import type { LandingSectionHeaderData } from "@/lib/landing-section-defaults";
@@ -191,9 +192,10 @@ export default async function PublicHomePage() {
     }
 
     const headerMap = new Map(sectionHeaders.map((h) => [h.id, h]));
-    const [typographyPresets, quizResultsSetting] = await Promise.all([
+    const [typographyPresets, quizResultsSetting, marqueeSpeed] = await Promise.all([
         getTypographyPresets(),
         prisma.setting.findUnique({ where: { key: "quiz_results_config" } }).catch(() => null),
+        getLogoMarqueeSpeed(),
     ]);
     const quizResults = parseQuizResultsConfig(quizResultsSetting?.value);
     const faqItems = globalFaqs.flatMap((category) =>
@@ -243,6 +245,7 @@ export default async function PublicHomePage() {
                     testimonials={testimonials}
                     header={headerMap.get("testimonials")}
                     typographyPresets={typographyPresets}
+                    marqueeSpeedPxPerSec={marqueeSpeed.landingSpeedPxPerSec}
                     embedded
                 />
                 <ContactCtaSection data={contactCta} embedded />

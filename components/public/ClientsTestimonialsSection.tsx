@@ -2,6 +2,10 @@
 
 import React, { useRef } from "react";
 import { useLanguage } from "./LanguageContext";
+import {
+    DEFAULT_LOGO_MARQUEE_SPEED,
+    computeMarqueeDurationSec,
+} from "@/lib/logo-marquee-config";
 import type { LandingSectionHeaderData } from "@/lib/landing-section-defaults";
 import { resolveTypographyStyle, type TypographyPresetItem } from "@/lib/typography-defaults";
 
@@ -113,12 +117,14 @@ export function ClientsTestimonialsSection({
     testimonials,
     header,
     typographyPresets = [],
+    marqueeSpeedPxPerSec = DEFAULT_LOGO_MARQUEE_SPEED.landingSpeedPxPerSec,
     embedded = false,
 }: {
     clients?: DbClientItem[];
     testimonials?: DbTestimonialItem[];
     header?: LandingSectionHeaderData;
     typographyPresets?: TypographyPresetItem[];
+    marqueeSpeedPxPerSec?: number;
     embedded?: boolean;
 } = {}) {
     const { t } = useLanguage();
@@ -154,7 +160,9 @@ export function ClientsTestimonialsSection({
             <div className="brand-marquee-container" aria-label="Partner brands marquee">
                 <div
                     className="brand-marquee-track"
-                    style={{ animationDuration: `${Math.max(45, logos.length * 2 * 3.5)}s` }}
+                    style={{
+                        animationDuration: `${computeMarqueeDurationSec(logos.length * 2, 185, marqueeSpeedPxPerSec, 10)}s`,
+                    }}
                 >
                     {/* Set 1 */}
                     <div className="brand-marquee-group" aria-hidden="true">

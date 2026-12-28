@@ -4,6 +4,7 @@ import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
+import { getLogoMarqueeSpeed } from "@/lib/logo-marquee-server";
 import { getOurClientPageConfig } from "@/app/actions/our-client";
 import { getContactPageConfig } from "@/app/actions/contact";
 import { OurClientView } from "@/components/public/OurClientView";
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OurClientPage() {
-  const [config, clients, testimonials, rawCaseStudies, contactConfig, solutionLinks, typographyPresets] =
+  const [config, clients, testimonials, rawCaseStudies, contactConfig, solutionLinks, typographyPresets, marqueeSpeed] =
     await Promise.all([
       getOurClientPageConfig(),
       prisma.client.findMany({
@@ -68,6 +69,7 @@ export default async function OurClientPage() {
       getContactPageConfig(),
       getPublishedSolutionLinks(),
       getTypographyPresets(),
+      getLogoMarqueeSpeed(),
     ]);
 
   const caseStudies = rawCaseStudies.map((cs) => ({
@@ -106,6 +108,7 @@ export default async function OurClientPage() {
         contactConfig={contactConfig}
         solutionLinks={solutionLinks}
         typographyPresets={typographyPresets}
+        marqueeSpeedPxPerSec={marqueeSpeed.ourClientSpeedPxPerSec}
       />
     </>
   );

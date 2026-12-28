@@ -2,8 +2,16 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Pencil, Trash2, X, Save, Image as ImageIcon, FolderOpen, MessageSquareQuote } from "lucide-react";
+import { Plus, Pencil, Trash2, X, Save, Image as ImageIcon, FolderOpen, MessageSquareQuote, Gauge, Check } from "lucide-react";
 import { createClient, updateClient, deleteClient } from "@/app/actions/clients";
+import { saveLogoMarqueeSpeed } from "@/app/actions/logo-marquee";
+import {
+    DEFAULT_LOGO_MARQUEE_SPEED,
+    MARQUEE_SPEED_MAX,
+    MARQUEE_SPEED_MIN,
+    computeMarqueeDurationSec,
+    type LogoMarqueeSpeedConfig,
+} from "@/lib/logo-marquee-config";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import Image from "next/image";
 
@@ -18,11 +26,20 @@ interface Client {
     _count?: { testimonials: number };
 }
 
-export function ClientManager({ initialClients }: { initialClients: Client[] }) {
+export function ClientManager({
+    initialClients,
+    initialMarqueeSpeed = DEFAULT_LOGO_MARQUEE_SPEED,
+}: {
+    initialClients: Client[];
+    initialMarqueeSpeed?: LogoMarqueeSpeedConfig;
+}) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<Client | null>(null);
     const [loading, setLoading] = useState(false);
+    const [marqueeSpeed, setMarqueeSpeed] = useState<LogoMarqueeSpeedConfig>(initialMarqueeSpeed);
+    const [savingSpeed, setSavingSpeed] = useState(false);
+    const [speedNotice, setSpeedNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
     const [formData, setFormData] = useState({
         name: "",
@@ -91,9 +108,33 @@ export function ClientManager({ initialClients }: { initialClients: Client[] }) 
         }
     };
 
+    const handleSaveSpeed = async () => {
+        setSavingSpeed(true);
+        setSpeedNotice(null);
+        try {
+            const res = await saveLogoMarqueeSpeed(marqueeSpeed);
+            if (res.success) {
+                setMarqueeSpeed(res.config);
+                setSpeedNotice({ type: "ok", text: "Kecepatan marquee logo berhasil disimpan." });
+            }
+        } catch (err) {
+            setSpeedNotice({
+                type: "err",
+                text: err instanceof Error ? err.message : "Gagal menyimpan kecepatan marquee.",
+            });
+        } finally {
+            setSavingSpeed(false);
+        }
+    };
+
+    const activeLandingCount = initialClients.filter((c) => c.isActive !== false && c.showOnLanding !== false).length || initialClients.length || 8;
+    const landingDurationPreview = computeMarqueeDurationSec(activeLandingCount * 2, 185, marqueeSpeed.landingSpeedPxPerSec);
+    const ourClientRowCount = Math.max(1, Math.ceil((initialClients.filter((c) => c.isActive !== false).length || 8) / 2));
+    const ourClientDurationPreview = computeMarqueeDurationSec(ourClientRowCount, 210, marqueeSpeed.ourClientSpeedPxPerSec);
+
     return (
         <div>
-            <div className="flex justify-between items-center mb-8">
+            <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-3xl font-bold text-white mb-2">Client Master Data</h1>
                     <p className="text-gray-400">Kelola partner & logo client untuk marquee Landing Page serta relasi Testimonial.</p>
@@ -105,6 +146,183 @@ export function ClientManager({ initialClients }: { initialClients: Client[] }) 
                     <Plus className="w-5 h-5" />
                     Add Client
                 </button>
+            </div>
+
+            {/* Marquee Speed Setting Card */}
+            <div className="mb-8 rounded-2xl border border-white/10 bg-zinc-900/80 p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 className="text-base font-semibold text-white flex items-center gap-2">
+                            <Gauge className="w-4 h-4 text-brand" />
+                            Pengaturan Kecepatan Logo Berjalan (Marquee)
+                        </h2>
+                        <p className="text-xs text-gray-400 mt-0.5">
+                            Geser ke kanan untuk mempercepat, ke kiri untuk memperlambat. Kecepatan dihitung per pixel/detik agar konsisten berapa pun jumlah logonya.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleSaveSpeed}
+                        disabled={savingSpeed}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand hover:bg-white text-black text-xs font-bold transition-colors disabled:opacity-50 self-start sm:self-auto"
+                    >
+                        <Save className="w-3.5 h-3.5" />
+                        {savingSpeed ? "Menyimpan..." : "Simpan Kecepatan"}
+                    </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-2.5">
+                        <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-white">Landing Page</span>
+                            <span className="font-mono text-brand font-semibold">
+                                {marqueeSpeed.landingSpeedPxPerSec} px/detik{" "}
+                                <span className="text-gray-500 font-normal">(~{landingDurationPreview}s / putaran)</span>
+                            </span>
+                        </div>
+                        <input
+                            type="range"
+                            min={MARQUEE_SPEED_MIN}
+                            max={MARQUEE_SPEED_MAX}
+                            step={5}
+                            value={marqueeSpeed.landingSpeedPxPerSec}
+                            onChange={(e) =>
+                                setMarqueeSpeed((prev) => ({
+                                    ...prev,
+                                    landingSpeedPxPerSec: Number(e.target.value),
+                                }))
+                            }
+                            className="w-full accent-teal-400 cursor-pointer"
+                        />
+                        <div className="flex items-center justify-between text-[11px] text-gray-500">
+                            <span>Lambat ({MARQUEE_SPEED_MIN})</span>
+                            <div className="flex gap-1.5">
+                                {[
+                                    { label: "Santai", val: 65 },
+                                    { label: "Normal", val: 110 },
+                                    { label: "Cepat", val: 170 },
+                                    { label: "Kencang", val: 240 },
+                                ].map((preset) => (
+                                    <button
+                                        key={preset.label}
+                                        type="button"
+                                        onClick={() =>
+                                            setMarqueeSpeed((prev) => ({ ...prev, landingSpeedPxPerSec: preset.val }))
+                                        }
+                                        className={`px-2 py-0.5 rounded border transition-colors ${
+                                            marqueeSpeed.landingSpeedPxPerSec === preset.val
+                                                ? "border-teal-400 bg-teal-500/20 text-teal-200"
+                                                : "border-white/10 text-gray-400 hover:text-white"
+                                        }`}
+                                    >
+                                        {preset.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <span>Cepat ({MARQUEE_SPEED_MAX})</span>
+                        </div>
+                    </div>
+
+                    <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-2.5">
+                        <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-white">Halaman Our Client</span>
+                            <span className="font-mono text-brand font-semibold">
+                                {marqueeSpeed.ourClientSpeedPxPerSec} px/detik{" "}
+                                <span className="text-gray-500 font-normal">(~{ourClientDurationPreview}s / putaran)</span>
+                            </span>
+                        </div>
+                        <input
+                            type="range"
+                            min={MARQUEE_SPEED_MIN}
+                            max={MARQUEE_SPEED_MAX}
+                            step={5}
+                            value={marqueeSpeed.ourClientSpeedPxPerSec}
+                            onChange={(e) =>
+                                setMarqueeSpeed((prev) => ({
+                                    ...prev,
+                                    ourClientSpeedPxPerSec: Number(e.target.value),
+                                }))
+                            }
+                            className="w-full accent-teal-400 cursor-pointer"
+                        />
+                        <div className="flex items-center justify-between text-[11px] text-gray-500">
+                            <span>Lambat ({MARQUEE_SPEED_MIN})</span>
+                            <div className="flex gap-1.5">
+                                {[
+                                    { label: "Santai", val: 60 },
+                                    { label: "Normal", val: 95 },
+                                    { label: "Cepat", val: 150 },
+                                    { label: "Kencang", val: 220 },
+                                ].map((preset) => (
+                                    <button
+                                        key={preset.label}
+                                        type="button"
+                                        onClick={() =>
+                                            setMarqueeSpeed((prev) => ({ ...prev, ourClientSpeedPxPerSec: preset.val }))
+                                        }
+                                        className={`px-2 py-0.5 rounded border transition-colors ${
+                                            marqueeSpeed.ourClientSpeedPxPerSec === preset.val
+                                                ? "border-teal-400 bg-teal-500/20 text-teal-200"
+                                                : "border-white/10 text-gray-400 hover:text-white"
+                                        }`}
+                                    >
+                                        {preset.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <span>Cepat ({MARQUEE_SPEED_MAX})</span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Live preview strip */}
+                {initialClients.length > 0 && (
+                    <div className="rounded-xl border border-white/10 bg-black overflow-hidden py-3">
+                        <div className="px-3 pb-2 text-[10px] uppercase tracking-wider text-gray-500">
+                            Live Preview (Landing Page: {marqueeSpeed.landingSpeedPxPerSec} px/detik)
+                        </div>
+                        <div className="overflow-hidden relative">
+                            <div
+                                className="flex w-max items-center"
+                                style={{
+                                    animation: `brandMarqueeInfinite ${computeMarqueeDurationSec(initialClients.length, 150, marqueeSpeed.landingSpeedPxPerSec, 6)}s linear infinite`,
+                                }}
+                            >
+                                {[0, 1].map((dup) => (
+                                    <div key={dup} className="flex items-center gap-10 pr-10 shrink-0">
+                                        {initialClients.map((client) => (
+                                            <img
+                                                key={`${dup}-${client.id}`}
+                                                src={client.logoUrl}
+                                                alt={client.name}
+                                                className="h-6 w-auto max-w-[110px] object-contain opacity-80 brightness-0 invert"
+                                            />
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <style jsx>{`
+                            @keyframes brandMarqueeInfinite {
+                                0% { transform: translateX(0); }
+                                100% { transform: translateX(-50%); }
+                            }
+                        `}</style>
+                    </div>
+                )}
+
+                {speedNotice && (
+                    <div
+                        className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs border ${
+                            speedNotice.type === "ok"
+                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                                : "bg-red-500/10 border-red-500/30 text-red-300"
+                        }`}
+                    >
+                        {speedNotice.type === "ok" && <Check className="w-3.5 h-3.5" />}
+                        {speedNotice.text}
+                    </div>
+                )}
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">

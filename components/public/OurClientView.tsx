@@ -9,6 +9,10 @@ import "@/styles/pages/contact-page.css";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { useLanguage } from "@/components/public/LanguageContext";
+import {
+  DEFAULT_LOGO_MARQUEE_SPEED,
+  computeMarqueeDurationSec,
+} from "@/lib/logo-marquee-config";
 import { submitContactInquiry } from "@/app/actions/contact";
 import {
   parseContactSteps,
@@ -58,6 +62,7 @@ export function OurClientView({
   contactConfig,
   solutionLinks,
   typographyPresets = [],
+  marqueeSpeedPxPerSec = DEFAULT_LOGO_MARQUEE_SPEED.ourClientSpeedPxPerSec,
 }: {
   config: OurClientPageConfigInput;
   clients: OurClientLogoItem[];
@@ -66,6 +71,7 @@ export function OurClientView({
   contactConfig: ContactPageConfigInput;
   solutionLinks: SolutionNavLink[];
   typographyPresets?: TypographyPresetItem[];
+  marqueeSpeedPxPerSec?: number;
 }) {
   const { t, localizePath } = useLanguage();
   const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
@@ -216,7 +222,12 @@ export function OurClientView({
                     <div
                       className="oc-logos-marquee-track"
                       style={{
-                        animationDuration: `${Math.max(45, row.items.length * 4.5) + (row.reverse ? 6 : 0)}s`,
+                        animationDuration: `${computeMarqueeDurationSec(
+                          row.items.length,
+                          210,
+                          row.reverse ? marqueeSpeedPxPerSec * 0.88 : marqueeSpeedPxPerSec,
+                          8
+                        )}s`,
                       }}
                     >
                       {[0, 1].map((dupIndex) => (
