@@ -1,6 +1,6 @@
 # Rencana Implementasi: Image Editor saat Upload Foto (CMS)
 
-Status: **Draft / Ditunda**
+Status: **Selesai Diimplementasikan**
 
 Rencana fitur editor foto langsung di CMS (ala Facebook / TikTok) sehingga admin dapat mengedit gambar sebelum tersimpan ke server.
 

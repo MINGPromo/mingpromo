@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { saveAboutPageData } from "@/app/actions/about";
 import { uploadImage } from "@/app/actions/upload";
+import { useImageEditor } from "@/components/dashboard/image-editor-provider";
 import { CollapsibleSection } from "@/components/dashboard/collapsible-section";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import { AboutPageView } from "@/components/public/AboutPageView";
@@ -95,6 +96,7 @@ export function AboutManager({
   initialJobs: AboutJobOpeningInput[];
 }) {
   const router = useRouter();
+  const { editImage } = useImageEditor();
   const [config, setConfig] = useState<AboutPageConfigInput>(initialConfig);
   const [milestones, setMilestones] = useState<AboutMilestoneInput[]>(initialMilestones);
   const [jobs, setJobs] = useState<AboutJobOpeningInput[]>(initialJobs);
@@ -115,11 +117,16 @@ export function AboutManager({
 
   const handleUpload = async (target: string, file?: File | null) => {
     if (!file) return;
+    const edited = await editImage(file);
+    if (!edited) return;
     setUploadingKey(target);
     setStatus(null);
     try {
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", edited.file);
+      if (edited.customName) {
+        formData.append("customName", edited.customName);
+      }
       const url = await uploadImage(formData);
       if (target === "heroImage") setField("heroImage", url);
       else if (target === "whoImage") setField("whoImage", url);

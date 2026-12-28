@@ -49,6 +49,7 @@ import {
     type LandingSectionHeaderData,
 } from "@/lib/landing-section-defaults";
 import { uploadImage } from "@/app/actions/upload";
+import { useImageEditor } from "@/components/dashboard/image-editor-provider";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import { CollapsibleSection, SectionBulkControls } from "@/components/dashboard/collapsible-section";
 import { FontPresetSelect } from "@/components/dashboard/font-preset-select";
@@ -138,6 +139,7 @@ export function LandingEditor({
     solutions = [],
     typographyPresets = [],
 }: LandingEditorProps) {
+    const { editImage } = useImageEditor();
     const [mediaPickerTarget, setMediaPickerTarget] = useState<{ type: "hero" } | { type: "layer"; index: number } | { type: "milestone"; index: number } | null>(null);
     const [livePreviewOpen, setLivePreviewOpen] = useState(true);
     const [previewLocale, setPreviewLocale] = useState<"en" | "id">("en");
@@ -386,9 +388,14 @@ export function LandingEditor({
 
     const handleLayerImageUpload = async (index: number, file: File) => {
         if (!file) return;
+        const edited = await editImage(file);
+        if (!edited) return;
         setUploadingIndex(index);
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", edited.file);
+        if (edited.customName) {
+            formData.append("customName", edited.customName);
+        }
 
         try {
             const url = await uploadImage(formData);
@@ -402,10 +409,12 @@ export function LandingEditor({
 
     const handleHeroImageUpload = async (file: File) => {
         if (!file) return;
+        const edited = await editImage(file, { defaultCustomName: "landing-hero-visual" });
+        if (!edited) return;
         setUploadingHeroImage(true);
         const formData = new FormData();
-        formData.append("file", file);
-        formData.append("customName", "landing-hero-visual");
+        formData.append("file", edited.file);
+        formData.append("customName", edited.customName || "landing-hero-visual");
 
         try {
             const url = await uploadImage(formData);

@@ -22,6 +22,7 @@ import {
   updateMockupPreset,
 } from "@/app/actions/mockups";
 import { uploadImage } from "@/app/actions/upload";
+import { useImageEditor } from "@/components/dashboard/image-editor-provider";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import {
   buildCurvedScreenSvgPath,
@@ -56,6 +57,7 @@ export function MockupPresetManager({
 }: {
   initialPresets: MockupPresetItem[];
 }) {
+  const { editImage } = useImageEditor();
   const [presets, setPresets] = useState<MockupPresetItem[]>(initialPresets);
   const [selectedId, setSelectedId] = useState<string>(initialPresets[0]?.id ?? "");
   const [saving, setSaving] = useState(false);
@@ -239,10 +241,15 @@ export function MockupPresetManager({
   };
 
   const handleUploadBg = async (file: File) => {
+    const edited = await editImage(file);
+    if (!edited) return;
     setUploading(true);
     try {
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", edited.file);
+      if (edited.customName) {
+        formData.append("customName", edited.customName);
+      }
       const url = await uploadImage(formData);
       if (url) {
         updateActive({ backgroundImageUrl: url });

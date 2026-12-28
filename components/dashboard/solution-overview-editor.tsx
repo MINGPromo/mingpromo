@@ -16,6 +16,7 @@ import {
 import "@/styles/pages/solution-page.css";
 import { saveSolutionOverview, type SolutionOverviewInput } from "@/app/actions/solution-overview";
 import { uploadImage } from "@/app/actions/upload";
+import { useImageEditor } from "@/components/dashboard/image-editor-provider";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import { CollapsibleSection, SectionBulkControls } from "@/components/dashboard/collapsible-section";
 import { SolutionOverviewView } from "@/components/public/solutions/SolutionOverviewView";
@@ -144,6 +145,7 @@ export function SolutionOverviewEditor({
   typographyPresets?: TypographyPresetItem[];
 }) {
   const router = useRouter();
+  const { editImage } = useImageEditor();
   const [data, setData] = useState(initial);
   const [layerCards, setLayerCards] = useState<OverviewCard[]>(cards);
   const [saving, setSaving] = useState(false);
@@ -179,12 +181,14 @@ export function SolutionOverviewEditor({
   }, [activeSection?.selector]);
 
   const uploadHero = async (file: File) => {
+    const edited = await editImage(file, { defaultCustomName: "solution-overview-hero" });
+    if (!edited) return;
     setUploading(true);
     setNotice(null);
     try {
       const form = new FormData();
-      form.append("file", file);
-      form.append("customName", "solution-overview-hero");
+      form.append("file", edited.file);
+      form.append("customName", edited.customName || "solution-overview-hero");
       setData({ ...data, heroImage: await uploadImage(form) });
     } catch (error) {
       setNotice({
@@ -197,12 +201,15 @@ export function SolutionOverviewEditor({
   };
 
   const uploadCardImage = async (index: number, file: File) => {
+    const defaultName = `solution-card-${layerCards[index]?.slug || index + 1}`;
+    const edited = await editImage(file, { defaultCustomName: defaultName });
+    if (!edited) return;
     setUploadingCardIndex(index);
     setNotice(null);
     try {
       const form = new FormData();
-      form.append("file", file);
-      form.append("customName", `solution-card-${layerCards[index]?.slug || index + 1}`);
+      form.append("file", edited.file);
+      form.append("customName", edited.customName || defaultName);
       const url = await uploadImage(form);
       setLayerCards((prev) =>
         prev.map((c, i) => (i === index ? { ...c, heroImage: url } : c))

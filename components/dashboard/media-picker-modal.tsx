@@ -5,6 +5,7 @@ import Image from "next/image";
 import { X, Upload, Check, Search, Loader2, Image as ImageIcon } from "lucide-react";
 import { getMediaFiles, uploadImage, type MediaFile } from "@/app/actions/upload";
 import { UploadModal } from "@/components/dashboard/upload-modal";
+import { useImageEditor } from "@/components/dashboard/image-editor-provider";
 
 interface MediaPickerModalProps {
     isOpen: boolean;
@@ -19,6 +20,7 @@ export function MediaPickerModal({
     onSelect,
     title = "Select Media",
 }: MediaPickerModalProps) {
+    const { editImage } = useImageEditor();
     const [files, setFiles] = useState<MediaFile[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
@@ -48,14 +50,27 @@ export function MediaPickerModal({
         }
     };
 
-    const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const fileList = e.target.files;
         if (!fileList || fileList.length === 0) return;
 
-        setPendingFile(fileList[0]);
-        setIsUploadModalOpen(true);
-
+        const selected = fileList[0];
         if (fileInputRef.current) fileInputRef.current.value = "";
+
+        const edited = await editImage(selected);
+        if (!edited) return;
+
+        if (edited.customName) {
+            try {
+                await handleConfirmUpload(edited.file, edited.customName);
+            } catch (err) {
+                console.error("Failed to upload edited image", err);
+            }
+            return;
+        }
+
+        setPendingFile(edited.file);
+        setIsUploadModalOpen(true);
     };
 
     const handleConfirmUpload = async (file: File, customName: string) => {

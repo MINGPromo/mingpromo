@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { uploadImage, deleteMediaFile, type MediaFile } from "@/app/actions/upload";
 import { UploadModal } from "@/components/dashboard/upload-modal";
+import { useImageEditor } from "@/components/dashboard/image-editor-provider";
 
 function formatBytes(bytes: number, decimals = 1) {
     if (bytes === 0) return "0 B";
@@ -45,6 +46,7 @@ function getDisplayFileName(rawName: string) {
 }
 
 export function MediaManager({ initialFiles }: { initialFiles: MediaFile[] }) {
+    const { editImage } = useImageEditor();
     const [files, setFiles] = useState<MediaFile[]>(initialFiles);
     const [searchQuery, setSearchQuery] = useState("");
     const [uploadError, setUploadError] = useState<string | null>(null);
@@ -64,18 +66,31 @@ export function MediaManager({ initialFiles }: { initialFiles: MediaFile[] }) {
 
     const totalSize = files.reduce((acc, f) => acc + f.size, 0);
 
-    const handleFileSelected = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const fileList = event.target.files;
         if (!fileList || fileList.length === 0) return;
 
-        // Open modal for naming
-        setPendingFile(fileList[0]);
-        setIsUploadModalOpen(true);
-        setUploadError(null);
-
+        const selected = fileList[0];
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
         }
+
+        setUploadError(null);
+        const edited = await editImage(selected);
+        if (!edited) return;
+
+        if (edited.customName) {
+            try {
+                await handleConfirmUpload(edited.file, edited.customName);
+            } catch (err) {
+                setUploadError(err instanceof Error ? err.message : "Gagal mengupload file");
+            }
+            return;
+        }
+
+        // Open modal for naming (SVG/GIF or skipped editor)
+        setPendingFile(edited.file);
+        setIsUploadModalOpen(true);
     };
 
     const handleConfirmUpload = async (file: File, customName: string) => {

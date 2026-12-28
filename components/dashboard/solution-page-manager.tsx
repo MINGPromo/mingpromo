@@ -23,6 +23,7 @@ import {
   saveSolutionPage,
 } from "@/app/actions/solutions";
 import { uploadImage } from "@/app/actions/upload";
+import { useImageEditor } from "@/components/dashboard/image-editor-provider";
 import { ProductLivePreview } from "@/components/dashboard/product-live-preview";
 import { SolutionPageLivePreview } from "@/components/dashboard/solution-page-live-preview";
 import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
@@ -170,6 +171,7 @@ export function SolutionPageManager({
   mockupPresets?: MockupPresetItem[];
 }) {
   const router = useRouter();
+  const { editImage } = useImageEditor();
   const [pages, setPages] = useState(initialPages);
   const [selectedId, setSelectedId] = useState(initialPages[0]?.id ?? "");
   const [pendingSelectedId, setPendingSelectedId] = useState<string | null>(null);
@@ -252,12 +254,15 @@ export function SolutionPageManager({
   };
 
   const uploadToField = async (key: "heroImage" | "introImage", file: File) => {
+    const defaultName = `${page.slug}-${key}`;
+    const edited = await editImage(file, { defaultCustomName: defaultName });
+    if (!edited) return;
     setUploading(key);
     setNotice(null);
     try {
       const formData = new FormData();
-      formData.append("file", file);
-      formData.append("customName", `${page.slug}-${key}`);
+      formData.append("file", edited.file);
+      formData.append("customName", edited.customName || defaultName);
       const url = await uploadImage(formData);
       setField(key, url);
     } catch (error) {
@@ -268,12 +273,15 @@ export function SolutionPageManager({
   };
 
   const uploadProductAsset = async (uploadKey: string, file: File, applyUrl: (url: string) => void) => {
+    const defaultName = `${page.slug}-${uploadKey}`;
+    const edited = await editImage(file, { defaultCustomName: defaultName });
+    if (!edited) return;
     setUploading(uploadKey);
     setNotice(null);
     try {
       const formData = new FormData();
-      formData.append("file", file);
-      formData.append("customName", `${page.slug}-${uploadKey}`);
+      formData.append("file", edited.file);
+      formData.append("customName", edited.customName || defaultName);
       applyUrl(await uploadImage(formData));
     } catch (error) {
       setNotice({ type: "error", message: error instanceof Error ? error.message : "Upload gagal." });
