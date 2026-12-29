@@ -90,10 +90,21 @@ export function InsightOverviewView({
         <section
           className="insight-hero"
           data-nav-theme="dark"
-          style={{
-            backgroundImage: `url(${overview.heroImage || "/assets/media/eco-the-roadside.webp"})`,
-          }}
         >
+          <Image
+            src={overview.heroImage || "/assets/media/eco-the-roadside.webp"}
+            alt={
+              sectionMode === "news"
+                ? t("MING Promotion News & Articles", "Berita & Artikel MING Promotion")
+                : sectionMode === "case-study"
+                ? t("MING Promotion Case Studies", "Studi Kasus MING Promotion")
+                : t(overview.heroTitleEn || "MING Promotion Insights", overview.heroTitleId || "Wawasan MING Promotion")
+            }
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "center", zIndex: 0, pointerEvents: "none" }}
+          />
           <div className="insight-hero-overlay" aria-hidden="true" />
           <div className="insight-hero-inner">
             <div className="insight-hero-ribbon">

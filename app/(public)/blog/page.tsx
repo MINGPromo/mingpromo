@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getRequestLocale } from "@/lib/locale-server";
+import { localizeHref } from "@/lib/locale-path";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getInsightIndexData } from "@/lib/insight-data";
 import { InsightOverviewView } from "@/components/public/InsightOverviewView";
@@ -31,21 +32,21 @@ export default async function BlogIndexPage({
 }: {
   searchParams: Promise<{ solution?: string }>;
 }) {
-  const [{ solution }, data] = await Promise.all([searchParams, getInsightIndexData()]);
+  const [{ solution }, data, locale] = await Promise.all([searchParams, getInsightIndexData(), getRequestLocale()]);
 
   return (
     <>
       <JsonLd
         data={[
           buildCollectionPageSchema({
-            name: "News | MING Media Promotion",
-            description: data.overview.seoDescriptionEn,
-            url: "/blog",
+            name: locale === "id" ? "Berita & Artikel | MING Media Promotion" : "News | MING Media Promotion",
+            description: (locale === "id" ? data.overview.seoDescriptionId?.trim() : data.overview.seoDescriptionEn?.trim()) || data.overview.seoDescriptionEn,
+            url: localizeHref("/blog", locale),
           }),
           buildBreadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Insight", url: "/insight" },
-            { name: "News", url: "/blog" },
+            { name: locale === "id" ? "Beranda" : "Home", url: localizeHref("/", locale) },
+            { name: locale === "id" ? "Wawasan" : "Insight", url: localizeHref("/insight", locale) },
+            { name: locale === "id" ? "Berita" : "News", url: localizeHref("/blog", locale) },
           ]),
         ]}
       />

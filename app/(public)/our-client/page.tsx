@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { localizeHref } from "@/lib/locale-path";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { getLogoMarqueeSpeed } from "@/lib/logo-marquee-server";
@@ -29,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OurClientPage() {
-  const [config, clients, testimonials, rawCaseStudies, contactConfig, solutionLinks, typographyPresets, marqueeSpeed] =
+  const [config, clients, testimonials, rawCaseStudies, contactConfig, solutionLinks, typographyPresets, marqueeSpeed, locale] =
     await Promise.all([
       getOurClientPageConfig(),
       prisma.client.findMany({
@@ -70,6 +71,7 @@ export default async function OurClientPage() {
       getPublishedSolutionLinks(),
       getTypographyPresets(),
       getLogoMarqueeSpeed(),
+      getRequestLocale(),
     ]);
 
   const caseStudies = rawCaseStudies.map((cs) => ({
@@ -90,13 +92,13 @@ export default async function OurClientPage() {
       <JsonLd
         data={[
           buildCollectionPageSchema({
-            name: config.seoTitleEn,
-            description: config.seoDescriptionEn,
-            url: "/our-client",
+            name: (locale === "id" ? config.seoTitleId?.trim() : config.seoTitleEn?.trim()) || config.seoTitleEn,
+            description: (locale === "id" ? config.seoDescriptionId?.trim() : config.seoDescriptionEn?.trim()) || config.seoDescriptionEn,
+            url: localizeHref("/our-client", locale),
           }),
           buildBreadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Our Client", url: "/our-client" },
+            { name: locale === "id" ? "Beranda" : "Home", url: localizeHref("/", locale) },
+            { name: locale === "id" ? "Klien Kami" : "Our Client", url: localizeHref("/our-client", locale) },
           ]),
         ]}
       />

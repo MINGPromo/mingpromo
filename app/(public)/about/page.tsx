@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getAboutPageData } from "@/app/actions/about";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { localizeHref } from "@/lib/locale-path";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { AboutPageView } from "@/components/public/AboutPageView";
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [{ config, milestones, jobs }, solutionLinks, settings, typographyPresets, rawFaqs] =
+  const [{ config, milestones, jobs }, solutionLinks, settings, typographyPresets, rawFaqs, locale] =
     await Promise.all([
       getAboutPageData(),
       getPublishedSolutionLinks(),
@@ -42,6 +43,7 @@ export default async function AboutPage() {
         orderBy: { order: "asc" },
         include: { items: { where: { isActive: true }, orderBy: { order: "asc" } } },
       }),
+      getRequestLocale(),
     ]);
 
   const setting = Object.fromEntries(settings.map((item) => [item.key, item.value.trim()]));
@@ -52,13 +54,13 @@ export default async function AboutPage() {
       <JsonLd
         data={[
           buildCollectionPageSchema({
-            name: config.seoTitleEn,
-            description: config.seoDescriptionEn,
-            url: "/about",
+            name: (locale === "id" ? config.seoTitleId?.trim() : config.seoTitleEn?.trim()) || config.seoTitleEn,
+            description: (locale === "id" ? config.seoDescriptionId?.trim() : config.seoDescriptionEn?.trim()) || config.seoDescriptionEn,
+            url: localizeHref("/about", locale),
           }),
           buildBreadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "About", url: "/about" },
+            { name: locale === "id" ? "Beranda" : "Home", url: localizeHref("/", locale) },
+            { name: locale === "id" ? "Tentang Kami" : "About", url: localizeHref("/about", locale) },
           ]),
         ]}
       />

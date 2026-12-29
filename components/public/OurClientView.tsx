@@ -178,10 +178,15 @@ export function OurClientView({
         <section
           className="oc-hero"
           data-nav-theme="dark"
-          style={{
-            backgroundImage: `url(${config.heroImage || "/assets/media/eco-the-roadside.webp"})`,
-          }}
         >
+          <Image
+            src={config.heroImage || "/assets/media/eco-the-roadside.webp"}
+            alt={t(config.heroTitleEn || "MING Promotion Clients", config.heroTitleId || "Klien MING Promotion")}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "center", zIndex: 0, pointerEvents: "none" }}
+          />
           <div className="oc-hero-overlay" aria-hidden="true" />
           <div className="oc-hero-inner">
             <div className="oc-hero-ribbon">

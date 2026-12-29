@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getRequestLocale } from "@/lib/locale-server";
+import { localizeHref } from "@/lib/locale-path";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getInsightIndexData } from "@/lib/insight-data";
 import { InsightOverviewView } from "@/components/public/InsightOverviewView";
@@ -31,21 +32,21 @@ export default async function CaseStudyIndexPage({
 }: {
   searchParams: Promise<{ solution?: string }>;
 }) {
-  const [{ solution }, data] = await Promise.all([searchParams, getInsightIndexData()]);
+  const [{ solution }, data, locale] = await Promise.all([searchParams, getInsightIndexData(), getRequestLocale()]);
 
   return (
     <>
       <JsonLd
         data={[
           buildCollectionPageSchema({
-            name: "Case Studies | MING Media Promotion",
-            description: data.overview.seoDescriptionEn,
-            url: "/case-study",
+            name: locale === "id" ? "Studi Kasus | MING Media Promotion" : "Case Studies | MING Media Promotion",
+            description: (locale === "id" ? data.overview.seoDescriptionId?.trim() : data.overview.seoDescriptionEn?.trim()) || data.overview.seoDescriptionEn,
+            url: localizeHref("/case-study", locale),
           }),
           buildBreadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Insight", url: "/insight" },
-            { name: "Case Studies", url: "/case-study" },
+            { name: locale === "id" ? "Beranda" : "Home", url: localizeHref("/", locale) },
+            { name: locale === "id" ? "Wawasan" : "Insight", url: localizeHref("/insight", locale) },
+            { name: locale === "id" ? "Studi Kasus" : "Case Studies", url: localizeHref("/case-study", locale) },
           ]),
         ]}
       />

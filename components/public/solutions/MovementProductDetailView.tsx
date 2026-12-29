@@ -96,9 +96,18 @@ export function MovementProductDetailView({
       <section
         className="moled-hero moled-hero--centered"
         aria-label={`${product.nameEn} Overview`}
-        style={{ backgroundImage: `url(${heroImage})` }}
         data-nav-theme="dark"
       >
+        {heroImage && (
+          <Image
+            src={heroImage}
+            alt={t(product.seoTitleEn || product.nameEn, product.seoTitleId || product.nameId)}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "center right", zIndex: 0, pointerEvents: "none" }}
+          />
+        )}
         <div className="moled-hero-content">
           <div className="hero-badge" style={resolveTypographyStyle("xs", typographyPresets)}>
             {solutionBadge}

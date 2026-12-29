@@ -181,10 +181,15 @@ export function SolutionOverviewView({
         <section
           className="solution-overview-hero"
           data-nav-theme="dark"
-          style={{
-            backgroundImage: `url(${overview.heroImage || '/assets/media/our-solution-hero.webp'})`,
-          }}
         >
+          <Image
+            src={overview.heroImage || "/assets/media/our-solution-hero.webp"}
+            alt={t(overview.heroTitleEn || "OUR SOLUTION", overview.heroTitleId || "SOLUSI KAMI")}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "center right", zIndex: 0, pointerEvents: "none" }}
+          />
           <div className="solution-overview-hero-content">
             <div className="solution-hero-yellow-ribbon">
               <h1 className="solution-hero-ribbon-text" style={resolveTypographyStyle(overview.heroTitleFontId || "3xl", typographyPresets)}>

@@ -167,10 +167,17 @@ export function SolutionPageView({
           <section
             className="solution-hero"
             data-nav-theme="dark"
-            style={{
-              backgroundImage: `url(${page.heroImage})`,
-            }}
           >
+            {page.heroImage && (
+              <Image
+                src={page.heroImage}
+                alt={t(page.heroTitleEn || page.badgeText, page.heroTitleId || page.badgeText)}
+                fill
+                priority
+                sizes="100vw"
+                style={{ objectFit: "cover", objectPosition: "center right", zIndex: 0, pointerEvents: "none" }}
+              />
+            )}
             <div className="solution-hero-overlay" aria-hidden="true" />
             <div className="solution-hero-content">
               <nav className="solution-breadcrumb" aria-label="Breadcrumb">

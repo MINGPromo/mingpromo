@@ -192,16 +192,17 @@ export default async function PublicHomePage() {
     }
 
     const headerMap = new Map(sectionHeaders.map((h) => [h.id, h]));
-    const [typographyPresets, quizResultsSetting, marqueeSpeed] = await Promise.all([
+    const [typographyPresets, quizResultsSetting, marqueeSpeed, locale] = await Promise.all([
         getTypographyPresets(),
         prisma.setting.findUnique({ where: { key: "quiz_results_config" } }).catch(() => null),
         getLogoMarqueeSpeed(),
+        getRequestLocale(),
     ]);
     const quizResults = parseQuizResultsConfig(quizResultsSetting?.value);
     const faqItems = globalFaqs.flatMap((category) =>
         (category.items || []).map((item) => ({
-            question: item.questionEn,
-            answer: item.answerEn,
+            question: locale === "id" ? item.questionId || item.questionEn : item.questionEn,
+            answer: locale === "id" ? item.answerId || item.answerEn : item.answerEn,
         }))
     );
 
@@ -210,8 +211,11 @@ export default async function PublicHomePage() {
             <JsonLd
                 data={[
                     buildOrganizationSchema({
-                        description: hero?.seoDescriptionEn || hero?.leadEn || undefined,
-                        logo: "/images/ming-logo.png",
+                        description:
+                            (locale === "id"
+                                ? hero?.seoDescriptionId || hero?.leadId || hero?.seoDescriptionEn
+                                : hero?.seoDescriptionEn || hero?.leadEn) || undefined,
+                        logo: "/assets/logos/ming-footer-logo.png",
                     }),
                     buildFaqSchema(faqItems),
                 ]}

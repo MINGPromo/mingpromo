@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { localizeHref } from "@/lib/locale-path";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { solutionOverviewDefaults } from "@/lib/solution-overview-defaults";
@@ -34,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OurSolutionPage() {
-  const [overview, pages, solutionLinks, settings, typographyPresets] = await Promise.all([
+  const [overview, pages, solutionLinks, settings, typographyPresets, locale] = await Promise.all([
     prisma.solutionOverview.findUnique({ where: { id: "default" } }),
     prisma.solutionPage.findMany({
       where: { published: true },
@@ -52,6 +53,7 @@ export default async function OurSolutionPage() {
     getPublishedSolutionLinks(),
     prisma.setting.findMany({ where: { key: { in: ["footer_career_url", "footer_sitemap_url"] } }, select: { key: true, value: true } }),
     getTypographyPresets(),
+    getRequestLocale(),
   ]);
   const setting = Object.fromEntries(settings.map((item) => [item.key, item.value.trim()]));
   const activeOverview = overview ?? solutionOverviewDefaults;
@@ -60,14 +62,19 @@ export default async function OurSolutionPage() {
       <JsonLd
         data={[
           buildCollectionPageSchema({
-            name: activeOverview.seoTitleEn || "Our Solution | MING Promotion",
+            name:
+              (locale === "id"
+                ? activeOverview.seoTitleId?.trim() || solutionOverviewDefaults.seoTitleId
+                : activeOverview.seoTitleEn?.trim()) || "Our Solution | MING Promotion",
             description:
-              activeOverview.seoDescriptionEn || solutionOverviewDefaults.seoDescriptionEn,
-            url: "/our-solution",
+              (locale === "id"
+                ? activeOverview.seoDescriptionId?.trim() || solutionOverviewDefaults.seoDescriptionId
+                : activeOverview.seoDescriptionEn?.trim()) || solutionOverviewDefaults.seoDescriptionEn,
+            url: localizeHref("/our-solution", locale),
           }),
           buildBreadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Our Solution", url: "/our-solution" },
+            { name: locale === "id" ? "Beranda" : "Home", url: localizeHref("/", locale) },
+            { name: locale === "id" ? "Solusi Kami" : "Our Solution", url: localizeHref("/our-solution", locale) },
           ]),
         ]}
       />

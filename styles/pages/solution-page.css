@@ -2211,6 +2211,7 @@ nextjs-portal,
   align-items: center;
   box-sizing: border-box;
   padding: 0;
+  overflow: hidden;
 }
 
 .moled-hero::before {

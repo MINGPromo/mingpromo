@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default async function LegacyCaseStudyRedirect({
   params,
@@ -6,5 +6,5 @@ export default async function LegacyCaseStudyRedirect({
   params: Promise<{ slug: string; productSlug: string; caseStudySlug: string }>;
 }) {
   const { caseStudySlug } = await params;
-  redirect(`/case-study/${encodeURIComponent(caseStudySlug)}`);
+  permanentRedirect(`/case-study/${encodeURIComponent(caseStudySlug)}`);
 }

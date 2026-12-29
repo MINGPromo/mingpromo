@@ -4,6 +4,7 @@ import { hasValidDashboardSession } from "@/lib/dashboard-auth";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { localizeHref } from "@/lib/locale-path";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { buildCaseStudyContentHtml } from "@/lib/insight-data";
@@ -58,10 +59,13 @@ export async function generateMetadata({
   if (!study || !page || !page.published || !study.isActive) return {};
 
   const title =
-    study.seoTitleEn?.trim() ||
-    `${study.titleEn} | Case Study | MING Media Promotion`;
+    locale === "id"
+      ? study.seoTitleId?.trim() || study.seoTitleEn?.trim() || `${study.titleId || study.titleEn} | Studi Kasus | MING Media Promotion`
+      : study.seoTitleEn?.trim() || `${study.titleEn} | Case Study | MING Media Promotion`;
   const description =
-    study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn;
+    locale === "id"
+      ? study.seoDescriptionId?.trim() || study.descriptionId || study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionId
+      : study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn;
   const image = study.imageUrl || study.product.detailHeroImage || page.heroImage;
 
   const canonicalSlug = study.slug || study.id;
@@ -98,7 +102,7 @@ export default async function CaseStudyDetailPage({
     notFound();
   }
 
-  const [relatedStudies, solutionLinks, typographyPresets] = await Promise.all([
+  const [relatedStudies, solutionLinks, typographyPresets, locale] = await Promise.all([
     prisma.solutionProductCaseStudy.findMany({
       where: {
         isActive: true,
@@ -109,8 +113,10 @@ export default async function CaseStudyDetailPage({
       select: {
         id: true,
         titleEn: true,
+        titleId: true,
         slug: true,
         descriptionEn: true,
+        descriptionId: true,
         imageUrl: true,
         product: {
           select: {
@@ -123,29 +129,41 @@ export default async function CaseStudyDetailPage({
     }),
     getPublishedSolutionLinks(),
     getTypographyPresets(),
+    getRequestLocale(),
   ]);
 
   const resolvedSlug = study.slug || study.id;
+  const localizedTitle = locale === "id" ? study.titleId || study.titleEn : study.titleEn;
+  const localizedSeoTitle =
+    locale === "id"
+      ? study.seoTitleId?.trim() || localizedTitle
+      : study.seoTitleEn?.trim() || study.titleEn;
+  const localizedDescription =
+    locale === "id"
+      ? study.seoDescriptionId?.trim() || study.descriptionId || study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionId
+      : study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn;
 
   return (
     <>
       <JsonLd
         data={[
           buildArticleSchema({
-            headline: study.seoTitleEn?.trim() || study.titleEn,
-            description:
-              study.seoDescriptionEn?.trim() || study.descriptionEn || page.seoDescriptionEn,
-            url: `/case-study/${resolvedSlug}`,
+            headline: localizedSeoTitle,
+            description: localizedDescription,
+            url: localizeHref(`/case-study/${resolvedSlug}`, locale),
+            datePublished: study.createdAt,
+            dateModified: study.updatedAt,
+            authorName: study.author?.name || study.clientName || "MING Editorial",
             image: study.imageUrl || study.product.detailHeroImage || page.heroImage,
             type: "Article",
           }),
           buildBreadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Insight", url: "/insight" },
-            { name: "Case Studies", url: "/case-study" },
+            { name: locale === "id" ? "Beranda" : "Home", url: localizeHref("/", locale) },
+            { name: locale === "id" ? "Wawasan" : "Insight", url: localizeHref("/insight", locale) },
+            { name: locale === "id" ? "Studi Kasus" : "Case Studies", url: localizeHref("/case-study", locale) },
             {
-              name: study.titleEn,
-              url: `/case-study/${resolvedSlug}`,
+              name: localizedTitle,
+              url: localizeHref(`/case-study/${resolvedSlug}`, locale),
             },
           ]),
         ]}
@@ -153,10 +171,10 @@ export default async function CaseStudyDetailPage({
       <BlogDetailView
         post={{
           id: study.id,
-          title: study.titleEn,
+          title: localizedTitle,
           slug: resolvedSlug,
           content: buildCaseStudyContentHtml(study),
-          excerpt: study.descriptionEn || null,
+          excerpt: (locale === "id" ? study.descriptionId || study.descriptionEn : study.descriptionEn) || null,
           coverImage: study.imageUrl || null,
           createdAt: study.createdAt.toISOString(),
           authorName: study.author?.name || study.clientName || "MING Editorial",
@@ -170,10 +188,10 @@ export default async function CaseStudyDetailPage({
           const itemSlug = item.slug || item.id;
           return {
             id: item.id,
-            title: item.titleEn,
+            title: locale === "id" ? item.titleId || item.titleEn : item.titleEn,
             slug: itemSlug,
             href: `/case-study/${encodeURIComponent(itemSlug)}`,
-            excerpt: item.descriptionEn || null,
+            excerpt: (locale === "id" ? item.descriptionId || item.descriptionEn : item.descriptionEn) || null,
             coverImage: item.imageUrl || null,
             solutionPage: item.product?.solutionPage || null,
           };

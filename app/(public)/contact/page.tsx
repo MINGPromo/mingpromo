@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { localizeHref } from "@/lib/locale-path";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { getContactPageConfig } from "@/app/actions/contact";
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [config, solutions, solutionLinks, typographyPresets] = await Promise.all([
+  const [config, solutions, solutionLinks, typographyPresets, locale] = await Promise.all([
     getContactPageConfig(),
     prisma.solutionPage.findMany({
       where: { published: true },
@@ -36,6 +37,7 @@ export default async function ContactPage() {
     }),
     getPublishedSolutionLinks(),
     getTypographyPresets(),
+    getRequestLocale(),
   ]);
 
   return (
@@ -43,13 +45,13 @@ export default async function ContactPage() {
       <JsonLd
         data={[
           buildContactPageSchema({
-            name: config.seoTitleEn,
-            description: config.seoDescriptionEn,
-            url: "/contact",
+            name: (locale === "id" ? config.seoTitleId?.trim() : config.seoTitleEn?.trim()) || config.seoTitleEn,
+            description: (locale === "id" ? config.seoDescriptionId?.trim() : config.seoDescriptionEn?.trim()) || config.seoDescriptionEn,
+            url: localizeHref("/contact", locale),
           }),
           buildBreadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Contact Us", url: "/contact" },
+            { name: locale === "id" ? "Beranda" : "Home", url: localizeHref("/", locale) },
+            { name: locale === "id" ? "Hubungi Kami" : "Contact Us", url: localizeHref("/contact", locale) },
           ]),
         ]}
       />

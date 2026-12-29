@@ -170,6 +170,24 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(targetUrl, { status: 301 });
     }
 
+    // 301 Redirect /solutions (and /id/solutions) to /our-solution
+    if (/^\/(?:id\/)?solutions\/?$/i.test(pathname)) {
+        const targetUrl = request.nextUrl.clone();
+        const isId = /^\/id\//i.test(pathname);
+        targetUrl.pathname = isId ? "/id/our-solution" : "/our-solution";
+        return NextResponse.redirect(targetUrl, { status: 301 });
+    }
+
+    // 301 Redirect legacy nested case-study URLs (/solutions/:slug/:product/:caseStudy -> /case-study/:caseStudy)
+    const legacyCaseStudyMatch = pathname.match(/^\/(id\/)?solutions\/[^/]+\/[^/]+\/([^/]+)\/?$/i);
+    if (legacyCaseStudyMatch) {
+        const targetUrl = request.nextUrl.clone();
+        const isId = Boolean(legacyCaseStudyMatch[1]);
+        const caseStudySlug = legacyCaseStudyMatch[2];
+        targetUrl.pathname = `${isId ? "/id" : ""}/case-study/${caseStudySlug}`;
+        return NextResponse.redirect(targetUrl, { status: 301 });
+    }
+
     // Dynamic CMS-managed redirects (301 / 302)
     const cmsRedirectMap = await getCmsRedirectMap(request);
     const cmsRedirect = resolveCmsRedirect(pathname, cmsRedirectMap);

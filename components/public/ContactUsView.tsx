@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Image from "next/image";
 import "@/styles/pages/contact-page.css";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
@@ -137,10 +138,15 @@ export function ContactUsView({
         <section
           className="contact-hero"
           data-nav-theme="dark"
-          style={{
-            backgroundImage: `url(${config.heroImage || "/assets/media/eco-the-roadside.webp"})`,
-          }}
         >
+          <Image
+            src={config.heroImage || "/assets/media/eco-the-roadside.webp"}
+            alt={t(config.heroTitleEn || "Contact MING Promotion", config.heroTitleId || "Hubungi MING Promotion")}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "center", zIndex: 0, pointerEvents: "none" }}
+          />
           <div className="contact-hero-overlay" aria-hidden="true" />
           <div className="contact-hero-inner">
             <div className="contact-hero-title-wrap">

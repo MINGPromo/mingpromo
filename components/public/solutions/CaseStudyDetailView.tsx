@@ -66,9 +66,18 @@ export function CaseStudyDetailView({
       {/* SECTION 1: HERO BANNER */}
       <section
         className="cs-hero"
-        style={{ backgroundImage: `url(${heroImage})` }}
         data-nav-theme="dark"
       >
+        {heroImage && (
+          <Image
+            src={heroImage}
+            alt={t(caseStudy.titleEn, caseStudy.titleId)}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "center right", zIndex: 0, pointerEvents: "none" }}
+          />
+        )}
         <div className="cs-hero-overlay" />
         <div className="cs-hero-inner">
           <nav className="cs-breadcrumb" aria-label="Breadcrumb">

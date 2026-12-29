@@ -4,6 +4,7 @@ import { hasValidDashboardSession } from "@/lib/dashboard-auth";
 import { prisma } from "@/lib/db";
 import { getPublishedSolutionLinks, getSolutionBySlug } from "@/lib/solutions";
 import { getRequestLocale } from "@/lib/locale-server";
+import { localizeHref } from "@/lib/locale-path";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getTypographyPresets } from "@/lib/typography";
 import { getTheBrainPillars } from "@/lib/the-brain-server";
@@ -46,34 +47,43 @@ export default async function SolutionRoute({ params, searchParams }: SolutionRo
 
   if (!page || (!page.published && !isPreview)) notFound();
 
-  const [solutionLinks, typographyPresets, brainPillars] = await Promise.all([
+  const [solutionLinks, typographyPresets, brainPillars, locale] = await Promise.all([
     getPublishedSolutionLinks(),
     getTypographyPresets(),
     slug === "the-brain" ? getTheBrainPillars() : Promise.resolve(undefined),
+    getRequestLocale(),
   ]);
   const serializedPage = JSON.parse(JSON.stringify(page)) as SolutionPageInput;
   const faqItems = (serializedPage.faqCategories || []).flatMap((cat) =>
     (cat.items || []).map((item) => ({
-      question: item.questionEn,
-      answer: item.answerEn,
+      question: locale === "id" ? item.questionId || item.questionEn : item.questionEn,
+      answer: locale === "id" ? item.answerId || item.answerEn : item.answerEn,
     }))
   );
+  const serviceName =
+    locale === "id"
+      ? serializedPage.seoTitleId?.trim() || serializedPage.badgeText
+      : serializedPage.seoTitleEn?.trim() || serializedPage.badgeText;
+  const serviceDescription =
+    locale === "id"
+      ? serializedPage.seoDescriptionId?.trim() || serializedPage.heroDescriptionId || serializedPage.seoDescriptionEn
+      : serializedPage.seoDescriptionEn?.trim() || serializedPage.heroDescriptionEn;
 
   return (
     <>
       <JsonLd
         data={[
           buildServiceSchema({
-            name: serializedPage.seoTitleEn || serializedPage.badgeText,
-            description: serializedPage.seoDescriptionEn || serializedPage.heroDescriptionEn,
-            url: `/solutions/${serializedPage.slug}`,
+            name: serviceName,
+            description: serviceDescription,
+            url: localizeHref(`/solutions/${serializedPage.slug}`, locale),
             serviceType: serializedPage.badgeText,
             image: serializedPage.heroImage,
           }),
           buildBreadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Our Solution", url: "/our-solution" },
-            { name: serializedPage.badgeText, url: `/solutions/${serializedPage.slug}` },
+            { name: locale === "id" ? "Beranda" : "Home", url: localizeHref("/", locale) },
+            { name: locale === "id" ? "Solusi Kami" : "Our Solution", url: localizeHref("/our-solution", locale) },
+            { name: serializedPage.badgeText, url: localizeHref(`/solutions/${serializedPage.slug}`, locale) },
           ]),
           buildFaqSchema(faqItems),
         ]}

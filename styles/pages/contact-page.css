@@ -25,6 +25,7 @@
 .contact-hero-overlay {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(
     90deg,
     rgba(4, 8, 13, 0.84) 0%,

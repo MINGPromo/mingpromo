@@ -84,10 +84,15 @@ export function AboutPageView({
         <section
           className="about-hero"
           data-nav-theme="dark"
-          style={{
-            backgroundImage: `url(${config.heroImage || "/assets/media/eco-the-roadside.webp"})`,
-          }}
         >
+          <Image
+            src={config.heroImage || "/assets/media/eco-the-roadside.webp"}
+            alt={t("About MING Media Promotion", "Tentang MING Media Promotion")}
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "center", zIndex: 0, pointerEvents: "none" }}
+          />
           <div className="about-hero-overlay" aria-hidden="true" />
           <div className="about-hero-stack">
             <div className="about-hero-ribbon">
