@@ -11,11 +11,14 @@ import {
     ExternalLink, 
     HardDrive, 
     FileImage, 
-    CheckCircle2 
+    CheckCircle2,
+    Film,
+    Loader2
 } from "lucide-react";
 import { uploadImage, deleteMediaFile, type MediaFile } from "@/app/actions/upload";
 import { UploadModal } from "@/components/dashboard/upload-modal";
 import { useImageEditor } from "@/components/dashboard/image-editor-provider";
+import { isMockupVideoUrl } from "@/lib/mockup-defaults";
 
 function formatBytes(bytes: number, decimals = 1) {
     if (bytes === 0) return "0 B";
@@ -53,6 +56,7 @@ export function MediaManager({ initialFiles }: { initialFiles: MediaFile[] }) {
     const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
     const [selectedFile, setSelectedFile] = useState<MediaFile | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [uploadingVideo, setUploadingVideo] = useState(false);
 
     // Modal state for naming file
     const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -76,6 +80,35 @@ export function MediaManager({ initialFiles }: { initialFiles: MediaFile[] }) {
         }
 
         setUploadError(null);
+
+        const isVideoFile =
+            selected.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(selected.name);
+        if (isVideoFile) {
+            setUploadingVideo(true);
+            try {
+                const formData = new FormData();
+                formData.append("file", selected);
+                const res = await fetch("/api/upload-video", { method: "POST", body: formData });
+                const payload = await res.json();
+                if (!res.ok || !payload.url) {
+                    throw new Error(payload.error || "Gagal mengupload video");
+                }
+                const newMediaFile: MediaFile = {
+                    name: payload.name || payload.url.replace("/uploads/", ""),
+                    url: payload.url,
+                    size: selected.size,
+                    createdAt: new Date().toISOString(),
+                };
+                setFiles(prev => [newMediaFile, ...prev]);
+                setSelectedFile(newMediaFile);
+            } catch (err) {
+                setUploadError(err instanceof Error ? err.message : "Gagal mengupload video");
+            } finally {
+                setUploadingVideo(false);
+            }
+            return;
+        }
+
         const edited = await editImage(selected);
         if (!edited) return;
 
@@ -151,15 +184,16 @@ export function MediaManager({ initialFiles }: { initialFiles: MediaFile[] }) {
                         type="file"
                         ref={fileInputRef}
                         onChange={handleFileSelected}
-                        accept="image/png, image/jpeg, image/webp, image/gif, image/svg+xml"
+                        accept="image/png, image/jpeg, image/webp, image/gif, image/svg+xml, video/mp4, video/webm"
                         className="hidden"
                     />
                     <button
+                        disabled={uploadingVideo}
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-2 bg-brand text-black px-4 py-2.5 rounded-xl font-medium hover:bg-white transition-colors"
+                        className="flex items-center gap-2 bg-brand text-black px-4 py-2.5 rounded-xl font-medium hover:bg-white transition-colors disabled:opacity-60"
                     >
-                        <Upload className="w-5 h-5" />
-                        Upload Media
+                        {uploadingVideo ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
+                        {uploadingVideo ? "Uploading Video..." : "Upload Media"}
                     </button>
                 </div>
             </div>
@@ -242,13 +276,28 @@ export function MediaManager({ initialFiles }: { initialFiles: MediaFile[] }) {
                                         }`}
                                     >
                                         <div className="aspect-square relative bg-zinc-950 flex items-center justify-center p-2">
-                                            <Image
-                                                src={file.url}
-                                                alt={displayName}
-                                                fill
-                                                className="object-contain p-2"
-                                                unoptimized
-                                            />
+                                            {isMockupVideoUrl(file.url) ? (
+                                                <>
+                                                    <video
+                                                        src={file.url}
+                                                        muted
+                                                        playsInline
+                                                        preload="metadata"
+                                                        className="w-full h-full object-cover rounded-lg"
+                                                    />
+                                                    <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-md bg-purple-600/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow">
+                                                        <Film className="w-3 h-3" /> VIDEO
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <Image
+                                                    src={file.url}
+                                                    alt={displayName}
+                                                    fill
+                                                    className="object-contain p-2"
+                                                    unoptimized
+                                                />
+                                            )}
                                             {/* Overlay Quick Action */}
                                             <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                                                 <button
@@ -306,13 +355,24 @@ export function MediaManager({ initialFiles }: { initialFiles: MediaFile[] }) {
                         </div>
 
                         <div className="aspect-video relative bg-zinc-950 rounded-xl overflow-hidden border border-white/5 flex items-center justify-center">
-                            <Image
-                                src={selectedFile.url}
-                                alt={selectedFile.name}
-                                fill
-                                className="object-contain p-2"
-                                unoptimized
-                            />
+                            {isMockupVideoUrl(selectedFile.url) ? (
+                                <video
+                                    src={selectedFile.url}
+                                    controls
+                                    muted
+                                    loop
+                                    playsInline
+                                    className="w-full h-full object-contain"
+                                />
+                            ) : (
+                                <Image
+                                    src={selectedFile.url}
+                                    alt={selectedFile.name}
+                                    fill
+                                    className="object-contain p-2"
+                                    unoptimized
+                                />
+                            )}
                         </div>
 
                         <div className="space-y-3 text-xs">

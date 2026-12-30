@@ -155,14 +155,19 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                                     <span className="sub-arrow">▸</span>
                                                 </Link>
                                                 <div className="submenu-flyout">
-                                                    {subProducts.map((prod) => (
-                                                        <Link
-                                                            key={prod.slug}
-                                                            href={localizePath(`/solutions/${item.slug}/${encodeURIComponent(prod.slug!)}`)}
-                                                        >
-                                                            {t(prod.nameEn, prod.nameId)}
-                                                        </Link>
-                                                    ))}
+                                                    <div
+                                                        className={`submenu-flyout-list${subProducts.length >= 8 ? " is-multi-col" : ""}`}
+                                                    >
+                                                        {subProducts.map((prod) => (
+                                                            <Link
+                                                                key={prod.slug}
+                                                                href={localizePath(`/solutions/${item.slug}/${encodeURIComponent(prod.slug!)}`)}
+                                                                title={t(prod.nameEn, prod.nameId)}
+                                                            >
+                                                                {t(prod.nameEn, prod.nameId)}
+                                                            </Link>
+                                                        ))}
+                                                    </div>
                                                 </div>
                                             </div>
                                         );
@@ -339,7 +344,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
 
                             <div className="mobile-solution-list">
                                 {links.map((item) => {
-                                    const products = item.products ?? [];
+                                    const products = (item.products ?? []).filter((p) => p.slug);
                                     const isExpanded = expandedCategorySlug === item.slug;
                                     return (
                                         <div className="mobile-solution-group" key={item.slug}>
@@ -380,7 +385,7 @@ export function SiteHeader({ active = "home", solutionLinks }: { active?: string
                                                             {products.map((prod) => (
                                                                 <Link
                                                                     key={prod.slug}
-                                                                    href={localizePath(`/solutions/${item.slug}/${prod.slug}`)}
+                                                                    href={localizePath(`/solutions/${item.slug}/${encodeURIComponent(prod.slug!)}`)}
                                                                     className="mobile-solution-product-link"
                                                                     tabIndex={isExpanded ? undefined : -1}
                                                                     onClick={closeMobileDrawer}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Download, ImagePlus, RotateCcw, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { Download, Film, ImagePlus, Loader2, Pause, Play, RotateCcw, Sparkles, Upload } from "lucide-react";
 import {
   evalCurveAtU,
+  isMockupVideoUrl,
   parseMockupScreens,
   sampleCatmullRomCurve,
   type MockupCornerPoint,
@@ -98,6 +99,7 @@ export function Billboard2dMockupPreview({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const offscreenRef = useRef<HTMLCanvasElement | null>(null);
   const bgImgRef = useRef<HTMLImageElement | null>(null);
+  const bgVideoRef = useRef<HTMLVideoElement | null>(null);
   const adImgRef = useRef<HTMLImageElement | null>(null);
   const adVideoRef = useRef<HTMLVideoElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -110,22 +112,124 @@ export function Billboard2dMockupPreview({
   const [panY, setPanY] = useState(0);
   const [scanlines, setScanlines] = useState(ledScanlines);
   const [dragActive, setDragActive] = useState(false);
+  const [bgVideoReady, setBgVideoReady] = useState(false);
+  const [bgVideoPaused, setBgVideoPaused] = useState(false);
+  const [bgAutoplayBlocked, setBgAutoplayBlocked] = useState(false);
 
   const screens = useMemo(() => parseMockupScreens(cornersJson), [cornersJson]);
   const bgUrl = backgroundImageUrl || "/assets/mockups/billboard.jpg";
+  const isBgVideo = useMemo(() => isMockupVideoUrl(bgUrl), [bgUrl]);
 
   useEffect(() => {
     setScanlines(ledScanlines);
   }, [ledScanlines]);
 
   useEffect(() => {
-    const img = new window.Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      bgImgRef.current = img;
+    if (!isBgVideo) {
+      if (bgVideoRef.current) {
+        bgVideoRef.current.pause();
+        bgVideoRef.current.removeAttribute("src");
+        bgVideoRef.current.load();
+        bgVideoRef.current = null;
+      }
+      setBgVideoReady(true);
+      setBgVideoPaused(false);
+      setBgAutoplayBlocked(false);
+
+      const img = new window.Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        bgImgRef.current = img;
+      };
+      img.src = bgUrl;
+      return;
+    }
+
+    bgImgRef.current = null;
+    setBgVideoReady(false);
+    setBgVideoPaused(false);
+    setBgAutoplayBlocked(false);
+
+    const video = document.createElement("video");
+    video.crossOrigin = "anonymous";
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.autoplay = true;
+    video.preload = "auto";
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+
+    let disposed = false;
+
+    const tryPlay = () => {
+      if (disposed) return;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          if (!disposed) {
+            setBgAutoplayBlocked(true);
+            setBgVideoPaused(true);
+          }
+        });
+      }
     };
-    img.src = bgUrl;
-  }, [bgUrl]);
+
+    const handleReady = () => {
+      if (disposed) return;
+      setBgVideoReady(true);
+      tryPlay();
+    };
+    const handlePlay = () => {
+      if (disposed) return;
+      setBgVideoPaused(false);
+      setBgAutoplayBlocked(false);
+    };
+    const handlePause = () => {
+      if (disposed) return;
+      setBgVideoPaused(true);
+    };
+
+    video.addEventListener("loadeddata", handleReady);
+    video.addEventListener("canplay", handleReady);
+    video.addEventListener("play", handlePlay);
+    video.addEventListener("pause", handlePause);
+
+    video.src = bgUrl;
+    video.load();
+    bgVideoRef.current = video;
+
+    return () => {
+      disposed = true;
+      video.removeEventListener("loadeddata", handleReady);
+      video.removeEventListener("canplay", handleReady);
+      video.removeEventListener("play", handlePlay);
+      video.removeEventListener("pause", handlePause);
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      if (bgVideoRef.current === video) bgVideoRef.current = null;
+    };
+  }, [bgUrl, isBgVideo]);
+
+  const toggleBgVideo = useCallback(() => {
+    const video = bgVideoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, []);
+
+  const ensureBgVideoPlaying = useCallback(() => {
+    const video = bgVideoRef.current;
+    if (video && bgAutoplayBlocked && video.paused) {
+      video.play().catch(() => {});
+    }
+  }, [bgAutoplayBlocked]);
 
   useEffect(() => {
     return () => {
@@ -167,24 +271,66 @@ export function Billboard2dMockupPreview({
       const ctx = targetCanvas.getContext("2d");
       if (!ctx) return;
 
-      const bg = bgImgRef.current;
       const w = targetCanvas.width;
       const h = targetCanvas.height;
 
       ctx.clearRect(0, 0, w, h);
-      if (bg && bg.naturalWidth > 0) {
-        ctx.drawImage(bg, 0, 0, w, h);
+      if (isBgVideo) {
+        const bgVid = bgVideoRef.current;
+        if (bgVid && bgVid.readyState >= 2 && bgVid.videoWidth > 0) {
+          ctx.drawImage(bgVid, 0, 0, w, h);
+        } else {
+          ctx.fillStyle = "#0b1220";
+          ctx.fillRect(0, 0, w, h);
+        }
       } else {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, w, h);
+        const bg = bgImgRef.current;
+        if (bg && bg.naturalWidth > 0) {
+          ctx.drawImage(bg, 0, 0, w, h);
+        } else {
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      // Compute primary screen aspect ratio so portrait & landscape LEDs render crisp & unstretched!
+      const primary = screens[0];
+      let targetOffW = 960;
+      let targetOffH = 540;
+      if (primary && primary.length >= 4) {
+        const half = primary.length / 2;
+        const tl = primary[0];
+        const tr = primary[half - 1];
+        const br = primary[half];
+        const bl = primary[primary.length - 1];
+        const avgW =
+          (Math.hypot(((tr.x - tl.x) / 100) * w, ((tr.y - tl.y) / 100) * h) +
+            Math.hypot(((br.x - bl.x) / 100) * w, ((br.y - bl.y) / 100) * h)) /
+          2;
+        const avgH =
+          (Math.hypot(((bl.x - tl.x) / 100) * w, ((bl.y - tl.y) / 100) * h) +
+            Math.hypot(((br.x - tr.x) / 100) * w, ((br.y - tr.y) / 100) * h)) /
+          2;
+        if (avgW > 10 && avgH > 10) {
+          const aspect = Math.max(0.42, Math.min(2.6, avgW / avgH));
+          if (aspect >= 1) {
+            targetOffW = 960;
+            targetOffH = Math.round(960 / aspect);
+          } else {
+            targetOffH = 960;
+            targetOffW = Math.round(960 * aspect);
+          }
+        }
       }
 
       if (!offscreenRef.current) {
         offscreenRef.current = document.createElement("canvas");
-        offscreenRef.current.width = 960;
-        offscreenRef.current.height = 540;
       }
       const off = offscreenRef.current;
+      if (off.width !== targetOffW || off.height !== targetOffH) {
+        off.width = targetOffW;
+        off.height = targetOffH;
+      }
       const offCtx = off.getContext("2d");
       if (!offCtx) return;
 
@@ -227,8 +373,63 @@ export function Billboard2dMockupPreview({
         const dy = (oh - dh) / 2 + (panY / 100) * oh * z;
         offCtx.drawImage(src, dx, dy, dw, dh);
       } else {
-        offCtx.fillStyle = "#ffffff";
+        // Vibrant default LED placeholder (instead of flat blank white)
+        const minSide = Math.min(ow, oh);
+        const grad = offCtx.createRadialGradient(
+          ow * 0.5,
+          oh * 0.45,
+          minSide * 0.08,
+          ow * 0.5,
+          oh * 0.5,
+          Math.max(ow, oh) * 0.72
+        );
+        grad.addColorStop(0, "#109ea8");
+        grad.addColorStop(0.52, "#0b3b54");
+        grad.addColorStop(1, "#071426");
+        offCtx.fillStyle = grad;
         offCtx.fillRect(0, 0, ow, oh);
+
+        // Subtle animated diagonal sheen across the LED screen
+        const sweep = ((timeSec * 0.22) % 1.8) - 0.4;
+        const sheen = offCtx.createLinearGradient(
+          ow * (sweep - 0.25),
+          0,
+          ow * (sweep + 0.25),
+          oh
+        );
+        sheen.addColorStop(0, "rgba(255,255,255,0)");
+        sheen.addColorStop(0.5, "rgba(255,255,255,0.12)");
+        sheen.addColorStop(1, "rgba(255,255,255,0)");
+        offCtx.fillStyle = sheen;
+        offCtx.fillRect(0, 0, ow, oh);
+
+        const pad = Math.round(minSide * 0.045);
+        offCtx.strokeStyle = "rgba(0, 210, 223, 0.55)";
+        offCtx.lineWidth = Math.max(3, Math.round(minSide * 0.01));
+        offCtx.strokeRect(pad, pad, ow - pad * 2, oh - pad * 2);
+
+        offCtx.textAlign = "center";
+        offCtx.textBaseline = "middle";
+        const headlineSize = Math.max(28, Math.round(minSide * 0.115));
+        const subSize = Math.max(16, Math.round(minSide * 0.055));
+        const metaSize = Math.max(13, Math.round(minSide * 0.04));
+
+        offCtx.fillStyle = "#ffffff";
+        offCtx.font = `800 ${headlineSize}px sans-serif`;
+        offCtx.fillText(t("YOUR BRAND", "IKLAN ANDA"), ow * 0.5, oh * 0.42);
+        offCtx.fillStyle = "#fccd03";
+        offCtx.fillText(t("HERE", "DI SINI"), ow * 0.5, oh * 0.42 + headlineSize * 1.12);
+
+        offCtx.fillStyle = "#e0f2fe";
+        offCtx.font = `700 ${subSize}px sans-serif`;
+        offCtx.fillText(
+          t("Upload Artwork / Video", "Upload Desain / Video"),
+          ow * 0.5,
+          oh * 0.72
+        );
+        offCtx.fillStyle = "rgba(186, 230, 253, 0.85)";
+        offCtx.font = `600 ${metaSize}px sans-serif`;
+        offCtx.fillText("JPG • PNG • WebP • MP4", ow * 0.5, oh * 0.72 + subSize * 1.45);
       }
 
       if (scanlines) {
@@ -311,7 +512,7 @@ export function Billboard2dMockupPreview({
         ctx.restore();
       }
     },
-    [fitMode, mediaType, panX, panY, productName, scanlines, screens, t, zoom]
+    [fitMode, isBgVideo, mediaType, panX, panY, productName, scanlines, screens, t, zoom]
   );
 
   useEffect(() => {
@@ -320,10 +521,24 @@ export function Billboard2dMockupPreview({
     const tick = (now: number) => {
       const canvas = canvasRef.current;
       if (canvas) {
-        const bg = bgImgRef.current;
-        if (bg && bg.naturalWidth > 0) {
+        let srcW = 0;
+        let srcH = 0;
+        if (isBgVideo) {
+          const bgVid = bgVideoRef.current;
+          if (bgVid && bgVid.videoWidth > 0 && bgVid.videoHeight > 0) {
+            srcW = bgVid.videoWidth;
+            srcH = bgVid.videoHeight;
+          }
+        } else {
+          const bg = bgImgRef.current;
+          if (bg && bg.naturalWidth > 0 && bg.naturalHeight > 0) {
+            srcW = bg.naturalWidth;
+            srcH = bg.naturalHeight;
+          }
+        }
+        if (srcW > 0 && srcH > 0) {
           const targetW = 1120;
-          const targetH = Math.round((bg.naturalHeight / bg.naturalWidth) * targetW);
+          const targetH = Math.round((srcH / srcW) * targetW);
           if (canvas.width !== targetW || canvas.height !== targetH) {
             canvas.width = targetW;
             canvas.height = targetH;
@@ -335,7 +550,7 @@ export function Billboard2dMockupPreview({
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [renderFrame]);
+  }, [isBgVideo, renderFrame]);
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
@@ -375,11 +590,31 @@ export function Billboard2dMockupPreview({
             <Download className="h-3.5 w-3.5 shrink-0" />
             <span>{t("Download PNG", "Unduh PNG")}</span>
           </button>
+          {isBgVideo && (
+            <button
+              type="button"
+              onClick={toggleBgVideo}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+            >
+              {bgVideoPaused ? (
+                <>
+                  <Play className="h-3.5 w-3.5 shrink-0 text-[#00d2df]" />
+                  <span>{t("Play Video", "Putar Video")}</span>
+                </>
+              ) : (
+                <>
+                  <Pause className="h-3.5 w-3.5 shrink-0 text-[#00d2df]" />
+                  <span>{t("Pause Video", "Jeda Video")}</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
 
       {/* Interactive Canvas Viewport */}
       <div
+        onClick={ensureBgVideoPlaying}
         onDragOver={(e) => {
           e.preventDefault();
           setDragActive(true);
@@ -393,6 +628,33 @@ export function Billboard2dMockupPreview({
         className={`relative w-full bg-black ${dragActive ? "ring-2 ring-[#00b2be]" : ""}`}
       >
         <canvas ref={canvasRef} width={1120} height={630} className="block w-full h-auto" />
+        {isBgVideo && !bgVideoReady && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#07101f]/80 text-white backdrop-blur-xs">
+            <Loader2 className="h-6 w-6 animate-spin text-[#00d2df]" />
+            <span className="text-xs font-semibold tracking-wide text-slate-200">
+              {t("Loading live video mockup...", "Memuat video mockup...")}
+            </span>
+          </div>
+        )}
+        {isBgVideo && bgVideoReady && bgAutoplayBlocked && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleBgVideo();
+            }}
+            className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg backdrop-blur-md hover:bg-black/90"
+          >
+            <Play className="h-3.5 w-3.5 text-[#fccd03]" />
+            <span>{t("Tap to Play Live Video", "Klik untuk Putar Video")}</span>
+          </button>
+        )}
+        {isBgVideo && bgVideoReady && !bgAutoplayBlocked && (
+          <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-100 backdrop-blur-md">
+            <Film className="h-3 w-3 text-[#00d2df]" />
+            <span>{bgVideoPaused ? t("Paused", "Dijeda") : t("Live Video", "Video Aktif")}</span>
+          </div>
+        )}
         {!mediaType && (
           <button
             type="button"

@@ -5,10 +5,13 @@ import {
   AlertCircle,
   Box,
   CheckCircle2,
+  Film,
   FolderOpen,
   ImagePlus,
   Loader2,
   MonitorPlay,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
   Save,
@@ -27,6 +30,7 @@ import { MediaPickerModal } from "@/components/dashboard/media-picker-modal";
 import {
   buildCurvedScreenSvgPath,
   DEFAULT_2D_CORNERS,
+  isMockupVideoUrl,
   parseMockupScreens,
   type MockupCornerPoint,
   type MockupPresetItem,
@@ -68,9 +72,24 @@ export function MockupPresetManager({
   const [draggingCorner, setDraggingCorner] = useState<number | null>(null);
   const [activeSpaceIndex, setActiveSpaceIndex] = useState(0);
   const [calibratorZoom, setCalibratorZoom] = useState(1);
+  const [calibratorVideoPaused, setCalibratorVideoPaused] = useState(false);
   const calibratorRef = useRef<HTMLDivElement | null>(null);
+  const calibratorVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const active = presets.find((p) => p.id === selectedId) ?? presets[0] ?? null;
+  const isBgVideo = isMockupVideoUrl(active?.backgroundImageUrl);
+
+  const toggleCalibratorVideo = () => {
+    const video = calibratorVideoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+      setCalibratorVideoPaused(false);
+    } else {
+      video.pause();
+      setCalibratorVideoPaused(true);
+    }
+  };
 
   const updateActive = (patch: Partial<MockupPresetItem>) => {
     if (!active) return;
@@ -242,6 +261,44 @@ export function MockupPresetManager({
   };
 
   const handleUploadBg = async (file: File) => {
+    setFeedback(null);
+    const isVideoFile =
+      file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+
+    if (isVideoFile) {
+      if (file.size > 40 * 1024 * 1024) {
+        setFeedback({ type: "err", message: "Ukuran video melebihi batas maksimal 40MB." });
+        return;
+      }
+      setUploading(true);
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await fetch("/api/upload-video", {
+          method: "POST",
+          body: formData,
+        });
+        const payload = await res.json();
+        if (!res.ok || !payload.url) {
+          throw new Error(payload.error || "Gagal mengunggah video.");
+        }
+        updateActive({ backgroundImageUrl: payload.url });
+        setCalibratorVideoPaused(false);
+        setFeedback({
+          type: "ok",
+          message: "Video background berhasil diunggah. Jangan lupa klik Simpan Template.",
+        });
+      } catch (error) {
+        setFeedback({
+          type: "err",
+          message: error instanceof Error ? error.message : "Gagal upload video.",
+        });
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
+
     const edited = await editImage(file);
     if (!edited) return;
     setUploading(true);
@@ -448,23 +505,36 @@ export function MockupPresetManager({
             {active.engineType === "2d_perspective" ? (
               <div className="space-y-4 border-t border-white/10 pt-4">
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">Background Foto Media</label>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="block text-xs text-gray-400">
+                      Background Foto / Video Media (JPG, PNG, WebP, MP4, WebM)
+                    </label>
+                    {isBgVideo && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-purple-500/30 bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                        <Film className="w-3 h-3" /> Live Video Mode
+                      </span>
+                    )}
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     <input
                       type="text"
                       value={active.backgroundImageUrl ?? ""}
                       onChange={(e) => updateActive({ backgroundImageUrl: e.target.value })}
-                      placeholder="/assets/mockups/billboard.jpg"
+                      placeholder="/assets/mockups/billboard.jpg atau /uploads/lokasi-fixed.mp4"
                       className="flex-1 min-w-[220px] rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white font-mono"
                     />
                     <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white hover:bg-white/10">
                       <ImagePlus className="w-3.5 h-3.5" />
-                      {uploading ? "Mengunggah..." : "Upload"}
+                      {uploading ? "Mengunggah..." : "Upload Foto / Video"}
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/*,video/mp4,video/webm"
                         className="hidden"
-                        onChange={(e) => e.target.files?.[0] && handleUploadBg(e.target.files[0])}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = "";
+                          if (f) handleUploadBg(f);
+                        }}
                       />
                     </label>
                     <button
@@ -476,6 +546,9 @@ export function MockupPresetManager({
                       Media Library
                     </button>
                   </div>
+                  <p className="mt-1.5 text-[11px] text-gray-500">
+                    Tips video background: gunakan kamera statis/tripod (5–10 detik loop), format MP4 (H.264) tanpa audio, resolusi 720p–1080p, ukuran ideal 2–6 MB (maks. 40 MB).
+                  </p>
                 </div>
 
                 <div className="space-y-2.5">
@@ -484,6 +557,23 @@ export function MockupPresetManager({
                       Interactive 4-Corner Calibrator (Geser 4 Titik Sudut Layar)
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
+                      {isBgVideo && (
+                        <button
+                          type="button"
+                          onClick={toggleCalibratorVideo}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-purple-400/40 bg-purple-500/20 px-2.5 py-1 text-xs font-semibold text-purple-200 hover:bg-purple-500/30"
+                        >
+                          {calibratorVideoPaused ? (
+                            <>
+                              <Play className="w-3 h-3" /> Play Video
+                            </>
+                          ) : (
+                            <>
+                              <Pause className="w-3 h-3" /> Pause Video
+                            </>
+                          )}
+                        </button>
+                      )}
                       <div className="inline-flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5">
                         <button
                           type="button"
@@ -592,11 +682,26 @@ export function MockupPresetManager({
                       style={{ width: `${calibratorZoom * 100}%` }}
                       className="relative select-none touch-none"
                     >
-                      <img
-                        src={active.backgroundImageUrl || "/assets/mockups/billboard.jpg"}
-                        alt={active.name}
-                        className="block w-full h-auto pointer-events-none"
-                      />
+                      {isBgVideo ? (
+                        <video
+                          key={active.backgroundImageUrl || "bg-video"}
+                          ref={calibratorVideoRef}
+                          src={active.backgroundImageUrl || ""}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          onPlay={() => setCalibratorVideoPaused(false)}
+                          onPause={() => setCalibratorVideoPaused(true)}
+                          className="block w-full h-auto pointer-events-none"
+                        />
+                      ) : (
+                        <img
+                          src={active.backgroundImageUrl || "/assets/mockups/billboard.jpg"}
+                          alt={active.name}
+                          className="block w-full h-auto pointer-events-none"
+                        />
+                      )}
                       <svg
                         viewBox="0 0 100 100"
                         preserveAspectRatio="none"
@@ -809,9 +914,11 @@ export function MockupPresetManager({
         onClose={() => setMediaOpen(false)}
         onSelect={(url) => {
           updateActive({ backgroundImageUrl: url });
+          setCalibratorVideoPaused(false);
           setMediaOpen(false);
         }}
-        title="Pilih Background Mockup"
+        title="Pilih Foto / Video Background Mockup"
+        acceptVideo={true}
       />
     </div>
   );

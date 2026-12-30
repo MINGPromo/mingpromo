@@ -3,6 +3,14 @@ export interface MockupCornerPoint {
   y: number;
 }
 
+const VIDEO_URL_RE = /\.(mp4|webm|mov)$/i;
+
+export function isMockupVideoUrl(url?: string | null): boolean {
+  if (!url) return false;
+  const clean = url.split(/[?#]/)[0]?.trim() ?? "";
+  return VIDEO_URL_RE.test(clean);
+}
+
 export interface MockupPresetItem {
   id: string;
   name: string;
