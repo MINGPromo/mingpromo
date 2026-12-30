@@ -1,0 +1,4153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Adsman by MING — RPG Multi-Character Mockup Previewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Three.js & OrbitControls via CDN (0 KB External 3D Assets) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root {
+      --bg-primary: #070b14;
+      --bg-surface: #111827;
+      --border-color: rgba(148, 163, 184, 0.16);
+      --accent: #00b8ff;
+      --accent-glow: rgba(0, 184, 255, 0.35);
+      --gold: #ffcf00;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .main-card {
+      width: 100%;
+      max-width: 1240px;
+      background: linear-gradient(180deg, #0d1424 0%, #090e1a 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    /* STAGE VIEWPORT */
+    .viewport-wrapper {
+      position: relative;
+      width: 100%;
+      height: clamp(480px, 64vh, 690px);
+      background: radial-gradient(circle at 50% 42%, #13213d 0%, #070b14 72%);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #canvasContainer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #canvasContainer canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+
+    .stage-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 54%, rgba(4, 7, 15, 0.45) 100%),
+        linear-gradient(180deg, rgba(4, 7, 15, 0.38) 0%, transparent 16%, transparent 78%, rgba(4, 7, 15, 0.72) 100%);
+      z-index: 2;
+      transition: opacity 0.25s ease;
+    }
+
+    .viewport-wrapper.light-arena .stage-vignette {
+      opacity: 0.14;
+    }
+
+    /* TOP HUD */
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-class-badge {
+      pointer-events: auto;
+      background: rgba(9, 14, 26, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      max-width: 330px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-eyebrow {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .hud-class-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .hud-class-role {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hud-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      max-width: 500px;
+    }
+
+    .hud-pill {
+      background: rgba(9, 14, 26, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .hud-pill:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: rgba(0, 184, 255, 0.2);
+    }
+
+    .hud-pill.active {
+      background: var(--accent);
+      color: #061018;
+      border-color: var(--accent);
+      font-weight: 700;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .hud-pill.snapshot-btn {
+      background: linear-gradient(135deg, #ffcf00, #f59e0b);
+      color: #0b1120;
+      border-color: rgba(255, 207, 0, 0.6);
+      font-weight: 800;
+    }
+
+    /* BOTTOM ROSTER BAR + SQUAD BAR */
+    .roster-bar-wrap {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .roster-group {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(9, 14, 26, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+    }
+
+    .roster-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .roster-card:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+    .roster-card.active {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--card-accent, var(--accent));
+      color: #ffffff;
+      box-shadow: 0 0 16px color-mix(in srgb, var(--card-accent, var(--accent)) 40%, transparent);
+    }
+
+    .roster-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #061018;
+      background: var(--card-accent, var(--accent));
+      flex-shrink: 0;
+    }
+
+    .roster-text { display: flex; flex-direction: column; line-height: 1.12; }
+    .roster-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.84rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .roster-sub { font-size: 0.63rem; color: var(--text-muted); white-space: nowrap; }
+
+    .formation-toggle {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(9, 14, 26, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 5px;
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .formation-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .formation-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+    .formation-btn.active {
+      background: var(--gold);
+      color: #0b1120;
+      box-shadow: 0 0 12px rgba(255, 207, 0, 0.35);
+    }
+
+    .drag-hint {
+      position: absolute;
+      right: 16px;
+      bottom: 108px;
+      z-index: 5;
+      font-size: 0.69rem;
+      color: rgba(226, 232, 240, 0.78);
+      background: rgba(9, 14, 26, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 5px 11px;
+      pointer-events: none;
+    }
+
+    /* CONTROLS PANEL */
+    .controls-panel {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      background: #0b1120;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .control-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .field-val {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .upload-box {
+      position: relative;
+      border: 1.5px dashed rgba(0, 184, 255, 0.45);
+      background: rgba(0, 184, 255, 0.06);
+      border-radius: 12px;
+      padding: 11px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upload-box:hover, .upload-box.drag-over {
+      border-color: var(--accent);
+      background: rgba(0, 184, 255, 0.14);
+    }
+    .upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .upload-title { font-size: 0.78rem; font-weight: 700; color: #ffffff; }
+    .upload-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+
+    .upload-status {
+      font-size: 0.72rem;
+      color: #34d399;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+    .upload-status.show { display: flex; }
+
+    .btn-mini {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .btn-mini:hover { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .seg-control {
+      display: flex;
+      background: #0a101d;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg-btn:hover { color: #ffffff; }
+    .seg-btn.active { background: var(--accent); color: #061018; }
+
+    select.ctrl-select {
+      width: 100%;
+      background: #0a101d;
+      border: 1px solid var(--border-color);
+      color: #f8fafc;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      outline: none;
+    }
+    select.ctrl-select:focus { border-color: var(--accent); }
+
+    input[type="range"].ctrl-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .swatch-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .swatch-btn {
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .swatch-btn:hover { transform: scale(1.1); }
+    .swatch-btn.active { border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
+
+    .color-input-wrap input[type="color"] {
+      width: 26px;
+      height: 23px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      background: #0a101d;
+      border: 1px solid var(--border-color);
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .checkbox-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+    .contextual-block {
+      display: none;
+      background: rgba(0, 184, 255, 0.06);
+      border: 1px solid rgba(0, 184, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .contextual-block.visible { display: block; }
+
+    .action-bar { display: flex; gap: 8px; margin-top: auto; }
+    .btn-primary {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .btn-secondary {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    #secondaryUploadSection { display: none; }
+    #secondaryUploadSection.visible { display: block; }
+
+    @media (max-width: 980px) {
+      .controls-panel { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 0; }
+      .viewport-wrapper { height: 500px; }
+      .controls-panel { grid-template-columns: 1fr; padding: 14px; }
+      .drag-hint { display: none; }
+      .hud-class-badge { padding: 7px 10px; max-width: 210px; }
+      .hud-class-name { font-size: 1.12rem; }
+      .roster-card { padding: 5px 7px; }
+      .roster-avatar { width: 26px; height: 26px; font-size: 0.74rem; }
+      .roster-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-card">
+    <!-- 3D RPG CHARACTER STAGE -->
+    <div class="viewport-wrapper" id="viewportWrapper">
+      <div id="canvasContainer"></div>
+      <div class="stage-vignette"></div>
+
+      <!-- Top HUD -->
+      <div class="hud-top">
+        <div class="hud-class-badge" id="hudClassBadge">
+          <div class="hud-eyebrow">
+            <span class="dot"></span>
+            <span data-i18n="eyebrow">ADSMAN BY MING // RPG SELECT</span>
+          </div>
+          <div class="hud-class-name" id="hudClassName">MING OFFICIAL</div>
+          <div class="hud-class-role" id="hudClassRole">Official Raglan Uniform • Sci-Fi Dual-Screen Lightbox</div>
+        </div>
+
+        <div class="hud-actions">
+          <button type="button" class="hud-pill active" data-cam="hero" data-i18n="camHero">3/4 Hero</button>
+          <button type="button" class="hud-pill" data-cam="front" data-i18n="camFront">Depan</button>
+          <button type="button" class="hud-pill" data-cam="back" data-i18n="camBack">Layar Utama</button>
+          <button type="button" class="hud-pill" data-cam="closeup" data-i18n="camClose">Close-up</button>
+          <button type="button" class="hud-pill" data-cam="squad" data-i18n="camSquad">Parade</button>
+          <button type="button" class="hud-pill snapshot-btn" id="btnDownloadSnapshot" data-i18n="btnSnapshot">⬇ PNG</button>
+        </div>
+      </div>
+
+      <div class="drag-hint" data-i18n="dragHint">Drag untuk putar 360° • Scroll zoom</div>
+
+      <!-- Bottom RPG 5-Character Roster Bar + Formation Selector -->
+      <div class="roster-bar-wrap">
+        <div class="roster-group" id="rosterGroup">
+          <button type="button" class="roster-card active" data-class="street" style="--card-accent:#00b8ff">
+            <span class="roster-avatar">MO</span>
+            <span class="roster-text">
+              <span class="roster-name">MING Official</span>
+              <span class="roster-sub" data-i18n="roleStreetShort">Monolith Dual</span>
+            </span>
+          </button>
+          <button type="button" class="roster-card" data-class="golden" style="--card-accent:#f5c542">
+            <span class="roster-avatar">GM</span>
+            <span class="roster-text">
+              <span class="roster-name">Golden Man</span>
+              <span class="roster-sub" data-i18n="roleGoldenShort">Statue &amp; Sign</span>
+            </span>
+          </button>
+          <button type="button" class="roster-card" data-class="costume" style="--card-accent:#fb923c">
+            <span class="roster-avatar">PC</span>
+            <span class="roster-text">
+              <span class="roster-name">Product Suit</span>
+              <span class="roster-sub" data-i18n="roleCostumeShort">3D Mascot CFD</span>
+            </span>
+          </button>
+          <button type="button" class="roster-card" data-class="ambassador" style="--card-accent:#ef4444">
+            <span class="roster-avatar">BA</span>
+            <span class="roster-text">
+              <span class="roster-name">Ambassador</span>
+              <span class="roster-sub" data-i18n="roleAmbShort">SPG / Crew</span>
+            </span>
+          </button>
+          <button type="button" class="roster-card" data-class="night" style="--card-accent:#a855f7">
+            <span class="roster-avatar">NS</span>
+            <span class="roster-text">
+              <span class="roster-name">Night Striker</span>
+              <span class="roster-sub" data-i18n="roleNightShort">Festival LED</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="formation-toggle" id="formationToggle" title="Squad Formation">
+          <button type="button" class="formation-btn" data-squad="unit" data-i18n="modeUnitOnly">UNIT ONLY</button>
+          <button type="button" class="formation-btn active" data-squad="solo">1x SOLO</button>
+          <button type="button" class="formation-btn" data-squad="trio">3x TRIO</button>
+          <button type="button" class="formation-btn" data-squad="squad">5x SQUAD</button>
+          <button type="button" class="formation-btn" data-squad="mix" data-i18n="modeMix">MIX PARADE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EQUIPMENT / LOADOUT CONTROL PANEL -->
+    <div class="controls-panel">
+      <!-- Column 1: Creative Upload -->
+      <div class="control-card">
+        <div class="card-title">
+          <span data-i18n="panelCreative">1. Materi Iklan &amp; Brand</span>
+          <span style="font-size:0.7rem;color:#94a3b8;">IMG / VIDEO</span>
+        </div>
+
+        <div class="upload-box" id="mainDropZone">
+          <input type="file" id="mainFileInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+          <div class="upload-title" id="mainUploadTitle" data-i18n="uploadMain">Upload Desain Utama (Board / Sign)</div>
+          <div class="upload-sub" data-i18n="uploadSub">JPG, PNG, WebP, atau MP4/WebM</div>
+        </div>
+
+        <div class="upload-status" id="mainUploadStatus">
+          <span id="mainFileName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">poster.webp</span>
+          <button type="button" class="btn-mini" id="btnClearMain" data-i18n="clear">Hapus</button>
+        </div>
+
+        <label class="checkbox-row">
+          <span id="secondaryCheckboxLabel" data-i18n="secondaryDefault">Panel Sekunder / Kostum Depan: Ikut Utama</span>
+          <input type="checkbox" id="chkSecondaryDefault" checked>
+        </label>
+
+        <div id="secondaryUploadSection">
+          <div class="upload-box" id="secondaryDropZone">
+            <input type="file" id="secondaryFileInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+            <div class="upload-title" id="secondaryUploadTitle" data-i18n="uploadSecondary">Upload Desain Sekunder (Header / Wrap Kostum)</div>
+            <div class="upload-sub" data-i18n="uploadSecondarySub">Custom panel atas depan atau wrap kostum 3D depan</div>
+          </div>
+          <div class="upload-status" id="secondaryUploadStatus" style="margin-top:6px;">
+            <span id="secondaryFileName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">wrap.webp</span>
+            <button type="button" class="btn-mini" id="btnClearSecondary" data-i18n="clear">Hapus</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label"><span data-i18n="fitMode">Mode Tampilan Gambar</span></div>
+          <div class="seg-control" id="fitModeControl">
+            <button type="button" class="seg-btn active" data-fit="cover">Cover (Full)</button>
+            <button type="button" class="seg-btn" data-fit="contain">Contain (Utuh)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 2: Contextual Equipment & Uniform -->
+      <div class="control-card">
+        <div class="card-title">
+          <span data-i18n="panelLoadout">2. Equipment, Prop &amp; Seragam</span>
+        </div>
+
+        <!-- Contextual: Handheld Prop Shape (Golden Man & Ambassador) -->
+        <div class="contextual-block" id="propShapeBlock">
+          <div class="field-label"><span data-i18n="propShapeLabel">Bentuk Handheld Sign / Prop</span></div>
+          <div class="seg-control" id="propShapeControl">
+            <button type="button" class="seg-btn active" data-prop="disc">Round Disc</button>
+            <button type="button" class="seg-btn" data-prop="plaque">Plaque</button>
+            <button type="button" class="seg-btn" data-prop="wide">Wide Cutout</button>
+          </div>
+        </div>
+
+        <!-- Contextual: 3D Costume Shape (Product Suit) -->
+        <div class="contextual-block" id="costumeShapeBlock">
+          <div class="field-label"><span data-i18n="costumeShapeLabel">Bentuk Kostum Produk 3D (Depan)</span></div>
+          <div class="seg-control" id="costumeShapeControl">
+            <button type="button" class="seg-btn active" data-costume="cup">Giant Cup</button>
+            <button type="button" class="seg-btn" data-costume="can">Giant Can</button>
+            <button type="button" class="seg-btn" data-costume="box">Giant Box</button>
+          </div>
+        </div>
+
+        <!-- Contextual: Ambassador Gear Mode -->
+        <div class="contextual-block" id="ambGearBlock">
+          <div class="field-label"><span data-i18n="ambGearLabel">Gear Brand Ambassador</span></div>
+          <div class="seg-control" id="ambGearControl">
+            <button type="button" class="seg-btn active" data-ambgear="none">Hero Pose</button>
+            <button type="button" class="seg-btn" data-ambgear="handheld">Handheld Sign</button>
+            <button type="button" class="seg-btn" data-ambgear="monolith">Backboard</button>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <div class="field-label"><span data-i18n="boardType">Tipe Panel</span></div>
+            <div class="seg-control" id="boardTypeControl">
+              <button type="button" class="seg-btn active" data-board="lightbox">Lightbox</button>
+              <button type="button" class="seg-btn" data-board="led">LED</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-label"><span data-i18n="scanlines">LED Grid</span></div>
+            <select class="ctrl-select" id="ledGridSelect">
+              <option value="off" selected>Off</option>
+              <option value="subtle">Subtle</option>
+              <option value="strong">Strong</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="brightness">Glow Neon &amp; Layar</span>
+            <span class="field-val" id="brightnessVal">95%</span>
+          </div>
+          <input type="range" class="ctrl-range" id="sliderBrightness" min="30" max="150" value="95">
+        </div>
+
+        <div>
+          <div class="field-label"><span data-i18n="uniformColor">Warna Seragam / Blazer / Aksen</span></div>
+          <div class="swatch-row" id="uniformSwatches">
+            <button type="button" class="swatch-btn active" data-color="#1cb5b2" style="background:#1cb5b2" title="MING Teal"></button>
+            <button type="button" class="swatch-btn" data-color="#dc2626" style="background:#dc2626" title="Brand Red"></button>
+            <button type="button" class="swatch-btn" data-color="#e5be49" style="background:#e5be49" title="Metallic Gold"></button>
+            <button type="button" class="swatch-btn" data-color="#111827" style="background:#111827" title="Obsidian"></button>
+            <button type="button" class="swatch-btn" data-color="#f8fafc" style="background:#f8fafc" title="White"></button>
+            <button type="button" class="swatch-btn" data-color="#2563eb" style="background:#2563eb" title="Royal Blue"></button>
+            <label class="color-input-wrap">
+              <input type="color" id="uniformColorPicker" value="#1cb5b2">
+            </label>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <div class="field-label"><span data-i18n="frameColor">Casing Unit</span></div>
+            <div class="swatch-row" id="frameSwatches">
+              <button type="button" class="swatch-btn active" data-color="#e7e5e0" style="background:#e7e5e0"></button>
+              <button type="button" class="swatch-btn" data-color="#1e293b" style="background:#1e293b"></button>
+              <button type="button" class="swatch-btn" data-color="#00b2be" style="background:#00b2be"></button>
+              <label class="color-input-wrap"><input type="color" id="frameColorPicker" value="#e7e5e0"></label>
+            </div>
+          </div>
+          <div>
+            <div class="field-label"><span data-i18n="neonColor">Warna Neon</span></div>
+            <div class="swatch-row" id="neonSwatches">
+              <button type="button" class="swatch-btn active" data-color="#00b8ff" style="background:#00b8ff"></button>
+              <button type="button" class="swatch-btn" data-color="#f5c542" style="background:#f5c542"></button>
+              <button type="button" class="swatch-btn" data-color="#a855f7" style="background:#a855f7"></button>
+              <label class="color-input-wrap"><input type="color" id="neonColorPicker" value="#00b8ff"></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 3: Pose, Studio & Export -->
+      <div class="control-card">
+        <div class="card-title">
+          <span data-i18n="panelStage">3. Pose, Studio &amp; Export</span>
+        </div>
+
+        <div>
+          <div class="field-label"><span data-i18n="poseLabel">Pose / Animasi Karakter</span></div>
+          <select class="ctrl-select" id="poseSelect">
+            <option value="walk" selected data-i18n="poseWalk">Berjalan (Jalan Biasa)</option>
+            <option value="idle" data-i18n="poseIdle">Diam (Berdiri)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="field-label"><span data-i18n="arenaLabel">Studio / Arena</span></div>
+          <select class="ctrl-select" id="arenaSelect">
+            <option value="cfd" selected>Daylight CFD (Sudirman–Thamrin)</option>
+            <option value="night">Night Festival (Event Malam)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span data-i18n="rotateSpeed">Kecepatan Orbit Kamera</span>
+            <span class="field-val" id="speedVal">18°/s</span>
+          </div>
+          <input type="range" class="ctrl-range" id="sliderSpeed" min="0" max="90" value="18">
+        </div>
+
+        <label class="checkbox-row" id="crowdToggleRow">
+          <span data-i18n="crowdLabel">Keramaian Orang &amp; Sepeda (Crowd)</span>
+          <input type="checkbox" id="chkCrowdToggle" checked>
+        </label>
+
+        <div class="action-bar">
+          <button type="button" class="btn-primary" id="btnExportPng" data-i18n="btnDownloadFull">Download Snapshot PNG</button>
+          <button type="button" class="btn-secondary" id="btnResetAll" data-i18n="btnReset">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="hidden" id="selectClass" value="street">
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ============================================================
+      // 1. I18N
+      // ============================================================
+      const I18N = {
+        id: {
+          eyebrow: "ADSMAN BY MING // PILIH KARAKTER RPG",
+          camHero: "3/4 Hero",
+          camFront: "Depan",
+          camBack: "Layar Utama",
+          camClose: "Close-up",
+          camSquad: "Parade",
+          btnSnapshot: "⬇ PNG",
+          dragHint: "Drag untuk putar 360° • Scroll zoom",
+          roleStreetShort: "Monolith Dual",
+          roleGoldenShort: "Statue & Sign",
+          roleCostumeShort: "3D Mascot CFD",
+          roleAmbShort: "SPG / Crew",
+          roleNightShort: "Festival LED",
+          modeUnitOnly: "UNIT ONLY",
+          modeMix: "MIX PARADE",
+          panelCreative: "1. Materi Iklan & Brand",
+          uploadMain: "Upload Desain Utama (Board / Sign)",
+          uploadSub: "JPG, PNG, WebP, atau MP4/WebM",
+          clear: "Hapus",
+          secondaryDefault: "Panel Sekunder / Kostum Depan: Ikut Utama",
+          uploadSecondary: "Upload Desain Sekunder (Header / Wrap Kostum)",
+          uploadSecondarySub: "Custom panel atas depan atau wrap kostum 3D depan",
+          fitMode: "Mode Tampilan Gambar",
+          panelLoadout: "2. Equipment, Prop & Seragam",
+          propShapeLabel: "Bentuk Handheld Sign / Prop",
+          costumeShapeLabel: "Bentuk Kostum Produk 3D (Depan)",
+          ambGearLabel: "Gear Brand Ambassador",
+          boardType: "Tipe Panel",
+          scanlines: "LED Grid",
+          brightness: "Glow Neon & Layar",
+          uniformColor: "Warna Seragam / Blazer / Aksen",
+          frameColor: "Casing Unit",
+          neonColor: "Warna Neon",
+          panelStage: "3. Pose, Studio & Export",
+          poseLabel: "Pose / Animasi Karakter",
+          poseWalk: "Berjalan (Jalan Biasa)",
+          poseIdle: "Diam (Berdiri)",
+          arenaLabel: "Studio / Arena",
+          rotateSpeed: "Kecepatan Orbit Kamera",
+          crowdLabel: "Keramaian Orang & Sepeda (Crowd)",
+          btnDownloadFull: "Download Snapshot PNG",
+          btnReset: "Reset",
+        },
+        en: {
+          eyebrow: "ADSMAN BY MING // RPG CHARACTER SELECT",
+          camHero: "3/4 Hero",
+          camFront: "Front",
+          camBack: "Main Screen",
+          camClose: "Close-up",
+          camSquad: "Parade",
+          btnSnapshot: "⬇ PNG",
+          dragHint: "Drag to rotate 360° • Scroll to zoom",
+          roleStreetShort: "Dual Monolith",
+          roleGoldenShort: "Statue & Sign",
+          roleCostumeShort: "3D Mascot CFD",
+          roleAmbShort: "SPG / Crew",
+          roleNightShort: "Festival LED",
+          modeUnitOnly: "UNIT ONLY",
+          modeMix: "MIX PARADE",
+          panelCreative: "1. Brand & Ad Creative",
+          uploadMain: "Upload Main Design (Board / Sign)",
+          uploadSub: "JPG, PNG, WebP, or MP4/WebM",
+          clear: "Clear",
+          secondaryDefault: "Secondary Panel / Front Costume: Sync Main",
+          uploadSecondary: "Upload Secondary Design (Header / Costume Wrap)",
+          uploadSecondarySub: "Custom front top header or 3D costume wrap",
+          fitMode: "Image Fit Mode",
+          panelLoadout: "2. Equipment, Props & Uniform",
+          propShapeLabel: "Handheld Sign / Prop Shape",
+          costumeShapeLabel: "3D Front Product Costume Shape",
+          ambGearLabel: "Brand Ambassador Gear",
+          boardType: "Panel Type",
+          scanlines: "LED Grid",
+          brightness: "Neon & Screen Glow",
+          uniformColor: "Uniform / Blazer / Accent Color",
+          frameColor: "Unit Casing",
+          neonColor: "Neon Accent",
+          panelStage: "3. Pose, Studio & Export",
+          poseLabel: "Character Pose / Animation",
+          poseWalk: "Walking (Normal Walk)",
+          poseIdle: "Idle (Standing)",
+          arenaLabel: "Studio / Arena",
+          rotateSpeed: "Camera Orbit Speed",
+          crowdLabel: "Background Crowd & Cyclists",
+          btnDownloadFull: "Download Snapshot PNG",
+          btnReset: "Reset",
+        },
+      };
+
+      let currentLang = "id";
+      function applyLocale(lang) {
+        currentLang = lang === "en" ? "en" : "id";
+        const dict = I18N[currentLang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        updateHud();
+      }
+
+      // ============================================================
+      // 2. FIVE RPG ARCHETYPES
+      // ============================================================
+      const CLASSES = {
+        street: {
+          name: "MING OFFICIAL",
+          roleId: "Seragam Raglan Resmi • Monolith Sci-Fi Dual-Screen & Harness",
+          roleEn: "Official Raglan Uniform • Dual-Screen Sci-Fi Monolith & Harness",
+          accent: "#00b8ff",
+          uniformColor: "#1cb5b2",
+          frameColor: "#e7e5e0",
+          neonColor: "#00b8ff",
+          boardType: "lightbox",
+          pose: "walk",
+          arena: "cfd",
+        },
+        golden: {
+          name: "GOLDEN MAN",
+          roleId: "Living Statue Emas Metalik • Topi Bowler & Handheld Sign",
+          roleEn: "Metallic Gold Living Statue • Bowler Hat & Handheld Sign",
+          accent: "#f5c542",
+          uniformColor: "#e5be49",
+          frameColor: "#e7e5e0",
+          neonColor: "#f5c542",
+          boardType: "lightbox",
+          pose: "idle",
+          arena: "night",
+        },
+        costume: {
+          name: "PRODUCT SUIT",
+          roleId: "Kostum Produk 3D Raksasa + Backboard + Sampling CFD",
+          roleEn: "Giant 3D Front Product Costume + Backboard + Street Sampling",
+          accent: "#fb923c",
+          uniformColor: "#f8fafc",
+          frameColor: "#e7e5e0",
+          neonColor: "#38bdf8",
+          boardType: "lightbox",
+          pose: "walk",
+          arena: "cfd",
+        },
+        ambassador: {
+          name: "BRAND AMBASSADOR",
+          roleId: "Karakter Wanita Elegan • Blazer Tailored, Rok & Brand Presenter",
+          roleEn: "Female Brand Ambassador • Tailored Blazer, Skirt & Presenter",
+          accent: "#ef4444",
+          uniformColor: "#dc2626",
+          frameColor: "#e7e5e0",
+          neonColor: "#ef4444",
+          boardType: "lightbox",
+          pose: "idle",
+          arena: "cfd",
+        },
+        night: {
+          name: "NIGHT STRIKER",
+          roleId: "Streetwear Hoodie Gelap • Digital LED Glow Tinggi & Cyber Visor",
+          roleEn: "Dark Streetwear Hoodie • High-Glow Digital LED & Cyber Visor",
+          accent: "#a855f7",
+          uniformColor: "#111827",
+          frameColor: "#1e293b",
+          neonColor: "#a855f7",
+          boardType: "led",
+          pose: "walk",
+          arena: "night",
+        },
+      };
+
+      const ARENAS = {
+        cfd: {
+          bg: "#7eb6e6",
+          fog: "#a7c4de",
+          fogDensity: 0.0038,
+          ambient: 0xe2e8f0,
+          ambientInt: 0.36,
+          hemiSky: 0x93c5fd,
+          hemiGround: 0x334155,
+          hemiInt: 0.34,
+          keyColor: 0xfff8eb,
+          keyInt: 0.92,
+          backKeyInt: 0.22,
+          rimInt: 0.0,
+          warmSpotInt: 0.0,
+          exposure: 0.88,
+          viewportBg: "linear-gradient(180deg, #3b82f6 0%, #93c5fd 58%, #94a3b8 100%)",
+          lightMode: true,
+        },
+        night: {
+          bg: "#070614",
+          fog: "#0b091e",
+          fogDensity: 0.0082,
+          ambient: 0x8b5cf6,
+          ambientInt: 0.36,
+          hemiSky: 0x312e81,
+          hemiGround: 0x1e1b2e,
+          hemiInt: 0.3,
+          keyColor: 0xffedd5,
+          keyInt: 0.88,
+          backKeyInt: 0.28,
+          rimInt: 1.85,
+          warmSpotInt: 0.72,
+          exposure: 1.0,
+          viewportBg: "radial-gradient(circle at 50% 35%, #2e1065 0%, #070614 74%)",
+          lightMode: false,
+        },
+      };
+
+      const state = {
+        classKey: "street",
+        formation: "solo", // "unit" | "solo" | "trio" | "squad" | "mix"
+        propShape: "disc", // "disc" | "plaque" | "wide"
+        costumeShape: "cup", // "cup" | "can" | "box"
+        ambGear: "none", // "none" | "handheld" | "monolith"
+        boardType: "lightbox",
+        fitMode: "cover",
+        secondaryDefault: true,
+        brightness: 0.95,
+        ledGrid: "off",
+        uniformColor: "#1cb5b2",
+        frameColor: "#e7e5e0",
+        neonColor: "#00b8ff",
+        pose: "walk", // "walk" | "idle"
+        arena: "cfd", // "cfd" | "night"
+        rotateSpeed: 18,
+        showCrowd: true,
+      };
+
+      // ============================================================
+      // 3. THREE.JS SCENE
+      // ============================================================
+      const container = document.getElementById("canvasContainer");
+      const viewportWrapper = document.getElementById("viewportWrapper");
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(ARENAS.cfd.bg);
+      scene.fog = new THREE.FogExp2(ARENAS.cfd.fog, ARENAS.cfd.fogDensity);
+
+      const camera = new THREE.PerspectiveCamera(
+        38,
+        container.clientWidth / Math.max(1, container.clientHeight),
+        0.1,
+        280
+      );
+      camera.position.set(2.4, 1.82, 4.1);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        preserveDrawingBuffer: true,
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = ARENAS.cfd.exposure;
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.target.set(0, 1.28, 0);
+      controls.minDistance = 1.5;
+      controls.maxDistance = 14;
+      controls.maxPolarAngle = Math.PI / 2 - 0.04;
+
+      const ambientLight = new THREE.AmbientLight(0xe2e8f0, 0.36);
+      scene.add(ambientLight);
+      const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x334155, 0.34);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff8eb, 0.92);
+      keyLight.position.set(5.5, 9.5, 6.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 28;
+      keyLight.shadow.camera.left = -7;
+      keyLight.shadow.camera.right = 7;
+      keyLight.shadow.camera.top = 7;
+      keyLight.shadow.camera.bottom = -7;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+      scene.add(keyLight.target);
+
+      const backKeyLight = new THREE.DirectionalLight(0xe0f2fe, 0.22);
+      backKeyLight.position.set(-4.0, 5.2, -5.5);
+      scene.add(backKeyLight);
+
+      const rimLight = new THREE.PointLight(0x00b8ff, 0.0, 18);
+      rimLight.position.set(-2.8, 2.5, -2.5);
+      scene.add(rimLight);
+
+      const warmSpot = new THREE.PointLight(0xfde68a, 0.0, 16);
+      warmSpot.position.set(3.0, 2.8, 2.8);
+      scene.add(warmSpot);
+
+      // Character Root (Moves physically along the avenue when walking!)
+      const turntableGroup = new THREE.Group();
+      scene.add(turntableGroup);
+
+      // ============================================================
+      // 3B. PROCEDURAL JAKARTA SCBD / SUDIRMAN 3D CITY (DUAL DAY/NIGHT)
+      //     Grid blocks, 4-way intersections + live traffic lights,
+      //     iconic JPO skybridge, multi-tier skyscrapers, billboards,
+      //     moving cars & buses, pedestrians, cyclists & 360° sky dome!
+      // ============================================================
+      const TILE_PERIOD = 72; // 72m seamless procedural city cycle (2 intersections + 1 JPO per cycle)
+      const WORLD_HALF_LEN = 144; // 4 tiles = 288m continuous metropolis
+
+      const cityGroup = new THREE.Group();
+      scene.add(cityGroup);
+
+      const cfdOnlyGroup = new THREE.Group();
+      cityGroup.add(cfdOnlyGroup);
+
+      const nightOnlyGroup = new THREE.Group();
+      nightOnlyGroup.visible = false;
+      cityGroup.add(nightOnlyGroup);
+
+      const cityCrowdGroup = new THREE.Group();
+      cityGroup.add(cityCrowdGroup);
+
+      const cfdCyclistGroup = new THREE.Group();
+      cityCrowdGroup.add(cfdCyclistGroup);
+
+      const cityWalkers = [];
+      const cfdCyclists = [];
+      const nightBeams = [];
+      const trafficSignalSets = [];
+      const rooftopBeacons = [];
+      let cfdSkyDome = null;
+      let nightSkyDome = null;
+
+      // Dynamic day/night swappable materials
+      const cityBuildingSets = [];
+      let cityAsphaltMat = null;
+      let citySidewalkMat = null;
+      let cityUrbanBaseMat = null;
+      let cityLampBulbMat = null;
+      let cityJpoLedMat = null;
+
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // 360° Procedural Sky & Distant City Skyline Dome (Eliminates any empty horizon!)
+      function createSkyHorizonDome(isNight) {
+        const c = document.createElement("canvas");
+        c.width = 2048;
+        c.height = 512;
+        const ctx = c.getContext("2d");
+
+        const grad = ctx.createLinearGradient(0, 0, 0, 512);
+        if (isNight) {
+          grad.addColorStop(0.0, "#050412");
+          grad.addColorStop(0.42, "#121030");
+          grad.addColorStop(0.68, "#261646");
+          grad.addColorStop(0.84, "#361a44");
+          grad.addColorStop(1.0, "#0c0a1c");
+        } else {
+          grad.addColorStop(0.0, "#1d4ed8");
+          grad.addColorStop(0.35, "#4f94e8");
+          grad.addColorStop(0.68, "#93c5fd");
+          grad.addColorStop(0.84, "#cbd5e1");
+          grad.addColorStop(1.0, "#64748b");
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 2048, 512);
+
+        if (isNight) {
+          for (let i = 0; i < 260; i++) {
+            const sx = (i * 197) % 2048;
+            const sy = (i * 89) % 235;
+            const r = (i % 3) * 0.55 + 0.65;
+            ctx.fillStyle = i % 5 === 0 ? "rgba(196,181,253,0.75)" : "rgba(255,255,255,0.65)";
+            ctx.beginPath();
+            ctx.arc(sx, sy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          const glow = ctx.createLinearGradient(0, 320, 0, 445);
+          glow.addColorStop(0, "rgba(251,191,36,0)");
+          glow.addColorStop(0.7, "rgba(251,191,36,0.16)");
+          glow.addColorStop(1, "rgba(168,85,247,0.22)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 320, 2048, 125);
+        } else {
+          ctx.fillStyle = "rgba(255,255,255,0.42)";
+          for (let i = 0; i < 30; i++) {
+            const cx = (i * 173 + 60) % 2048;
+            const cy = 65 + (i * 41) % 165;
+            const rx = 55 + (i % 4) * 32;
+            const ry = 15 + (i % 3) * 8;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(cx + rx * 0.45, cy + 5, rx * 0.7, ry * 0.85, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Continuous 360° Distant Skyline Silhouettes (2 depth layers)
+        const horizonY = 442;
+        for (let layer = 0; layer < 2; layer++) {
+          ctx.fillStyle = isNight
+            ? layer === 0 ? "#14112b" : "#0a0818"
+            : layer === 0 ? "#7c8fa6" : "#56687f";
+          let bx = 0;
+          let seed = layer === 0 ? 13 : 37;
+          while (bx < 2048) {
+            seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+            const bw = 20 + (seed % 44);
+            const bh = (layer === 0 ? 60 : 40) + ((seed >> 8) % (layer === 0 ? 130 : 90));
+            ctx.fillRect(bx, horizonY - bh, bw - 3, bh + 80);
+
+            if (isNight && layer === 1) {
+              for (let wy = horizonY - bh + 8; wy < horizonY - 6; wy += 9) {
+                for (let wx = bx + 4; wx < bx + bw - 8; wx += 7) {
+                  if (((wx * 13 + wy * 7) % 11) > 4) {
+                    ctx.fillStyle = (wx + wy) % 7 === 0 ? "#38bdf8" : "#fde68a";
+                    ctx.fillRect(wx, wy, 3, 4);
+                  }
+                }
+              }
+              ctx.fillStyle = "#0a0818";
+            }
+            bx += bw;
+          }
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+
+        const domeGroup = new THREE.Group();
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(165, 165, 170, 40, 1, true),
+          new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
+        );
+        cyl.position.y = 54;
+        domeGroup.add(cyl);
+
+        const cap = new THREE.Mesh(
+          new THREE.CircleGeometry(166, 32),
+          new THREE.MeshBasicMaterial({ color: isNight ? 0x050412 : 0x1d4ed8, side: THREE.BackSide, fog: false })
+        );
+        cap.rotation.x = Math.PI / 2;
+        cap.position.y = 138;
+        domeGroup.add(cap);
+
+        return domeGroup;
+      }
+
+      // Procedural Textured Asphalt (makes forward footsteps visibly crisp!)
+      function createAsphaltTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#2b3442";
+        ctx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 2600; i++) {
+          const x = (i * 73) % 256;
+          const y = (i * 151) % 256;
+          ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.05)" : "rgba(10,15,28,0.22)";
+          ctx.fillRect(x, y, 2, 2);
+        }
+        ctx.fillStyle = "rgba(15,23,42,0.22)";
+        ctx.fillRect(0, 126, 256, 2);
+        ctx.fillRect(126, 0, 2, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(72, 8);
+        return tex;
+      }
+
+      // Procedural Sidewalk Paving Tile Texture
+      function createSidewalkTileTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#7e8999";
+        ctx.fillRect(0, 0, 256, 256);
+        const step = 32;
+        for (let r = 0; r < 8; r++) {
+          for (let col = 0; col < 8; col++) {
+            const shade = 122 + ((r * 5 + col * 11) % 16);
+            ctx.fillStyle = "rgb(" + shade + "," + (shade + 4) + "," + (shade + 10) + ")";
+            ctx.fillRect(col * step + 1, r * step + 1, step - 2, step - 2);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(14, 2);
+        return tex;
+      }
+
+      // Procedural Architectural Building Facade Textures (Day + Night Emissive pair!)
+      function createBuildingFacadePair(styleIdx) {
+        const w = 256, h = 512;
+        const dayC = document.createElement("canvas");
+        dayC.width = w; dayC.height = h;
+        const dCtx = dayC.getContext("2d");
+
+        const nightC = document.createElement("canvas");
+        nightC.width = w; nightC.height = h;
+        const nCtx = nightC.getContext("2d");
+
+        const palettes = [
+          // 0: Modern Blue-Steel Curtain Glass Skyscraper
+          { base: "#6b7d93", band: "#4b5e75", winDay: "#1e4b8a", winAlt: "#2b6cb0", glowA: "#fde68a", glowB: "#38bdf8" },
+          // 1: Warm Limestone / Hotel Tower
+          { base: "#9c9488", band: "#78716c", winDay: "#334155", winAlt: "#1e293b", glowA: "#fcd34d", glowB: "#fb923c" },
+          // 2: Contemporary Charcoal & Aluminum Office
+          { base: "#5b6574", band: "#334155", winDay: "#0f3d66", winAlt: "#1d4ed8", glowA: "#fef08a", glowB: "#67e8f9" },
+          // 3: Architectural Slate & Warm Copper Tower
+          { base: "#7c8594", band: "#52525b", winDay: "#1e3a5f", winAlt: "#334155", glowA: "#fed7aa", glowB: "#c084fc" },
+        ];
+        const p = palettes[styleIdx % palettes.length];
+        const rng = createRng(1001 + styleIdx * 77);
+
+        dCtx.fillStyle = p.base;
+        dCtx.fillRect(0, 0, w, h);
+        nCtx.fillStyle = "#000000";
+        nCtx.fillRect(0, 0, w, h);
+
+        const rows = 24;
+        const cols = styleIdx === 0 ? 10 : 8;
+        const rowH = h / rows;
+        const colW = w / cols;
+
+        for (let r = 0; r < rows; r++) {
+          // Horizontal spandrel slab
+          dCtx.fillStyle = p.band;
+          dCtx.fillRect(0, r * rowH, w, 4);
+
+          const floorLitChance = 0.28 + rng() * 0.42;
+          for (let c = 0; c < cols; c++) {
+            const wx = c * colW + 4;
+            const wy = r * rowH + 6;
+            const ww = colW - 8;
+            const wh = rowH - 9;
+
+            // Daytime glass reflection
+            dCtx.fillStyle = rng() > 0.3 ? p.winDay : p.winAlt;
+            dCtx.fillRect(wx, wy, ww, wh);
+            // Subtle diagonal glass highlight
+            dCtx.fillStyle = "rgba(224,242,254,0.22)";
+            dCtx.fillRect(wx + 2, wy + 2, ww * 0.35, wh - 4);
+
+            // Nighttime randomly lit office/hotel windows
+            if (rng() < floorLitChance) {
+              nCtx.fillStyle = rng() > 0.28 ? p.glowA : p.glowB;
+              nCtx.globalAlpha = 0.55 + rng() * 0.42;
+              nCtx.fillRect(wx, wy, ww, wh);
+              nCtx.globalAlpha = 1;
+            }
+          }
+        }
+
+        const dayTex = new THREE.CanvasTexture(dayC);
+        dayTex.encoding = THREE.sRGBEncoding;
+        dayTex.wrapS = THREE.RepeatWrapping;
+        dayTex.wrapT = THREE.RepeatWrapping;
+
+        const nightTex = new THREE.CanvasTexture(nightC);
+        nightTex.encoding = THREE.sRGBEncoding;
+        nightTex.wrapS = THREE.RepeatWrapping;
+        nightTex.wrapT = THREE.RepeatWrapping;
+
+        const mat = new THREE.MeshStandardMaterial({
+          map: dayTex,
+          color: 0xdbe4ef,
+          emissive: new THREE.Color(0xffffff),
+          emissiveMap: nightTex,
+          emissiveIntensity: 0.0,
+          roughness: 0.48,
+          metalness: 0.28,
+        });
+
+        cityBuildingSets.push({ mat, dayColor: 0xdbe4ef, nightColor: 0x1b2236 });
+        return mat;
+      }
+
+      // Glowing Billboard / Venue Signboard Texture Helper
+      function makeCitySignTex(title, subtitle, bgHex, accentHex) {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 160;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createLinearGradient(0, 0, 512, 160);
+        grad.addColorStop(0, bgHex);
+        grad.addColorStop(1, "#0b1120");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 160);
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(8, 8, 496, 144);
+        ctx.shadowColor = accentHex;
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 42px 'Rajdhani', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(title, 256, 76);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = accentHex;
+        ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(subtitle, 256, 118);
+        const t = new THREE.CanvasTexture(c);
+        t.encoding = THREE.sRGBEncoding;
+        return t;
+      }
+
+      // Shared Lightweight Geometries & Material Cache for 120+ NPC Crowd (Optimized 60 FPS!)
+      const liteTorsoGeo = new THREE.CylinderGeometry(0.145, 0.125, 0.52, 7);
+      const liteHeadGeo = new THREE.SphereGeometry(0.108, 7, 7);
+      const liteCapGeo = new THREE.SphereGeometry(0.114, 7, 6, 0, Math.PI * 2, 0, Math.PI * 0.55);
+      const liteCapBrimGeo = new THREE.CylinderGeometry(0.105, 0.118, 0.012, 7, 1, false, -Math.PI * 0.4, Math.PI * 0.8);
+      const liteHijabGeo = new THREE.SphereGeometry(0.122, 7, 7);
+      const liteHeadbandGeo = new THREE.TorusGeometry(0.104, 0.014, 5, 10);
+      const liteThighGeo = new THREE.CylinderGeometry(0.055, 0.044, 0.4, 6);
+      const liteShinGeo = new THREE.CylinderGeometry(0.042, 0.032, 0.39, 6);
+      const liteShoeGeo = new THREE.BoxGeometry(0.086, 0.066, 0.19);
+      const liteUpperArmGeo = new THREE.CylinderGeometry(0.038, 0.032, 0.24, 6);
+      const liteForearmGeo = new THREE.CylinderGeometry(0.03, 0.024, 0.23, 6);
+
+      const liteMatCache = new Map();
+      function getLiteMat(hex, roughness) {
+        const key = hex + "_" + roughness;
+        let m = liteMatCache.get(key);
+        if (!m) {
+          m = new THREE.MeshStandardMaterial({ color: hex, roughness });
+          liteMatCache.set(key, m);
+        }
+        return m;
+      }
+
+      const liteSkinMats = [
+        getLiteMat(0xe2b191, 0.58),
+        getLiteMat(0xd49d7c, 0.6),
+        getLiteMat(0xc58a68, 0.62),
+      ];
+      const liteHairMat = getLiteMat(0x18181b, 0.78);
+      const liteDarkPantMat = getLiteMat(0x1e293b, 0.82);
+
+      // Multi-Joint Procedural NPC (Pelvis -> Torso -> Head + Shoulder/Elbow + Hip/Knee/Shoe!)
+      function createLiteCrowdPerson(shirtHex, pantHex, opts) {
+        const o = opts || {};
+        const g = new THREE.Group();
+        const sMat = getLiteMat(shirtHex, 0.68);
+        const pMat = pantHex ? getLiteMat(pantHex, 0.82) : liteDarkPantMat;
+        const skinM = liteSkinMats[(o.skinIdx || 0) % liteSkinMats.length];
+        const shoeM = getLiteMat(o.shoeHex || 0xf8fafc, 0.52);
+
+        const basePelvisY = 0.875;
+        const pelvis = new THREE.Group();
+        pelvis.position.y = basePelvisY;
+        g.add(pelvis);
+
+        // Torso + Head (merged pelvis/chest mesh saves 124 draw calls!)
+        const torsoGroup = new THREE.Group();
+        torsoGroup.position.y = 0.02;
+        pelvis.add(torsoGroup);
+
+        const chest = new THREE.Mesh(liteTorsoGeo, sMat);
+        chest.position.y = 0.24;
+        torsoGroup.add(chest);
+
+        const headGroup = new THREE.Group();
+        headGroup.position.y = 0.5;
+        torsoGroup.add(headGroup);
+
+        const head = new THREE.Mesh(liteHeadGeo, skinM);
+        head.position.y = 0.12;
+        headGroup.add(head);
+
+        if (o.hijab) {
+          const hijab = new THREE.Mesh(liteHijabGeo, getLiteMat(o.hijab, 0.66));
+          hijab.position.set(0, 0.125, -0.015);
+          headGroup.add(hijab);
+        } else {
+          const hairOrCap = new THREE.Mesh(liteCapGeo, o.cap ? getLiteMat(o.capHex || shirtHex, 0.62) : liteHairMat);
+          hairOrCap.position.y = 0.135;
+          headGroup.add(hairOrCap);
+          if (o.cap) {
+            const brim = new THREE.Mesh(liteCapBrimGeo, getLiteMat(o.capHex || shirtHex, 0.62));
+            brim.position.set(0, 0.14, 0.075);
+            brim.rotation.x = 0.12;
+            headGroup.add(brim);
+          } else if (o.headband) {
+            const hb = new THREE.Mesh(liteHeadbandGeo, getLiteMat(o.headband, 0.55));
+            hb.rotation.x = Math.PI / 2 - 0.15;
+            hb.position.set(0, 0.15, 0.005);
+            headGroup.add(hb);
+          }
+        }
+
+        // Articulated Arms (Shoulder -> Upper Arm -> Elbow -> Forearm)
+        const upperArmMat = o.sleeveless ? skinM : sMat;
+        const forearmMat = o.longSleeve ? sMat : skinM;
+        function buildNpcArm(side) {
+          const shoulder = new THREE.Group();
+          shoulder.position.set(side * 0.175, 0.4, 0);
+          torsoGroup.add(shoulder);
+
+          const upper = new THREE.Mesh(liteUpperArmGeo, upperArmMat);
+          upper.position.y = -0.12;
+          shoulder.add(upper);
+
+          const elbow = new THREE.Group();
+          elbow.position.y = -0.24;
+          shoulder.add(elbow);
+
+          const forearm = new THREE.Mesh(liteForearmGeo, forearmMat);
+          forearm.position.y = -0.115;
+          elbow.add(forearm);
+
+          return { shoulder, elbow };
+        }
+        const lArm = buildNpcArm(-1);
+        const rArm = buildNpcArm(1);
+
+        // Articulated Legs (Hip -> Thigh -> Knee -> Shin + Running Shoe)
+        const shinMat = o.shorts ? skinM : pMat;
+        function buildNpcLeg(side) {
+          const hip = new THREE.Group();
+          hip.position.set(side * 0.08, -0.04, 0);
+          pelvis.add(hip);
+
+          const thigh = new THREE.Mesh(liteThighGeo, pMat);
+          thigh.position.y = -0.2;
+          hip.add(thigh);
+
+          const knee = new THREE.Group();
+          knee.position.y = -0.4;
+          hip.add(knee);
+
+          const shin = new THREE.Mesh(liteShinGeo, shinMat);
+          shin.position.y = -0.195;
+          knee.add(shin);
+
+          const shoe = new THREE.Mesh(liteShoeGeo, shoeM);
+          shoe.position.set(0, -0.4, 0.038);
+          knee.add(shoe);
+
+          return { hip, knee };
+        }
+        const lLeg = buildNpcLeg(-1);
+        const rLeg = buildNpcLeg(1);
+
+        return {
+          group: g,
+          pelvis,
+          basePelvisY,
+          torsoGroup,
+          headGroup,
+          leftLeg: lLeg.hip,
+          leftKnee: lLeg.knee,
+          rightLeg: rLeg.hip,
+          rightKnee: rLeg.knee,
+          leftArm: lArm.shoulder,
+          leftElbow: lArm.elbow,
+          rightArm: rArm.shoulder,
+          rightElbow: rArm.elbow,
+        };
+      }
+
+      function createLiteCyclist(shirtHex, bikeHex) {
+        const root = new THREE.Group();
+        const wheelGeo = new THREE.TorusGeometry(0.32, 0.032, 8, 20);
+        const tireMat = getLiteMat(0x111827, 0.8);
+        const frameM = new THREE.MeshStandardMaterial({ color: bikeHex, roughness: 0.35, metalness: 0.6 });
+
+        const rearWheel = new THREE.Mesh(wheelGeo, tireMat);
+        rearWheel.position.set(-0.52, 0.34, 0);
+        const frontWheel = new THREE.Mesh(wheelGeo, tireMat);
+        frontWheel.position.set(0.52, 0.34, 0);
+        root.add(rearWheel, frontWheel);
+
+        const topTube = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.66, 8), frameM);
+        topTube.rotation.z = Math.PI / 2;
+        topTube.position.set(0.02, 0.74, 0);
+        const seatTube = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 8), frameM);
+        seatTube.position.set(-0.18, 0.58, 0);
+        seatTube.rotation.z = 0.34;
+        const downTube = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.6, 8), frameM);
+        downTube.position.set(0.14, 0.54, 0);
+        downTube.rotation.z = -0.82;
+        const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.13), tireMat);
+        saddle.position.set(-0.28, 0.85, 0);
+        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.68, 8), frameM);
+        fork.position.set(0.41, 0.66, 0);
+        fork.rotation.z = 0.31;
+        const handlebar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.44, 8), tireMat);
+        handlebar.rotation.x = Math.PI / 2;
+        handlebar.position.set(0.31, 0.985, 0);
+
+        // Rotating Bottom-Bracket Crankset & Pedals at (-0.08, 0.34)
+        const crankGroup = new THREE.Group();
+        crankGroup.position.set(-0.08, 0.34, 0);
+        const chainring = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.02, 12), tireMat);
+        chainring.rotation.x = Math.PI / 2;
+        crankGroup.add(chainring);
+        const crankArmGeo = new THREE.BoxGeometry(0.16, 0.026, 0.018);
+        const pedalGeo = new THREE.BoxGeometry(0.085, 0.022, 0.075);
+        // Right pedal at +R (angle 0, z = -0.105 matching rider rightLeg), Left pedal at -R (angle PI, z = +0.105 matching rider leftLeg)
+        const armR = new THREE.Mesh(crankArmGeo, tireMat);
+        armR.position.set(0.075, 0, -0.065);
+        const pedR = new THREE.Mesh(pedalGeo, tireMat);
+        pedR.position.set(0.145, 0, -0.105);
+        const armL = new THREE.Mesh(crankArmGeo, tireMat);
+        armL.position.set(-0.075, 0, 0.065);
+        const pedL = new THREE.Mesh(pedalGeo, tireMat);
+        pedL.position.set(-0.145, 0, 0.105);
+        crankGroup.add(armR, pedR, armL, pedL);
+
+        root.add(topTube, seatTube, downTube, saddle, fork, handlebar, crankGroup);
+
+        const rider = createLiteCrowdPerson(shirtHex, 0x0f172a, { cap: true, shorts: true, shoeHex: 0xf8fafc });
+        rider.group.position.set(-0.28, -0.02, 0);
+        rider.group.rotation.y = Math.PI / 2;
+        rider.torsoGroup.rotation.x = 0.48;
+        rider.headGroup.rotation.x = -0.34;
+        rider.leftArm.rotation.x = -1.42;
+        rider.leftElbow.rotation.x = -0.18;
+        rider.rightArm.rotation.x = -1.42;
+        rider.rightElbow.rotation.x = -0.18;
+        root.add(rider.group);
+
+        return {
+          group: root,
+          rearWheel,
+          frontWheel,
+          crankGroup,
+          leftLeg: rider.leftLeg,
+          leftKnee: rider.leftKnee,
+          rightLeg: rider.rightLeg,
+          rightKnee: rider.rightKnee,
+        };
+      }
+
+      // Build Iconic Modern Jakarta JPO Skybridge (Phinisi / Sudirman inspired!)
+      function buildJakartaJpo(xPos, signMat) {
+        const jpo = new THREE.Group();
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+        const deckMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 });
+        const glassMat = new THREE.MeshStandardMaterial({
+          color: 0x7dd3fc,
+          transparent: true,
+          opacity: 0.35,
+          roughness: 0.2,
+          metalness: 0.5,
+        });
+
+        const spanLen = 28; // Spans central boulevard + sidewalks + outer lanes!
+        const deckY = 6.2;
+
+        // Elevated Walkway Deck & Side Glass Railings
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.35, spanLen), deckMat);
+        deck.position.set(0, deckY, 0);
+        jpo.add(deck);
+
+        [-1.52, 1.52].forEach((rx) => {
+          const glassRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.35, spanLen - 2), glassMat);
+          glassRail.position.set(rx, deckY + 0.85, 0);
+          const topBeam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, spanLen), steelMat);
+          topBeam.position.set(rx, deckY + 2.55, 0);
+          const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, spanLen - 1), cityJpoLedMat);
+          ledStrip.position.set(rx * 1.04, deckY + 0.02, 0);
+          jpo.add(glassRail, topBeam, ledStrip);
+        });
+
+        // Curved Architectural Steel Ribs along bridge span
+        for (let rz = -11; rz <= 11; rz += 2.75) {
+          const arch = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.08, 6, 16, Math.PI), steelMat);
+          arch.position.set(0, deckY + 1.35, rz);
+          jpo.add(arch);
+        }
+
+        // Support Columns & Stair Towers on BOTH Sidewalks (at z = ±7.2 & ±14.2)
+        [-1, 1].forEach((side) => {
+          [7.2, 14.0].forEach((zCol) => {
+            [-1.3, 1.3].forEach((xCol) => {
+              const col = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, deckY, 10), steelMat);
+              col.position.set(xCol, deckY / 2, side * zCol);
+              jpo.add(col);
+            });
+          });
+        });
+
+        // Dual-Sided Digital Fascia Banner across JPO (facing -X and +X traffic!)
+        [-1.66, 1.66].forEach((fx) => {
+          const fascia = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.65), signMat);
+          fascia.position.set(fx, deckY + 1.35, 0);
+          fascia.rotation.y = fx > 0 ? Math.PI / 2 : -Math.PI / 2;
+          jpo.add(fascia);
+        });
+
+        jpo.position.set(xPos, 0, 0);
+        return jpo;
+      }
+
+      // Build Live 4-Way Intersection Traffic Light Pole
+      function buildTrafficLight(xPos, zPos, rotY, phaseOffset) {
+        const g = new THREE.Group();
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+        const boxMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 5.4, 8), poleMat);
+        pole.position.y = 2.7;
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 2.2), poleMat);
+        arm.position.set(0, 5.2, 1.05);
+        const housing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.92, 0.26), boxMat);
+        housing.position.set(0, 4.9, 1.9);
+        g.add(pole, arm, housing);
+
+        const bulbGeo = new THREE.SphereGeometry(0.085, 8, 8);
+        const redMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        const yelMat = new THREE.MeshBasicMaterial({ color: 0x332200 });
+        const grnMat = new THREE.MeshBasicMaterial({ color: 0x0a2e1a });
+
+        const redB = new THREE.Mesh(bulbGeo, redMat); redB.position.set(0.14, 5.18, 1.9);
+        const yelB = new THREE.Mesh(bulbGeo, yelMat); yelB.position.set(0.14, 4.9, 1.9);
+        const grnB = new THREE.Mesh(bulbGeo, grnMat); grnB.position.set(0.14, 4.62, 1.9);
+        g.add(redB, yelB, grnB);
+
+        g.position.set(xPos, 0, zPos);
+        g.rotation.y = rotY;
+        trafficSignalSets.push({ redMat, yelMat, grnMat, phaseOffset });
+        return g;
+      }
+
+      // Build Multi-Tier Procedural Skyscraper (Podium + Main Shaft + Upper Setback + Rooftop + Optional Billboard!)
+      function buildProceduralTower(spec, matList, podiumMat, roofMat, billboardMat, beaconGeo, beaconMat) {
+        const g = new THREE.Group();
+        const facadeMat = matList[spec.style % matList.length];
+
+        // 1. Ground-floor Glass/Stone Podium (wider base)
+        if (spec.hasPodium) {
+          const podH = 3.2;
+          const pod = new THREE.Mesh(new THREE.BoxGeometry(spec.w + 0.6, podH, spec.d + 0.6), podiumMat);
+          pod.position.y = podH / 2;
+          g.add(pod);
+
+          // Entrance glass canopy facing main avenue
+          const canopy = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.65, 0.22, 1.6), roofMat);
+          canopy.position.set(0, 3.1, -spec.side * (spec.d / 2 + 0.85));
+          g.add(canopy);
+        }
+
+        // 2. Main Tower Shaft
+        const shaft = new THREE.Mesh(new THREE.BoxGeometry(spec.w, spec.h, spec.d), facadeMat);
+        shaft.position.y = spec.h / 2;
+        g.add(shaft);
+
+        let topY = spec.h;
+
+        // 3. Architectural Upper Setback Crown (on mid & tall towers!)
+        if (spec.setbackH > 0) {
+          const cw = spec.w * 0.72;
+          const cd = spec.d * 0.72;
+          const crown = new THREE.Mesh(new THREE.BoxGeometry(cw, spec.setbackH, cd), facadeMat);
+          crown.position.y = topY + spec.setbackH / 2;
+          g.add(crown);
+          topY += spec.setbackH;
+        }
+
+        // 4. Rooftop Mechanical Penthouse + Spire Antenna + Aviation Beacon
+        const mech = new THREE.Mesh(new THREE.BoxGeometry(spec.w * 0.42, 1.4, spec.d * 0.42), roofMat);
+        mech.position.y = topY + 0.7;
+        g.add(mech);
+        topY += 1.4;
+
+        if (spec.hasSpire) {
+          const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.18, 6.5, 6), roofMat);
+          spire.position.y = topY + 3.25;
+          g.add(spire);
+          const beacon = new THREE.Mesh(beaconGeo, beaconMat);
+          beacon.position.y = topY + 6.6;
+          g.add(beacon);
+          rooftopBeacons.push(beacon);
+        }
+
+        // 5. Optional Corner Digital Billboard / Neon Facade Sign
+        if (billboardMat) {
+          const bb = new THREE.Mesh(new THREE.PlaneGeometry(spec.w * 0.82, 2.3), billboardMat);
+          bb.position.set(0, 5.2, -spec.side * (spec.d / 2 + 0.36));
+          if (spec.side === 1) bb.rotation.y = Math.PI;
+          g.add(bb);
+        }
+
+        g.position.set(spec.x, 0, spec.z);
+        return g;
+      }
+
+      // Build the Complete 360° Procedural Jakarta City!
+      function buildProceduralCity() {
+        cfdSkyDome = createSkyHorizonDome(false);
+        nightSkyDome = createSkyHorizonDome(true);
+        nightSkyDome.visible = false;
+        cityGroup.add(cfdSkyDome, nightSkyDome);
+
+        // Shared Swappable City Materials
+        cityUrbanBaseMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.94 });
+        cityAsphaltMat = new THREE.MeshStandardMaterial({ map: createAsphaltTexture(), color: 0xffffff, roughness: 0.86, metalness: 0.06 });
+        citySidewalkMat = new THREE.MeshStandardMaterial({ map: createSidewalkTileTexture(), color: 0xcbd5e1, roughness: 0.86 });
+        cityLampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
+        cityJpoLedMat = new THREE.MeshBasicMaterial({ color: 0x00d2df });
+
+        const buildingMats = [0, 1, 2, 3].map((idx) => createBuildingFacadePair(idx));
+        const podiumMat = new THREE.MeshStandardMaterial({ color: 0x263142, roughness: 0.42, metalness: 0.42 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72, metalness: 0.25 });
+        const dashMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+        const bikeLaneMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
+        const curbBlack = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.82 });
+        const curbWhite = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.82 });
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3225, roughness: 0.92 });
+        const foliageMat1 = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.85 });
+        const foliageMat2 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
+        const planterMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 });
+        const lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.65, roughness: 0.35 });
+        const benchMat = new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.75 });
+        const coneMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.48 });
+        const coneStripeMat = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
+        const coneBaseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.82 });
+        const bannerMatA = new THREE.MeshStandardMaterial({ color: 0x00b2be, roughness: 0.5 });
+        const bannerMatB = new THREE.MeshStandardMaterial({ color: 0xffcf00, roughness: 0.5 });
+        const beaconRedMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        const bollardBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 });
+        const bollardGlowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        const bulbWarmMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        const floorStripMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.6 });
+
+        const billboardMats = [
+          new THREE.MeshBasicMaterial({ map: makeCitySignTex("MING MEDIA PROMOTION", "JAKARTA OOH & DOOH NETWORK", "#0f172a", "#00d2df") }),
+          new THREE.MeshBasicMaterial({ map: makeCitySignTex("NIGHT DISTRICT • SCBD", "LIVE EVENT • BISTRO & LOUNGE", "#1b1414", "#fbbf24") }),
+          new THREE.MeshBasicMaterial({ map: makeCitySignTex("SUDIRMAN DIGITAL HUB", "ADSMAN BY MING • 0859 2220 6600", "#0c1f3a", "#38bdf8") }),
+          new THREE.MeshBasicMaterial({ map: makeCitySignTex("COFFEE • STEAK • MUSIC", "OPEN DAILY • URBAN PLAZA", "#1a1026", "#e879f9") }),
+        ];
+        const jpoSignMat = new THREE.MeshBasicMaterial({
+          map: makeCitySignTex("ADSMAN BY MING • SUDIRMAN", "JAKARTA PROCEDURAL CITY SHOWCASE", "#09182e", "#00e5ff"),
+        });
+
+        // 1. Massive City Ground Plane + Main Avenue + Parallel Outer Vehicle Lanes
+        const urbanBase = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), cityUrbanBaseMat);
+        urbanBase.rotation.x = -Math.PI / 2;
+        urbanBase.position.y = -0.025;
+        cityGroup.add(urbanBase);
+
+        const mainRoad = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF_LEN * 2, 30), cityAsphaltMat);
+        mainRoad.rotation.x = -Math.PI / 2;
+        mainRoad.position.set(0, 0.002, 0);
+        mainRoad.receiveShadow = true;
+        cityGroup.add(mainRoad);
+
+        // Perpendicular Cross-Streets every 36m (at x = -126, -90, -54, -18, 18, 54, 90, 126)
+        const crossRoadGeo = new THREE.PlaneGeometry(10.5, 130);
+        const crossDashGeo = new THREE.PlaneGeometry(0.14, 2.1);
+        for (let cx = -WORLD_HALF_LEN + 18; cx < WORLD_HALF_LEN; cx += 36) {
+          const crossRoad = new THREE.Mesh(crossRoadGeo, cityAsphaltMat);
+          crossRoad.rotation.x = -Math.PI / 2;
+          crossRoad.position.set(cx, 0.003, 0);
+          cityGroup.add(crossRoad);
+
+          // Cross-street center dashed lines stretching deep into the city!
+          for (let cz = -54; cz <= 54; cz += 4.5) {
+            if (Math.abs(cz) < 15.5) continue;
+            const cd = new THREE.Mesh(crossDashGeo, dashMat);
+            cd.rotation.x = -Math.PI / 2;
+            cd.position.set(cx, 0.008, cz);
+            cityGroup.add(cd);
+          }
+
+          // Zebra Crossings flanking each 4-way intersection!
+          [-6.5, 6.5].forEach((xOff) => {
+            for (let rz = -3.4; rz <= 3.4; rz += 0.72) {
+              const stripe = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.34), dashMat);
+              stripe.rotation.x = -Math.PI / 2;
+              stripe.position.set(cx + xOff, 0.008, rz);
+              cityGroup.add(stripe);
+            }
+          });
+
+          // Live Traffic Lights at visible intersections
+          if (Math.abs(cx) <= 90) {
+            cityGroup.add(buildTrafficLight(cx - 5.8, -5.5, 0, cx % 72 === 0 ? 0 : 1));
+            cityGroup.add(buildTrafficLight(cx + 5.8, 5.5, Math.PI, cx % 72 === 0 ? 0 : 1));
+          }
+        }
+
+        // Main Boulevard Dashed Lane Markings (skipping intersection boxes!)
+        const dashGeo = new THREE.PlaneGeometry(1.65, 0.13);
+        for (let x = -WORLD_HALF_LEN + 1.5; x < WORLD_HALF_LEN; x += 3) {
+          const nearCross = Math.abs((((x + 18) % 36) + 36) % 36 - 0) < 6.5 || Math.abs((((x + 18) % 36) + 36) % 36 - 36) < 6.5;
+          if (nearCross) continue;
+          [-1.65, 1.65, -11.6, 11.6].forEach((zPos) => {
+            const dash = new THREE.Mesh(dashGeo, dashMat);
+            dash.rotation.x = -Math.PI / 2;
+            dash.position.set(x, 0.008, zPos);
+            cityGroup.add(dash);
+          });
+        }
+
+        // Iconic Jakarta JPO Skybridges every 72m (at x = -108, -36, +36, +108)
+        for (let jx = -108; jx <= 108; jx += TILE_PERIOD) {
+          cityGroup.add(buildJakartaJpo(jx, jpoSignMat));
+        }
+
+        // 2. City Block Sidewalks, Curbs, Trees, Street Lamps, Benches, Cones & Night Lights
+        const sidewalkBlockGeo = new THREE.BoxGeometry(25.2, 0.14, 3.9);
+        const outerSidewalkGeo = new THREE.BoxGeometry(25.2, 0.14, 2.2);
+        const curbGeo = new THREE.BoxGeometry(0.96, 0.15, 0.2);
+        const trunkGeo = new THREE.CylinderGeometry(0.13, 0.19, 2.2, 7);
+        const crownGeo1 = new THREE.SphereGeometry(1.12, 8, 7);
+        const crownGeo2 = new THREE.SphereGeometry(0.78, 7, 6);
+        const planterGeo = new THREE.BoxGeometry(1.35, 0.26, 1.35);
+        const poleGeo = new THREE.CylinderGeometry(0.06, 0.08, 6.2, 8);
+        const armGeo = new THREE.BoxGeometry(0.08, 0.08, 1.5);
+        const lampHeadGeo = new THREE.BoxGeometry(0.24, 0.1, 0.45);
+        const bannerGeo = new THREE.BoxGeometry(0.03, 1.35, 0.5);
+        const benchSeatGeo = new THREE.BoxGeometry(1.5, 0.1, 0.45);
+        const benchLegGeo = new THREE.BoxGeometry(0.1, 0.4, 0.42);
+        const coneBaseGeo = new THREE.BoxGeometry(0.28, 0.04, 0.28);
+        const coneGeo = new THREE.ConeGeometry(0.11, 0.52, 8);
+        const coneRingGeo = new THREE.CylinderGeometry(0.06, 0.082, 0.1, 8);
+        const bollardGeo = new THREE.CylinderGeometry(0.075, 0.085, 0.82, 8);
+        const bollardCapGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.12, 8);
+        const bulbGeo = new THREE.SphereGeometry(0.075, 6, 6);
+        const beaconGeo = new THREE.SphereGeometry(0.16, 6, 6);
+
+        [-1, 1].forEach((side) => {
+          // CFD Green Bike Lane
+          const bikeLane = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF_LEN * 2, 1.55), bikeLaneMat);
+          bikeLane.rotation.x = -Math.PI / 2;
+          bikeLane.position.set(0, 0.006, side * 4.0);
+          bikeLane.receiveShadow = true;
+          cfdOnlyGroup.add(bikeLane);
+
+          [3.2, 4.8].forEach((zOff) => {
+            const border = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF_LEN * 2, 0.09), dashMat);
+            border.rotation.x = -Math.PI / 2;
+            border.position.set(0, 0.009, side * zOff);
+            cfdOnlyGroup.add(border);
+          });
+
+          // Night Festival Warm Promenade Edge Strip
+          const strip = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF_LEN * 2, 0.09), floorStripMat);
+          strip.rotation.x = -Math.PI / 2;
+          strip.position.set(0, 0.008, side * 4.35);
+          nightOnlyGroup.add(strip);
+
+          // Repeating City Blocks between every 36m cross-street (centers at -108, -72, -36, 0, 36, 72, 108)
+          for (let bx = -108; bx <= 108; bx += 36) {
+            // Inner Pedestrian Promenade Sidewalk (z = ±6.95)
+            const innerWalk = new THREE.Mesh(sidewalkBlockGeo, citySidewalkMat);
+            innerWalk.position.set(bx, 0.07, side * 6.95);
+            innerWalk.receiveShadow = true;
+            cityGroup.add(innerWalk);
+
+            // Outer Storefront Sidewalk beyond parallel vehicle lane (z = ±15.1)
+            const outerWalk = new THREE.Mesh(outerSidewalkGeo, citySidewalkMat);
+            outerWalk.position.set(bx, 0.07, side * 15.1);
+            cityGroup.add(outerWalk);
+
+            // Alternating Black/White Indonesian Kanstin Curbs along block edge
+            if (Math.abs(bx) <= 72) {
+              for (let c = -12; c <= 12; c++) {
+                const curb = new THREE.Mesh(curbGeo, Math.abs(c) % 2 === 0 ? curbBlack : curbWhite);
+                curb.position.set(bx + c, 0.075, side * 5.02);
+                cityGroup.add(curb);
+              }
+            }
+
+            // Trees, Benches, Street Lamps, Banners, Cones & Night Bollards within block
+            [-9.5, -3.5, 3.5, 9.5].forEach((dx, idx) => {
+              const px = bx + dx;
+              // Tropical Tree in Planter
+              const tree = new THREE.Group();
+              const planter = new THREE.Mesh(planterGeo, planterMat);
+              planter.position.y = 0.13;
+              const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+              trunk.position.y = 1.2;
+              const c1 = new THREE.Mesh(crownGeo1, foliageMat1);
+              c1.position.set(0, 2.85, 0);
+              const c2 = new THREE.Mesh(crownGeo2, foliageMat2);
+              c2.position.set(0.55, 2.5, 0.25);
+              const c3 = new THREE.Mesh(crownGeo2, foliageMat2);
+              c3.position.set(-0.52, 2.58, -0.2);
+              tree.add(planter, trunk, c1, c2, c3);
+              tree.position.set(px, 0.14, side * 7.6);
+              cityGroup.add(tree);
+
+              // CFD Orange Cones
+              const cg = new THREE.Group();
+              const cb = new THREE.Mesh(coneBaseGeo, coneBaseMat); cb.position.y = 0.02;
+              const cn = new THREE.Mesh(coneGeo, coneMat); cn.position.y = 0.29;
+              const cr = new THREE.Mesh(coneRingGeo, coneStripeMat); cr.position.y = 0.34;
+              cg.add(cb, cn, cr);
+              cg.position.set(px, 0, side * 2.95);
+              cfdOnlyGroup.add(cg);
+
+              // Night Bollards
+              const bPost = new THREE.Mesh(bollardGeo, bollardBodyMat);
+              bPost.position.set(px, 0.41, side * 4.7);
+              const bCap = new THREE.Mesh(bollardCapGeo, bollardGlowMat);
+              bCap.position.set(px, 0.85, side * 4.7);
+              nightOnlyGroup.add(bPost, bCap);
+
+              // Street Lamp & Banner every second spot
+              if (idx % 2 === 0) {
+                const pole = new THREE.Mesh(poleGeo, lampPoleMat);
+                pole.position.set(px + 2.8, 3.1, side * 5.45);
+                const arm = new THREE.Mesh(armGeo, lampPoleMat);
+                arm.position.set(px + 2.8, 6.12, side * 4.75);
+                const head = new THREE.Mesh(lampHeadGeo, cityLampBulbMat);
+                head.position.set(px + 2.8, 6.04, side * 4.1);
+                cityGroup.add(pole, arm, head);
+
+                const flag = new THREE.Mesh(bannerGeo, idx === 0 ? bannerMatA : bannerMatB);
+                flag.position.set(px + 2.8, 4.35, side * 5.15);
+                cfdOnlyGroup.add(flag);
+
+                // Wooden Sidewalk Bench
+                const bench = new THREE.Group();
+                const seat = new THREE.Mesh(benchSeatGeo, benchMat);
+                seat.position.y = 0.42;
+                const legL = new THREE.Mesh(benchLegGeo, poleMatSafe(lampPoleMat));
+                legL.position.set(-0.6, 0.2, 0);
+                const legR = new THREE.Mesh(benchLegGeo, poleMatSafe(lampPoleMat));
+                legR.position.set(0.6, 0.2, 0);
+                bench.add(seat, legL, legR);
+                bench.position.set(px + 2.8, 0.14, side * 6.5);
+                cityGroup.add(bench);
+              }
+            });
+          }
+        });
+
+        function poleMatSafe(m) { return m; }
+
+        // Night-Only Overhead Cross-Boulevard Festoon String Lights (skipping JPO & cross-streets!)
+        for (let bx = -108; bx <= 108; bx += 36) {
+          [-9.5, 9.5].forEach((dx) => {
+            const lx = bx + dx;
+            for (let k = 1; k <= 7; k++) {
+              const t = k / 8;
+              const bz = -5.45 + t * 10.9;
+              const sag = Math.sin(t * Math.PI) * 0.6;
+              const bulb = new THREE.Mesh(bulbGeo, bulbWarmMat);
+              bulb.position.set(lx, 5.25 - sag, bz);
+              nightOnlyGroup.add(bulb);
+            }
+          });
+        }
+
+        // 3. Multi-Tier Procedural Skyscrapers (3 Depth Rows on BOTH Sides — Repeating Every 72m!)
+        // Deterministic template for a 72m city super-block (2 city blocks × 2 sides × 3 depth rows)
+        const rngCity = createRng(202607);
+        const superBlockSpecs = [];
+        [-1, 1].forEach((side) => {
+          // 2 city blocks per 72m tile: dxCenter = 0 and dxCenter = 36
+          [0, 36].forEach((blockOffset, bIdx) => {
+            // Row 1: Front Avenue Towers (z = ±20.5) — 3 distinct towers per 24m block
+            [-8.4, 0.0, 8.4].forEach((slotX, sIdx) => {
+              const w = 6.2 + rngCity() * 1.4;
+              const d = 6.4 + rngCity() * 1.6;
+              const h = 15 + Math.floor(rngCity() * 20);
+              superBlockSpecs.push({
+                dx: blockOffset + slotX,
+                z: side * (19.8 + rngCity() * 1.4),
+                w,
+                d,
+                h,
+                setbackH: h > 21 ? 4 + Math.floor(rngCity() * 6) : 0,
+                hasPodium: true,
+                hasSpire: h > 26 && rngCity() > 0.45,
+                style: Math.floor(rngCity() * 4),
+                side,
+                billboardIdx: sIdx === 1 ? (bIdx * 2 + (side === 1 ? 1 : 0)) % billboardMats.length : -1,
+              });
+            });
+
+            // Row 2: Mid-City Corporate Towers (z = ±34.5) — 2 taller towers per block
+            [-6.4, 6.4].forEach((slotX) => {
+              const w = 8.4 + rngCity() * 2.2;
+              const d = 7.8 + rngCity() * 2.0;
+              const h = 25 + Math.floor(rngCity() * 22);
+              superBlockSpecs.push({
+                dx: blockOffset + slotX + (rngCity() - 0.5) * 1.4,
+                z: side * (34.0 + rngCity() * 2.5),
+                w,
+                d,
+                h,
+                setbackH: 6 + Math.floor(rngCity() * 8),
+                hasPodium: false,
+                hasSpire: rngCity() > 0.4,
+                style: Math.floor(rngCity() * 4),
+                side,
+                billboardIdx: -1,
+              });
+            });
+
+            // Row 3: Massive SCBD Supertalls (z = ±52) — 1 giant landmark tower per block
+            const sw = 11.5 + rngCity() * 3.0;
+            const sd = 10.5 + rngCity() * 2.5;
+            const sh = 38 + Math.floor(rngCity() * 26);
+            superBlockSpecs.push({
+              dx: blockOffset + (rngCity() - 0.5) * 4.0,
+              z: side * (51.5 + rngCity() * 3.5),
+              w: sw,
+              d: sd,
+              h: sh,
+              setbackH: 9 + Math.floor(rngCity() * 9),
+              hasPodium: false,
+              hasSpire: true,
+              style: Math.floor(rngCity() * 4),
+              side,
+              billboardIdx: -1,
+            });
+          });
+        });
+
+        // Stamp the 72m super-block across [-144, +144] (4 tiles = seamless endless metropolis!)
+        for (let tileBase = -144; tileBase < 144; tileBase += TILE_PERIOD) {
+          superBlockSpecs.forEach((sp) => {
+            const worldX = tileBase + sp.dx;
+            if (Math.abs(worldX) > 136) return;
+            const bbMat = sp.billboardIdx >= 0 ? billboardMats[sp.billboardIdx] : null;
+            cityGroup.add(
+              buildProceduralTower(
+                { ...sp, x: worldX },
+                buildingMats,
+                podiumMat,
+                roofMat,
+                bbMat,
+                beaconGeo,
+                beaconRedMat
+              )
+            );
+          });
+        }
+
+        // Far-End Avenue-Closing Skyscraper Clusters at x = ±138
+        [-138, 138].forEach((endX) => {
+          for (let i = -4; i <= 4; i++) {
+            const h = 28 + (Math.abs(i * 13 + 7) % 30);
+            const tower = new THREE.Mesh(
+              new THREE.BoxGeometry(9.5, h, 9.5),
+              buildingMats[Math.abs(i) % buildingMats.length]
+            );
+            tower.position.set(endX + (i % 2) * 6, h / 2, i * 11.5);
+            cityGroup.add(tower);
+          }
+        });
+
+        // 4. Night-Only Concert Spotlight Beams
+        const beamGeo = new THREE.ConeGeometry(2.1, 16, 16, 1, true);
+        const beamSpecs = [
+          { x: -16, z: -11, color: 0xa855f7, baseRot: 0.16, phase: 0 },
+          { x: 16, z: -11, color: 0x00d2df, baseRot: -0.16, phase: 1.8 },
+          { x: -16, z: 11, color: 0xf59e0b, baseRot: 0.14, phase: 3.1 },
+          { x: 16, z: 11, color: 0xe879f9, baseRot: -0.14, phase: 4.5 },
+        ];
+        beamSpecs.forEach((bs) => {
+          const bMat = new THREE.MeshBasicMaterial({
+            color: bs.color,
+            transparent: true,
+            opacity: 0.1,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+          const beam = new THREE.Mesh(beamGeo, bMat);
+          beam.position.set(bs.x, 8.0, bs.z);
+          nightOnlyGroup.add(beam);
+          nightBeams.push({ mesh: beam, baseRot: bs.baseRot, phase: bs.phase });
+        });
+
+        // 5. Dense Lively City Crowd (62 Active NPCs: 20 Realistic Joggers + 28 Walkers/Groups + 14 Cafe/Sidewalk Standers!)
+        const rngCrowd = createRng(99412);
+        const joggerStyles = [
+          { shirt: 0xf97316, pant: 0x0f172a, shorts: true, cap: true, capHex: 0xffffff, shoeHex: 0x84cc16 },
+          { shirt: 0x06b6d4, pant: 0x111827, shorts: true, sleeveless: true, headband: 0xffffff, shoeHex: 0xf97316 },
+          { shirt: 0x84cc16, pant: 0x1e293b, shorts: true, cap: true, capHex: 0x0f172a, shoeHex: 0x38bdf8 },
+          { shirt: 0xf43f5e, pant: 0x0f172a, hijab: 0x1e293b, shoeHex: 0xf8fafc },
+          { shirt: 0x3b82f6, pant: 0x1e293b, shorts: true, sleeveless: true, shoeHex: 0xfacc15 },
+          { shirt: 0xf8fafc, pant: 0x0f172a, shorts: true, headband: 0xef4444, shoeHex: 0xf43f5e },
+          { shirt: 0xeab308, pant: 0x111827, shorts: true, cap: true, capHex: 0x1e293b, shoeHex: 0x22c55e },
+          { shirt: 0xa855f7, pant: 0x0f172a, hijab: 0x312e81, shoeHex: 0x38bdf8 },
+        ];
+        const casualStyles = [
+          { shirt: 0xf8fafc, pant: 0x334155, longSleeve: false, shoeHex: 0xf8fafc },
+          { shirt: 0x1e293b, pant: 0x0f172a, longSleeve: true, cap: true, capHex: 0x1e293b, shoeHex: 0xe2e8f0 },
+          { shirt: 0x0ea5e9, pant: 0x1e293b, longSleeve: false, shoeHex: 0xf8fafc },
+          { shirt: 0xec4899, pant: 0x1e293b, hijab: 0x4c1d95, longSleeve: true, shoeHex: 0xe2e8f0 },
+          { shirt: 0x10b981, pant: 0x334155, longSleeve: false, shoeHex: 0x111827 },
+          { shirt: 0xd97706, pant: 0x1e293b, longSleeve: true, shoeHex: 0xf8fafc },
+          { shirt: 0x6366f1, pant: 0x0f172a, longSleeve: true, shoeHex: 0xf8fafc },
+          { shirt: 0xe11d48, pant: 0x1f2937, longSleeve: false, cap: true, capHex: 0xf8fafc, shoeHex: 0x111827 },
+          { shirt: 0x475569, pant: 0x0f172a, hijab: 0x0f172a, longSleeve: true, shoeHex: 0xf8fafc },
+          { shirt: 0x14b8a6, pant: 0x334155, longSleeve: false, shoeHex: 0xf8fafc },
+        ];
+
+        function spawnNpc(opts) {
+          const p = createLiteCrowdPerson(opts.style.shirt, opts.style.pant, {
+            ...opts.style,
+            skinIdx: opts.skinIdx,
+          });
+          const onSidewalk = Math.abs(opts.z) >= 5.05 && (Math.abs(opts.z) <= 8.9 || Math.abs(opts.z) >= 14.1);
+          p.group.position.set(opts.x, onSidewalk ? 0.14 : 0, opts.z);
+          p.group.rotation.y =
+            opts.role === "stander"
+              ? opts.standFacing
+              : opts.dir === 1
+              ? Math.PI / 2
+              : -Math.PI / 2;
+          const sc = opts.scale || 0.92;
+          p.group.scale.set(sc, sc, sc);
+          cityCrowdGroup.add(p.group);
+
+          cityWalkers.push({
+            ...p,
+            role: opts.role, // "jogger" | "walker" | "stander"
+            dir: opts.dir,
+            baseRotY: p.group.rotation.y,
+            jogSpeed: opts.jogSpeed || 2.75,
+            walkSpeed: opts.walkSpeed || 0.95,
+            jogFreq: opts.jogFreq || 8.8,
+            walkFreq: opts.walkFreq || 4.4,
+            phase: opts.phase,
+          });
+        }
+
+        // 5A. 40 Realistic CFD Joggers (2x! Dense inner CFD lanes + outer car-free boulevard within ±38m!)
+        const jogLanes = [-2.5, -2.85, -3.1, 2.5, 2.85, 3.1, -9.6, 9.6, -11.2, 11.2, -12.8, 12.8];
+        for (let i = 0; i < 40; i++) {
+          const style = joggerStyles[i % joggerStyles.length];
+          const z = jogLanes[i % jogLanes.length] + (rngCrowd() - 0.5) * 0.24;
+          const dir = i % 2 === 0 ? 1 : -1;
+          const x = -38 + (i * 76) / 40 + (rngCrowd() - 0.5) * 1.6;
+          const spd = 2.45 + rngCrowd() * 0.72;
+          spawnNpc({
+            role: "jogger",
+            style,
+            skinIdx: i % 3,
+            x,
+            z,
+            dir,
+            jogSpeed: spd,
+            walkSpeed: 0.9 + rngCrowd() * 0.25,
+            jogFreq: 8.2 + (spd - 2.45) * 2.1,
+            walkFreq: 4.2 + rngCrowd() * 0.5,
+            scale: 0.89 + rngCrowd() * 0.14,
+            phase: rngCrowd() * Math.PI * 2,
+          });
+        }
+
+        // 5B. 34 Solo Walkers strolling across both sidewalks & outer car-free lanes (2x!)
+        const walkLanes = [-5.45, -6.35, -7.25, -8.15, 5.45, 6.35, 7.25, 8.15, -10.3, 10.3, -12.1, 12.1, -13.6, 13.6];
+        for (let i = 0; i < 34; i++) {
+          const style = casualStyles[i % casualStyles.length];
+          const z = walkLanes[i % walkLanes.length] + (rngCrowd() - 0.5) * 0.24;
+          const dir = i % 2 === 0 ? 1 : -1;
+          const x = -38 + (i * 76) / 34 + (rngCrowd() - 0.5) * 1.8;
+          const spd = 0.76 + rngCrowd() * 0.4;
+          spawnNpc({
+            role: "walker",
+            style,
+            skinIdx: (i + 1) % 3,
+            x,
+            z,
+            dir,
+            walkSpeed: spd,
+            walkFreq: 3.9 + spd * 0.9,
+            scale: 0.86 + rngCrowd() * 0.16,
+            phase: rngCrowd() * Math.PI * 2,
+          });
+        }
+
+        // 5C. 10 Social Walking Groups (2–3 friends walking side-by-side = 24 NPCs, 2x!)
+        const groupSpecs = [
+          { x: -34, z: -6.0, dir: 1, count: 2, speed: 0.88 },
+          { x: -24, z: 6.1, dir: -1, count: 3, speed: 0.82 },
+          { x: -14, z: -11.6, dir: 1, count: 3, speed: 0.92 },
+          { x: -6, z: 10.8, dir: -1, count: 2, speed: 0.86 },
+          { x: 2, z: -7.9, dir: 1, count: 2, speed: 0.9 },
+          { x: 10, z: 7.6, dir: -1, count: 3, speed: 0.84 },
+          { x: 18, z: -6.3, dir: -1, count: 2, speed: 0.87 },
+          { x: 26, z: 12.2, dir: 1, count: 3, speed: 0.91 },
+          { x: -28, z: 12.4, dir: 1, count: 2, speed: 0.85 },
+          { x: 33, z: -10.5, dir: -1, count: 2, speed: 0.89 },
+        ];
+        groupSpecs.forEach((gs, gIdx) => {
+          const sharedPhase = rngCrowd() * Math.PI * 2;
+          for (let m = 0; m < gs.count; m++) {
+            const style = casualStyles[(gIdx * 3 + m) % casualStyles.length];
+            spawnNpc({
+              role: "walker",
+              style,
+              skinIdx: (gIdx + m) % 3,
+              x: gs.x + (m === 1 ? -0.35 : m === 2 ? 0.25 : 0),
+              z: gs.z + (m - (gs.count - 1) / 2) * 0.62,
+              dir: gs.dir,
+              walkSpeed: gs.speed,
+              walkFreq: 4.1 + gs.speed * 0.7,
+              scale: 0.88 + (m % 3) * 0.05,
+              phase: sharedPhase + m * 0.65,
+            });
+          }
+        });
+
+        // 5D. 26 Standing / Chatting Visitors near sidewalk benches, trees & venue fronts (2x!)
+        const standerSpots = [
+          { x: -35, z: -6.9, face: 0.25 }, { x: -34.2, z: -7.15, face: -2.4 },
+          { x: -28, z: 7.0, face: 2.9 }, { x: -27.2, z: 7.2, face: 1.0 },
+          { x: -20, z: -5.6, face: 0.15 }, { x: -19.2, z: -5.8, face: -2.1 },
+          { x: -12, z: 6.7, face: -3.0 }, { x: -11.2, z: 6.9, face: 0.9 },
+          { x: -5, z: -6.8, face: 0.2 }, { x: -4.2, z: -7.05, face: -2.2 },
+          { x: 3, z: 5.7, face: 3.1 }, { x: 3.8, z: 5.9, face: 1.2 },
+          { x: 11, z: -7.1, face: 0.3 }, { x: 11.9, z: -7.25, face: -1.9 },
+          { x: 19, z: 6.8, face: 2.85 }, { x: 19.8, z: 7.05, face: 0.8 },
+          { x: 27, z: -5.8, face: -0.25 }, { x: 27.8, z: -6.0, face: -2.3 },
+          { x: 34, z: 6.6, face: 2.95 }, { x: 34.8, z: 6.85, face: 1.15 },
+          { x: -30, z: -14.8, face: 0.15 }, { x: -15, z: 14.9, face: 3.1 },
+          { x: -2, z: -14.7, face: -0.2 }, { x: 13, z: 14.8, face: 2.95 },
+          { x: 24, z: -14.8, face: 0.2 }, { x: 32, z: 14.9, face: -3.0 },
+        ];
+        standerSpots.forEach((ss, idx) => {
+          const style = casualStyles[(idx + 4) % casualStyles.length];
+          spawnNpc({
+            role: "stander",
+            style,
+            skinIdx: idx % 3,
+            x: ss.x,
+            z: ss.z,
+            dir: 1,
+            standFacing: ss.face,
+            scale: 0.88 + (idx % 4) * 0.04,
+            phase: idx * 1.1,
+          });
+        });
+
+        // 6. Animated Cyclists on BOTH Jakarta Green Bike Lanes (14 cyclists, CFD mode!)
+        const cyclistSpecs = [
+          { shirt: 0xef4444, bike: 0xf8fafc, dir: 1, x: -36, z: -3.72 },
+          { shirt: 0x0ea5e9, bike: 0xffcf00, dir: -1, x: 16, z: -4.28 },
+          { shirt: 0x22c55e, bike: 0x38bdf8, dir: 1, x: 2, z: -3.78 },
+          { shirt: 0xf97316, bike: 0xe2e8f0, dir: -1, x: -14, z: 3.75 },
+          { shirt: 0xa855f7, bike: 0xffcf00, dir: 1, x: 22, z: 4.28 },
+          { shirt: 0xeab308, bike: 0x38bdf8, dir: -1, x: 34, z: 3.78 },
+          { shirt: 0xec4899, bike: 0xf8fafc, dir: 1, x: -24, z: 4.22 },
+          { shirt: 0x14b8a6, bike: 0x1e293b, dir: -1, x: -30, z: -4.22 },
+          { shirt: 0x3b82f6, bike: 0xf97316, dir: 1, x: 28, z: -3.78 },
+          { shirt: 0xf43f5e, bike: 0x84cc16, dir: -1, x: -4, z: -4.25 },
+          { shirt: 0x84cc16, bike: 0xf8fafc, dir: 1, x: -18, z: -3.75 },
+          { shirt: 0x06b6d4, bike: 0xfacc15, dir: 1, x: 8, z: 4.25 },
+          { shirt: 0xf8fafc, bike: 0xef4444, dir: -1, x: 26, z: 3.75 },
+          { shirt: 0xd97706, bike: 0x38bdf8, dir: 1, x: -34, z: 4.25 },
+        ];
+        cyclistSpecs.forEach((c, idx) => {
+          const cyc = createLiteCyclist(c.shirt, c.bike);
+          cyc.group.position.set(c.x, 0, c.z);
+          cyc.group.rotation.y = c.dir === 1 ? 0 : Math.PI;
+          cfdCyclistGroup.add(cyc.group);
+          cfdCyclists.push({ ...cyc, dir: c.dir, speed: 2.9 + (idx % 4) * 0.42, phase: idx * 1.7 });
+        });
+      }
+
+      buildProceduralCity();
+
+      // ============================================================
+      // 4. DYNAMIC CANVAS TEXTURES
+      // ============================================================
+      function createCanvasState(width, height) {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return { canvas, ctx, width, height, texture: tex, mediaType: "default", imgEl: null, videoEl: null, objectUrl: null };
+      }
+
+      const mainScreen = createCanvasState(640, 1280);
+      const secondaryScreen = createCanvasState(512, 512);
+      const propScreen = createCanvasState(512, 512);
+
+      // Shirt Print Texture
+      const shirtCanvas = document.createElement("canvas");
+      shirtCanvas.width = 512;
+      shirtCanvas.height = 512;
+      const shirtCtx = shirtCanvas.getContext("2d");
+      const shirtTex = new THREE.CanvasTexture(shirtCanvas);
+      shirtTex.encoding = THREE.sRGBEncoding;
+
+      function isColorDark(hex) {
+        const c = new THREE.Color(hex);
+        return c.r * 0.299 + c.g * 0.587 + c.b * 0.114 < 0.45;
+      }
+
+      function updateShirtTexture() {
+        const ctx = shirtCtx;
+        const base = state.classKey === "night" ? "#111827" : "#f3efe6";
+        ctx.fillStyle = base;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.save();
+        ctx.translate(256, 260);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const dark = isColorDark(base);
+        ctx.font = "800 54px 'Rajdhani', sans-serif";
+        ctx.fillStyle = state.uniformColor;
+        ctx.fillText("ADS", -68, -6);
+        ctx.fillStyle = dark ? "#f8fafc" : "#1e293b";
+        ctx.fillText("MAN", 44, -6);
+        ctx.font = "700 20px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = dark ? "#94a3b8" : "#475569";
+        ctx.fillText("BY MING", 10, 32);
+        ctx.restore();
+        shirtTex.needsUpdate = true;
+      }
+
+      // Bezel Logo Texture
+      const bezelLogoCanvas = document.createElement("canvas");
+      bezelLogoCanvas.width = 512;
+      bezelLogoCanvas.height = 110;
+      const bezelLogoCtx = bezelLogoCanvas.getContext("2d");
+      const bezelLogoTex = new THREE.CanvasTexture(bezelLogoCanvas);
+      bezelLogoTex.encoding = THREE.sRGBEncoding;
+
+      function updateBezelLogo() {
+        const ctx = bezelLogoCtx;
+        ctx.clearRect(0, 0, 512, 110);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#1cb5b2";
+        ctx.font = "900 56px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("MING", 482, 62);
+        ctx.fillStyle = isColorDark(state.frameColor) ? "#cbd5e1" : "#334155";
+        ctx.font = "700 15px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("MEDIA PROMOTION", 482, 86);
+        bezelLogoTex.needsUpdate = true;
+      }
+
+      function drawScanlinesOn(ctx, w, h) {
+        if (state.ledGrid === "off") return;
+        const alpha = state.ledGrid === "strong" ? 0.25 : 0.11;
+        ctx.fillStyle = "rgba(0,0,0," + alpha + ")";
+        for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 2);
+        if (state.boardType === "led") {
+          for (let x = 0; x < w; x += 6) ctx.fillRect(x, 0, 1, h);
+        }
+      }
+
+      function drawDefaultMainScreen(ctx, w, h) {
+        if (state.classKey === "costume") {
+          // Icy blue CFD Freezy-inspired poster default
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#bae6fd");
+          grad.addColorStop(0.55, "#e0f2fe");
+          grad.addColorStop(1, "#7dd3fc");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#0369a1";
+          ctx.font = "900 64px 'Rajdhani', sans-serif";
+          ctx.fillText("PANAS, BEB?", w * 0.5, 175);
+          ctx.fillStyle = "#0284c7";
+          ctx.font = "800 44px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("DIBIKIN BRRR", w * 0.5, 250);
+          ctx.fillStyle = "#0c4a6e";
+          ctx.font = "900 58px 'Rajdhani', sans-serif";
+          ctx.fillText("BRAND ACTIVATION", w * 0.5, 330);
+
+          ctx.fillStyle = "#0284c7";
+          ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("UPLOAD POSTER ANDA", w * 0.5, 520);
+          ctx.fillStyle = "#0369a1";
+          ctx.font = "800 32px 'Rajdhani', sans-serif";
+          ctx.fillText("ADSMAN BY MING", w * 0.5, h - 70);
+          return;
+        }
+
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, h * 0.65);
+        grad.addColorStop(0, "#38d9c0");
+        grad.addColorStop(0.5, "#0ea5e9");
+        grad.addColorStop(1, "#0259a8");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(18, 18, w - 36, h - 36);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 54px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("ADSMAN", w * 0.5, 118);
+        ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillText("BY MING", w * 0.62, 152);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 72px 'Rajdhani', sans-serif";
+        ctx.fillText("MENGGODA", w * 0.5, 315);
+        ctx.fillText("SEPERTI", w * 0.5, 395);
+        ctx.fillStyle = "#ffcf00";
+        ctx.fillText("IKLANMU", w * 0.5, 475);
+
+        ctx.fillStyle = "rgba(7, 15, 30, 0.42)";
+        ctx.fillRect(68, 695, w - 136, 130);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(68, 695, w - 136, 130);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 32px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("UPLOAD DESAIN ANDA", w * 0.5, 754);
+        ctx.fillStyle = "#bae6fd";
+        ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("JPG / PNG / WebP / MP4", w * 0.5, 794);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 40px 'Rajdhani', sans-serif";
+        ctx.fillText("0859 2220 6600", w * 0.5, h - 100);
+        ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillText("MINGPROMO.COM", w * 0.5, h - 58);
+      }
+
+      function drawDefaultSecondaryScreen(ctx, w, h) {
+        if (state.classKey === "costume") {
+          // Caramel/creamy beverage cup wrap default (inspired by Freezy photo!)
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, "#fef3c7");
+          grad.addColorStop(0.5, "#f59e0b");
+          grad.addColorStop(1, "#92400e");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Decorative swirl stripes
+          ctx.fillStyle = "rgba(255,255,255,0.22)";
+          ctx.fillRect(0, 60, w, 34);
+          ctx.fillRect(0, h - 90, w, 28);
+
+          // Center emblem
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 58px 'Rajdhani', sans-serif";
+          ctx.fillText("YOUR BRAND", w * 0.5, h * 0.45);
+          ctx.fillStyle = "#fef08a";
+          ctx.font = "800 34px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("3D COSTUME", w * 0.5, h * 0.58);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("ADSMAN BY MING", w * 0.5, h * 0.72);
+          return;
+        }
+
+        // Official Front Top Header ("ADSMAN BY MING / 0859 2220 6600")
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.55, 20, w * 0.5, h * 0.5, w * 0.72);
+        grad.addColorStop(0, "#34d399");
+        grad.addColorStop(0.55, "#0284c7");
+        grad.addColorStop(1, "#1d4ed8");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(14, 14, w - 28, h - 28);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 72px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("ADSMAN", w * 0.5, 195);
+        ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillText("BY MING", w * 0.67, 235);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 54px 'Rajdhani', sans-serif";
+        ctx.fillText("0859 2220 6600", w * 0.5, 325);
+      }
+
+      function drawDefaultPropScreen(ctx, w, h) {
+        const bg = state.classKey === "golden" || state.classKey === "ambassador" ? "#dc2626" : "#00b2be";
+        const grad = ctx.createRadialGradient(w * 0.45, h * 0.38, 30, w * 0.5, h * 0.5, w * 0.65);
+        grad.addColorStop(0, bg);
+        grad.addColorStop(1, "#7f1d1d");
+        ctx.fillStyle = state.classKey === "golden" || state.classKey === "ambassador" ? grad : "#0284c7";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(16, 16, w - 32, h - 32);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 74px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("YOUR", w * 0.5, h * 0.42);
+        ctx.fillStyle = "#ffcf00";
+        ctx.fillText("BRAND", w * 0.5, h * 0.58);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 24px 'Rajdhani', sans-serif";
+        ctx.fillText("ADSMAN BY MING", w * 0.5, h * 0.74);
+      }
+
+      function drawMediaOrDefault(targetState, sourceState, defaultFn) {
+        const ctx = targetState.ctx;
+        const w = targetState.width;
+        const h = targetState.height;
+        ctx.fillStyle = "#081222";
+        ctx.fillRect(0, 0, w, h);
+
+        let src = null, sw = 0, sh = 0;
+        if (sourceState.mediaType === "image" && sourceState.imgEl) {
+          src = sourceState.imgEl;
+          sw = src.naturalWidth || src.width;
+          sh = src.naturalHeight || src.height;
+        } else if (sourceState.mediaType === "video" && sourceState.videoEl && sourceState.videoEl.readyState >= 2) {
+          src = sourceState.videoEl;
+          sw = src.videoWidth;
+          sh = src.videoHeight;
+        }
+
+        if (src && sw > 0 && sh > 0) {
+          const ca = w / h;
+          const ia = sw / sh;
+          let dw = w, dh = h, dx = 0, dy = 0;
+          if (state.fitMode === "cover") {
+            if (ia > ca) { dh = h; dw = h * ia; dx = (w - dw) / 2; }
+            else { dw = w; dh = w / ia; dy = (h - dh) / 2; }
+          } else {
+            if (ia > ca) { dw = w; dh = w / ia; dy = (h - dh) / 2; }
+            else { dh = h; dw = h * ia; dx = (w - dw) / 2; }
+          }
+          ctx.drawImage(src, dx, dy, dw, dh);
+        } else {
+          defaultFn(ctx, w, h);
+        }
+
+        drawScanlinesOn(ctx, w, h);
+        targetState.texture.needsUpdate = true;
+      }
+
+      function refreshAllScreens() {
+        drawMediaOrDefault(mainScreen, mainScreen, drawDefaultMainScreen);
+        const secSource = state.secondaryDefault
+          ? mainScreen
+          : secondaryScreen.mediaType !== "default"
+          ? secondaryScreen
+          : mainScreen;
+        drawMediaOrDefault(secondaryScreen, secSource, drawDefaultSecondaryScreen);
+        drawMediaOrDefault(propScreen, mainScreen, drawDefaultPropScreen);
+      }
+
+      // ============================================================
+      // 5. MATERIALS
+      // ============================================================
+      const mainScreenMat = new THREE.MeshStandardMaterial({
+        map: mainScreen.texture,
+        emissive: new THREE.Color(0xffffff),
+        emissiveMap: mainScreen.texture,
+        emissiveIntensity: 0.85,
+        roughness: 0.22,
+      });
+      const secondaryScreenMat = new THREE.MeshStandardMaterial({
+        map: secondaryScreen.texture,
+        emissive: new THREE.Color(0xffffff),
+        emissiveMap: secondaryScreen.texture,
+        emissiveIntensity: 0.82,
+        roughness: 0.25,
+      });
+      const costumeWrapMat = new THREE.MeshStandardMaterial({
+        map: secondaryScreen.texture,
+        roughness: 0.35,
+        metalness: 0.08,
+      });
+      const propScreenMat = new THREE.MeshStandardMaterial({
+        map: propScreen.texture,
+        emissive: new THREE.Color(0xffffff),
+        emissiveMap: propScreen.texture,
+        emissiveIntensity: 0.4,
+        roughness: 0.28,
+      });
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe3b193, roughness: 0.52 });
+      const femaleSkinMat = new THREE.MeshStandardMaterial({ color: 0xebbda0, roughness: 0.48 });
+      const hairDarkMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.65 });
+      const hairBrownMat = new THREE.MeshStandardMaterial({ color: 0x3b2417, roughness: 0.6 });
+      const torsoMat = new THREE.MeshStandardMaterial({ map: shirtTex, roughness: 0.65 });
+      const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x1cb5b2, roughness: 0.6 });
+      const capCrownMat = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.62 });
+      const denimMat = new THREE.MeshStandardMaterial({ color: 0x546375, roughness: 0.78 });
+      const darkPantsMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.75 });
+      const whiteShirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.62 });
+      const creamShoeMat = new THREE.MeshStandardMaterial({ color: 0xe8dfd5, roughness: 0.5 });
+      const blackShoeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, metalness: 0.2 });
+      const padBlackMat = new THREE.MeshStandardMaterial({ color: 0x16181f, roughness: 0.68, metalness: 0.1 });
+      const khakiStrapMat = new THREE.MeshStandardMaterial({ color: 0xbcae91, roughness: 0.75 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.18, metalness: 0.92 });
+      const casingMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e0, roughness: 0.36, metalness: 0.12 });
+      const seamMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
+      const neonMat = new THREE.MeshBasicMaterial({ color: 0x00b8ff });
+      const neonHaloMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+      const glassesMat = new THREE.MeshStandardMaterial({ color: 0x05070e, roughness: 0.12, metalness: 0.9 });
+      const bezelLogoMat = new THREE.MeshBasicMaterial({ map: bezelLogoTex, transparent: true });
+      const whiteRimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
+
+      // Metallic Gold Satin + Gold Mask Materials (Golden Man — ala AirAsia!)
+      const goldSatinMat = new THREE.MeshStandardMaterial({
+        color: 0xe6c153,
+        roughness: 0.28,
+        metalness: 0.68,
+      });
+      const goldMaskMat = new THREE.MeshStandardMaterial({
+        color: 0xf5d061,
+        roughness: 0.16,
+        metalness: 0.92,
+      });
+
+      // Brand Ambassador Tailored Blazer & Skirt Material
+      const blazerMat = new THREE.MeshStandardMaterial({
+        color: 0xdc2626,
+        roughness: 0.5,
+        metalness: 0.05,
+      });
+
+      // Whipped Topping / Dome material for Giant Beverage Cup
+      const cupToppingMat = new THREE.MeshStandardMaterial({
+        color: 0xd97706,
+        roughness: 0.55,
+      });
+
+      // ============================================================
+      // 6. HARDWARE & PROP BUILDERS
+      // ============================================================
+      function buildOfficialAdsmanUnit() {
+        const unit = new THREE.Group();
+        const W = 0.74, H = 1.64, D = 0.105, hw = W / 2, hh = H / 2;
+
+        const shape = new THREE.Shape();
+        shape.moveTo(-hw, -hh);
+        shape.lineTo(hw, -hh);
+        shape.lineTo(hw, -hh + 0.18);
+        shape.lineTo(hw - 0.032, -hh + 0.22);
+        shape.lineTo(hw - 0.032, -hh + 0.54);
+        shape.lineTo(hw, -hh + 0.58);
+        shape.lineTo(hw, hh - 0.56);
+        shape.lineTo(hw - 0.032, hh - 0.52);
+        shape.lineTo(hw - 0.032, hh - 0.36);
+        shape.lineTo(hw, hh - 0.32);
+        shape.lineTo(hw, hh - 0.09);
+        shape.lineTo(hw - 0.09, hh);
+        shape.lineTo(-hw, hh);
+        shape.lineTo(-hw, hh - 0.22);
+        shape.lineTo(-hw + 0.032, hh - 0.26);
+        shape.lineTo(-hw + 0.032, hh - 0.56);
+        shape.lineTo(-hw, hh - 0.6);
+        shape.closePath();
+
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: D,
+          bevelEnabled: true,
+          bevelThickness: 0.012,
+          bevelSize: 0.01,
+          bevelSegments: 2,
+        });
+        geo.translate(0, 0, -D / 2);
+
+        const monolith = new THREE.Mesh(geo, casingMat);
+        monolith.castShadow = true;
+        monolith.receiveShadow = true;
+        unit.add(monolith);
+
+        [-0.21, 0.21].forEach((x) => {
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.04, 0.06), padBlackMat);
+          foot.position.set(x, -hh - 0.02, 0);
+          unit.add(foot);
+        });
+
+        const leftNeon = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.32, D + 0.016), neonMat);
+        leftNeon.position.set(-hw + 0.014, hh - 0.41, 0);
+        const rightNeon = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.34, D + 0.016), neonMat);
+        rightNeon.position.set(hw - 0.014, -hh + 0.38, 0);
+        unit.add(leftNeon, rightNeon);
+
+        // Front Header Screen
+        const hdrW = 0.56, hdrH = 0.5, hdrY = hh - 0.33;
+        const hdrGlow = new THREE.Mesh(new THREE.PlaneGeometry(hdrW + 0.036, hdrH + 0.036), neonHaloMat);
+        hdrGlow.position.set(0, hdrY, D / 2 + 0.014);
+        const hdrFace = new THREE.Mesh(new THREE.PlaneGeometry(hdrW, hdrH), secondaryScreenMat);
+        hdrFace.position.set(0, hdrY, D / 2 + 0.017);
+        unit.add(hdrGlow, hdrFace);
+
+        // Horizontal seam lines
+        for (let i = 0; i < 6; i++) {
+          const groove = new THREE.Mesh(new THREE.BoxGeometry(W - 0.14, 0.004, 0.004), seamMat);
+          groove.position.set(0, -hh + 0.15 + i * 0.145, D / 2 + 0.013);
+          unit.add(groove);
+        }
+
+        // Dual Chrome Rails
+        [-hw + 0.095, hw - 0.095].forEach((x) => {
+          const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.72, 12), chromeMat);
+          rail.position.set(x, -0.26, D / 2 + 0.035);
+          unit.add(rail);
+        });
+
+        // Empty Harness (visible in UNIT ONLY mode)
+        const harnessOnBoard = new THREE.Group();
+        [-0.125, 0.125].forEach((x) => {
+          const padTop = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.22, 0.11), padBlackMat);
+          padTop.position.set(x, 0.05, D / 2 + 0.065);
+          const strap = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.44, 0.018), khakiStrapMat);
+          strap.position.set(x, -0.26, D / 2 + 0.1);
+          const hipPad = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.13), padBlackMat);
+          hipPad.position.set(x * 1.45, -0.5, D / 2 + 0.07);
+          harnessOnBoard.add(padTop, strap, hipPad);
+        });
+        const chestBand = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.03, 0.02), khakiStrapMat);
+        chestBand.position.set(0, 0.02, D / 2 + 0.125);
+        const waistBand = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.042, 0.024), khakiStrapMat);
+        waistBand.position.set(0, -0.5, D / 2 + 0.135);
+        harnessOnBoard.add(chestBand, waistBand);
+        unit.add(harnessOnBoard);
+
+        // Back Main Screen
+        const mainW = 0.62, mainH = 1.36, mainY = 0.08;
+        const mainGlow = new THREE.Mesh(new THREE.PlaneGeometry(mainW + 0.038, mainH + 0.038), neonHaloMat);
+        mainGlow.position.set(0, mainY, -(D / 2 + 0.014));
+        mainGlow.rotation.y = Math.PI;
+        const mainFace = new THREE.Mesh(new THREE.PlaneGeometry(mainW, mainH), mainScreenMat);
+        mainFace.position.set(0, mainY, -(D / 2 + 0.017));
+        mainFace.rotation.y = Math.PI;
+        const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.115), bezelLogoMat);
+        logoPlane.position.set(0, -hh + 0.075, -(D / 2 + 0.016));
+        logoPlane.rotation.y = Math.PI;
+        unit.add(mainGlow, mainFace, logoPlane);
+
+        return { unit, harnessOnBoard };
+      }
+
+      // Handheld Custom Sign Builder (Round Disc / Vertical Plaque / Wide Cutout — ala AirAsia!)
+      function buildHandheldSign(shapeType) {
+        const sign = new THREE.Group();
+        const thick = 0.032;
+
+        if (shapeType === "plaque") {
+          const w = 0.56, h = 0.84;
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, h + 0.04, thick), whiteRimMat);
+          body.castShadow = true;
+          const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), propScreenMat);
+          front.position.z = thick / 2 + 0.002;
+          const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), propScreenMat);
+          back.position.z = -(thick / 2 + 0.002);
+          back.rotation.y = Math.PI;
+          sign.add(body, front, back);
+          return sign;
+        }
+
+        if (shapeType === "wide") {
+          const w = 1.02, h = 0.44;
+          const body = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, h + 0.04, thick), whiteRimMat);
+          body.castShadow = true;
+          const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), propScreenMat);
+          front.position.z = thick / 2 + 0.002;
+          const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), propScreenMat);
+          back.position.z = -(thick / 2 + 0.002);
+          back.rotation.y = Math.PI;
+          sign.add(body, front, back);
+          return sign;
+        }
+
+        // Default: Round Logo Disc (like AirAsia circular red disc!)
+        const r = 0.38;
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.025, r + 0.025, thick, 40), whiteRimMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.castShadow = true;
+        const front = new THREE.Mesh(new THREE.CircleGeometry(r, 40), propScreenMat);
+        front.position.z = thick / 2 + 0.002;
+        const back = new THREE.Mesh(new THREE.CircleGeometry(r, 40), propScreenMat);
+        back.position.z = -(thick / 2 + 0.002);
+        back.rotation.y = Math.PI;
+        sign.add(rim, front, back);
+        return sign;
+      }
+
+      // Giant Wearable 3D Front Product Costume Builder (ala Freezy CFD!)
+      function buildProductCostume(costumeType) {
+        const group = new THREE.Group();
+
+        if (costumeType === "can") {
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.72, 28, 1, true), costumeWrapMat);
+          body.castShadow = true;
+          const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.05, 28), chromeMat);
+          topCap.position.y = 0.385;
+          const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.24, 0.05, 28), chromeMat);
+          botCap.position.y = -0.385;
+          group.add(body, topCap, botCap);
+          return group;
+        }
+
+        if (costumeType === "box") {
+          const box = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.72, 0.3), costumeWrapMat);
+          box.castShadow = true;
+          const rim = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.04, 0.32), whiteRimMat);
+          rim.position.y = 0.36;
+          group.add(box, rim);
+          return group;
+        }
+
+        // Default: Giant Beverage Cup + Whipped/Ice Swirl Dome (ala Freezy!)
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.66, 28), costumeWrapMat);
+        cup.castShadow = true;
+        const lidRim = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.02, 10, 32), whiteRimMat);
+        lidRim.rotation.x = Math.PI / 2;
+        lidRim.position.y = 0.33;
+
+        // Swirled ice/whip topping dome
+        const dome1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), cupToppingMat);
+        dome1.position.y = 0.31;
+        const dome2 = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.16, 16), cupToppingMat);
+        dome2.position.y = 0.52;
+
+        group.add(cup, lidRim, dome1, dome2);
+        return group;
+      }
+
+      // ============================================================
+      // 7. MULTI-ARCHETYPE CHARACTER BUILDER
+      // ============================================================
+      function createCharacterByArchetype(archetype, unitOnly) {
+        const root = new THREE.Group();
+
+        if (unitOnly) {
+          if (archetype === "golden") {
+            const sign = buildHandheldSign(state.propShape);
+            sign.position.set(0, 1.15, 0);
+            const standPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.0, 12), chromeMat);
+            standPole.position.set(0, 0.5, 0);
+            root.add(sign, standPole);
+          } else {
+            const hw = buildOfficialAdsmanUnit();
+            hw.unit.position.set(0, 0.86, 0);
+            hw.harnessOnBoard.visible = true;
+            root.add(hw.unit);
+          }
+          return { root, unitOnly: true, archetype };
+        }
+
+        const isFemale = archetype === "ambassador";
+        const isGolden = archetype === "golden";
+        const isCostume = archetype === "costume";
+        const isNight = archetype === "night";
+
+        const activeSkin = isGolden ? goldMaskMat : isFemale ? femaleSkinMat : skinMat;
+        const activeTorsoMat = isGolden
+          ? goldSatinMat
+          : isFemale
+          ? blazerMat
+          : isCostume
+          ? whiteShirtMat
+          : torsoMat;
+        const activeSleeveMat = isGolden
+          ? goldSatinMat
+          : isFemale
+          ? blazerMat
+          : isCostume
+          ? whiteShirtMat
+          : sleeveMat;
+        const activePantsMat = isGolden
+          ? goldSatinMat
+          : isFemale
+          ? blazerMat
+          : isCostume || isNight
+          ? darkPantsMat
+          : denimMat;
+        const activeShoeMat = isGolden || isFemale
+          ? blackShoeMat
+          : isNight
+          ? neonMat
+          : creamShoeMat;
+
+        // Pelvis
+        const pelvis = new THREE.Group();
+        pelvis.position.y = isFemale ? 0.92 : 0.94;
+        root.add(pelvis);
+
+        if (isFemale) {
+          // Tailored fitted skirt (Brand Ambassador / Cabin Crew)
+          const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.19, 0.44, 20), blazerMat);
+          skirt.position.y = -0.14;
+          skirt.castShadow = true;
+          pelvis.add(skirt);
+        } else {
+          const hipMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.2), activePantsMat);
+          hipMesh.castShadow = true;
+          pelvis.add(hipMesh);
+        }
+
+        // Torso
+        const torsoGroup = new THREE.Group();
+        torsoGroup.position.y = 0.08;
+        pelvis.add(torsoGroup);
+
+        const chest = new THREE.Mesh(
+          new THREE.CylinderGeometry(isFemale ? 0.175 : 0.205, isFemale ? 0.13 : 0.165, isFemale ? 0.48 : 0.52, 20),
+          activeTorsoMat
+        );
+        chest.scale.set(isFemale ? 0.96 : 1.06, 1, isFemale ? 0.64 : 0.68);
+        chest.position.y = isFemale ? 0.24 : 0.26;
+        if (!isGolden && !isFemale && !isCostume) chest.rotation.y = -Math.PI / 2;
+        chest.castShadow = true;
+        torsoGroup.add(chest);
+
+        // Role-specific Torso Details
+        if (isFemale) {
+          // White V-neck blouse + gold name badge
+          const blouseV = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.2, 4), whiteShirtMat);
+          blouseV.rotation.x = Math.PI;
+          blouseV.position.set(0, 0.4, 0.105);
+          const nameBadge = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.024, 0.01), goldMaskMat);
+          nameBadge.position.set(0.075, 0.34, 0.116);
+          torsoGroup.add(blouseV, nameBadge);
+        } else if (isGolden) {
+          // Gold necktie + black belt with silver buckle (Image 1!)
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.36, 0.018), goldMaskMat);
+          tie.position.set(0, 0.28, 0.138);
+          const belt = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.045, 0.225), padBlackMat);
+          belt.position.set(0, 0.02, 0);
+          const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.05, 0.025), chromeMat);
+          buckle.position.set(0, 0.02, 0.118);
+          torsoGroup.add(tie, belt, buckle);
+        } else if (isNight) {
+          const hood = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.11, 0.13, 0.14, 14, 1, false, Math.PI * 0.7, Math.PI * 1.6),
+            activeSleeveMat
+          );
+          hood.position.set(0, 0.52, -0.05);
+          hood.rotation.x = -0.25;
+          torsoGroup.add(hood);
+        }
+
+        // Equipment Mounting (Monolith / Harness / 3D Front Costume / Handheld Sign)
+        const needsBackboard =
+          archetype === "street" ||
+          archetype === "night" ||
+          archetype === "costume" ||
+          (archetype === "ambassador" && state.ambGear === "monolith");
+
+        if (needsBackboard) {
+          [-0.125, 0.125].forEach((x) => {
+            const pad = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.18, 0.27), padBlackMat);
+            pad.position.set(x, 0.44, -0.01);
+            const strap = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.36, 0.016), khakiStrapMat);
+            strap.position.set(x, 0.22, 0.138);
+            torsoGroup.add(pad, strap);
+          });
+          const waistBelt = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.05, 0.23), khakiStrapMat);
+          waistBelt.position.set(0, 0.03, 0);
+          torsoGroup.add(waistBelt);
+
+          const hw = buildOfficialAdsmanUnit();
+          hw.unit.position.set(0, 0.56, -0.2);
+          hw.harnessOnBoard.visible = false;
+          torsoGroup.add(hw.unit);
+        }
+
+        if (isCostume) {
+          // Wearable Giant 3D Front Product Costume!
+          const costume = buildProductCostume(state.costumeShape);
+          costume.position.set(0, 0.14, 0.25);
+          torsoGroup.add(costume);
+        }
+
+        let handheldProp = null;
+        const needsHandheld =
+          isGolden || (archetype === "ambassador" && state.ambGear === "handheld");
+        if (needsHandheld) {
+          handheldProp = buildHandheldSign(state.propShape);
+          handheldProp.position.set(0, 1.06, 0.18);
+          torsoGroup.add(handheldProp);
+        }
+
+        // Head & Accessories
+        const headGroup = new THREE.Group();
+        headGroup.position.y = isFemale ? 0.49 : 0.52;
+        torsoGroup.add(headGroup);
+
+        const neck = new THREE.Mesh(
+          new THREE.CylinderGeometry(isFemale ? 0.046 : 0.054, isFemale ? 0.052 : 0.062, 0.1, 12),
+          activeSkin
+        );
+        neck.position.y = 0.04;
+        headGroup.add(neck);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.118 : 0.128, 22, 22), activeSkin);
+        head.scale.set(0.94, 1.08, 0.96);
+        head.position.y = 0.18;
+        head.castShadow = true;
+        headGroup.add(head);
+
+        if (isGolden) {
+          // Gold Bowler Hat + Sculpted Metallic Gold Mask Eye Recesses (Image 1!)
+          const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.195, 0.018, 24), goldSatinMat);
+          hatBrim.position.set(0, 0.265, 0);
+          const hatDome = new THREE.Mesh(new THREE.SphereGeometry(0.132, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), goldSatinMat);
+          hatDome.position.set(0, 0.265, 0);
+          const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.025, 24), padBlackMat);
+          hatBand.position.set(0, 0.28, 0);
+          headGroup.add(hatBrim, hatDome, hatBand);
+
+          [-0.042, 0.042].forEach((ex) => {
+            const eyeSlot = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.012, 0.015), padBlackMat);
+            eyeSlot.position.set(ex, 0.195, 0.12);
+            headGroup.add(eyeSlot);
+          });
+        } else if (isFemale) {
+          // Long Styled Female Hair
+          const hairTop = new THREE.Mesh(
+            new THREE.SphereGeometry(0.128, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62),
+            hairBrownMat
+          );
+          hairTop.position.set(0, 0.19, -0.01);
+          const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.145, 0.34, 16), hairBrownMat);
+          hairBack.position.set(0, 0.03, -0.045);
+          headGroup.add(hairTop, hairBack);
+        } else {
+          const hair = new THREE.Mesh(
+            new THREE.SphereGeometry(0.134, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+            hairDarkMat
+          );
+          hair.position.set(0, 0.195, -0.01);
+          hair.rotation.x = -0.15;
+          headGroup.add(hair);
+        }
+
+        if (archetype === "street") {
+          // Official White & Teal Cap
+          const capDome = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.48),
+            capCrownMat
+          );
+          capDome.position.set(0, 0.21, 0);
+          const capBrim = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.13, 0.145, 0.014, 16, 1, false, -Math.PI * 0.42, Math.PI * 0.84),
+            sleeveMat
+          );
+          capBrim.position.set(0, 0.214, 0.09);
+          capBrim.rotation.x = 0.12;
+          headGroup.add(capDome, capBrim);
+        }
+
+        if (isNight) {
+          const visor = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.048, 0.03), glassesMat);
+          visor.position.set(0, 0.19, 0.118);
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.194, 0.008, 0.032), neonMat);
+          trim.position.set(0, 0.214, 0.12);
+          headGroup.add(visor, trim);
+        }
+
+        // Arms
+        const longSleeves = isGolden || isFemale || isNight;
+        function createArm(side) {
+          const shoulder = new THREE.Group();
+          shoulder.position.set(side * (isFemale ? 0.2 : 0.245), isFemale ? 0.42 : 0.44, 0);
+          torsoGroup.add(shoulder);
+
+          const sCap = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.052 : 0.066, 12, 12), activeSleeveMat);
+          shoulder.add(sCap);
+
+          const upper = new THREE.Mesh(
+            new THREE.CylinderGeometry(isFemale ? 0.046 : 0.06, isFemale ? 0.04 : 0.052, 0.27, 14),
+            activeSleeveMat
+          );
+          upper.position.y = -0.135;
+          upper.castShadow = true;
+          shoulder.add(upper);
+
+          const elbow = new THREE.Group();
+          elbow.position.y = -0.27;
+          shoulder.add(elbow);
+
+          const forearm = new THREE.Mesh(
+            new THREE.CylinderGeometry(isFemale ? 0.036 : 0.044, isFemale ? 0.03 : 0.036, 0.26, 12),
+            longSleeves ? activeSleeveMat : activeSkin
+          );
+          forearm.position.y = -0.13;
+          forearm.castShadow = true;
+          elbow.add(forearm);
+
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.036 : 0.043, 12, 12), activeSkin);
+          hand.position.y = -0.27;
+          elbow.add(hand);
+
+          // Mini Product Sample Cup in right hand for Product Costume mode (ala Freezy!)
+          if (isCostume && side === 1) {
+            const sampleCup = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.028, 0.09, 14), costumeWrapMat);
+            sampleCup.position.set(0.01, -0.27, 0.045);
+            elbow.add(sampleCup);
+          }
+
+          return { shoulder, elbow };
+        }
+
+        const leftArm = createArm(-1);
+        const rightArm = createArm(1);
+
+        // Legs
+        function createLeg(side) {
+          const hip = new THREE.Group();
+          hip.position.set(side * (isFemale ? 0.088 : 0.105), -0.05, 0);
+          pelvis.add(hip);
+
+          const thighMat = isFemale ? femaleSkinMat : activePantsMat;
+          const thigh = new THREE.Mesh(
+            new THREE.CylinderGeometry(isFemale ? 0.062 : 0.076, isFemale ? 0.048 : 0.06, 0.42, 14),
+            thighMat
+          );
+          thigh.position.y = -0.21;
+          thigh.castShadow = true;
+          hip.add(thigh);
+
+          const knee = new THREE.Group();
+          knee.position.y = -0.42;
+          hip.add(knee);
+
+          const shin = new THREE.Mesh(
+            new THREE.CylinderGeometry(isFemale ? 0.046 : 0.058, isFemale ? 0.034 : 0.048, 0.4, 14),
+            thighMat
+          );
+          shin.position.y = -0.2;
+          shin.castShadow = true;
+          knee.add(shin);
+
+          if (isFemale) {
+            // High heels
+            const pump = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.05, 0.19), activeShoeMat);
+            pump.position.set(0, -0.41, 0.04);
+            const heel = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.008, 0.075, 8), activeShoeMat);
+            heel.position.set(0, -0.43, -0.035);
+            knee.add(pump, heel);
+          } else {
+            const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.082, 0.23), activeShoeMat);
+            shoe.position.set(0, -0.42, 0.048);
+            shoe.castShadow = true;
+            knee.add(shoe);
+          }
+
+          return { hip, knee };
+        }
+
+        const leftLeg = createLeg(-1);
+        const rightLeg = createLeg(1);
+
+        return {
+          root,
+          unitOnly: false,
+          archetype,
+          hasHandheld: Boolean(handheldProp),
+          handheldProp,
+          pelvis,
+          torsoGroup,
+          headGroup,
+          leftArm,
+          rightArm,
+          leftLeg,
+          rightLeg,
+        };
+      }
+
+      // ============================================================
+      // 8. SQUAD / FORMATION MANAGER (UNIT, SOLO, TRIO, SQUAD, MIX PARADE)
+      // ============================================================
+      const squadGroup = new THREE.Group();
+      squadGroup.position.y = 0;
+      turntableGroup.add(squadGroup);
+
+      let squadCharacters = [];
+
+      function rebuildSquad() {
+        while (squadGroup.children.length > 0) squadGroup.remove(squadGroup.children[0]);
+        squadCharacters = [];
+
+        if (state.formation === "unit") {
+          const unit = createCharacterByArchetype(state.classKey, true);
+          squadGroup.add(unit.root);
+          squadCharacters.push(unit);
+          updateHud();
+          return;
+        }
+
+        if (state.formation === "mix") {
+          // Iconic AirAsia-inspired MIX PARADE: 2 Brand Ambassadors in front + 3 Golden Men / Selected Class in back!
+          const backArchetype = state.classKey === "ambassador" ? "golden" : state.classKey;
+          const mixRoster = [
+            { archetype: "ambassador", x: -0.42, z: 0.62, phase: 0.2 },
+            { archetype: "ambassador", x: 0.42, z: 0.62, phase: 1.4 },
+            { archetype: backArchetype, x: 0, z: -0.32, phase: 0.0 },
+            { archetype: backArchetype, x: -1.15, z: -0.42, phase: 1.1 },
+            { archetype: backArchetype, x: 1.15, z: -0.42, phase: 2.3 },
+          ];
+          mixRoster.forEach((spot) => {
+            const char = createCharacterByArchetype(spot.archetype, false);
+            char.root.position.set(spot.x, 0, spot.z);
+            char.phase = spot.phase;
+            squadGroup.add(char.root);
+            squadCharacters.push(char);
+          });
+          updateHud();
+          return;
+        }
+
+        const formations = {
+          solo: [{ x: 0, z: 0, phase: 0 }],
+          trio: [
+            { x: 0, z: 0.3, phase: 0 },
+            { x: -1.02, z: -0.35, phase: 1.1 },
+            { x: 1.02, z: -0.35, phase: 2.2 },
+          ],
+          squad: [
+            { x: 0, z: 0.58, phase: 0 },
+            { x: -0.96, z: 0.02, phase: 0.9 },
+            { x: 0.96, z: 0.02, phase: 1.8 },
+            { x: -1.88, z: -0.58, phase: 2.7 },
+            { x: 1.88, z: -0.58, phase: 3.6 },
+          ],
+        };
+
+        const spots = formations[state.formation] || formations.solo;
+        spots.forEach((spot) => {
+          const char = createCharacterByArchetype(state.classKey, false);
+          char.root.position.set(spot.x, 0, spot.z);
+          char.phase = spot.phase;
+          squadGroup.add(char.root);
+          squadCharacters.push(char);
+        });
+
+        updateHud();
+      }
+
+      // ============================================================
+      // 9. VISUAL & CONTEXTUAL UI SYNC
+      // ============================================================
+      function updateContextualPanels() {
+        const showPropShape =
+          state.classKey === "golden" ||
+          (state.classKey === "ambassador" && state.ambGear === "handheld");
+        const showCostumeShape = state.classKey === "costume";
+        const showAmbGear = state.classKey === "ambassador";
+
+        document.getElementById("propShapeBlock").classList.toggle("visible", showPropShape);
+        document.getElementById("costumeShapeBlock").classList.toggle("visible", showCostumeShape);
+        document.getElementById("ambGearBlock").classList.toggle("visible", showAmbGear);
+      }
+
+      function applyColorsAndBoard() {
+        const neonCol = new THREE.Color(state.neonColor);
+
+        document.documentElement.style.setProperty("--accent", state.neonColor);
+        sleeveMat.color.set(state.uniformColor);
+        blazerMat.color.set(state.uniformColor);
+        if (state.classKey === "golden") {
+          goldSatinMat.color.set(state.uniformColor);
+          goldMaskMat.color.set(state.uniformColor).offsetHSL(0, 0, 0.06);
+        }
+        casingMat.color.set(state.frameColor);
+
+        neonMat.color.copy(neonCol);
+        neonHaloMat.color.copy(neonCol);
+        rimLight.color.copy(neonCol);
+
+        const isCfd = state.arena === "cfd";
+        const dayFactor = isCfd ? 0.55 : 1.0;
+        const boost = (state.boardType === "led" ? 1.15 : 0.82) * dayFactor;
+        mainScreenMat.emissiveIntensity = state.brightness * boost;
+        secondaryScreenMat.emissiveIntensity = state.brightness * boost;
+        propScreenMat.emissiveIntensity = state.brightness * (state.boardType === "led" ? 0.72 : 0.25) * dayFactor;
+
+        updateShirtTexture();
+        updateBezelLogo();
+        refreshAllScreens();
+      }
+
+      function syncAutoRotate() {
+        controls.autoRotate = state.rotateSpeed > 0;
+        controls.autoRotateSpeed = (state.rotateSpeed / 18) * 1.35;
+      }
+
+      function applyArena(arenaKey) {
+        state.arena = ARENAS[arenaKey] ? arenaKey : "cfd";
+        const a = ARENAS[state.arena];
+        const isCfd = state.arena === "cfd";
+        const isNight = state.arena === "night";
+
+        scene.background = new THREE.Color(a.bg);
+        scene.fog.color.set(a.fog);
+        scene.fog.density = a.fogDensity;
+        ambientLight.color.setHex(a.ambient);
+        ambientLight.intensity = a.ambientInt;
+        hemiLight.color.setHex(a.hemiSky);
+        hemiLight.groundColor.setHex(a.hemiGround);
+        hemiLight.intensity = a.hemiInt;
+        keyLight.color.setHex(a.keyColor);
+        keyLight.intensity = a.keyInt;
+        backKeyLight.intensity = a.backKeyInt;
+        rimLight.intensity = a.rimInt;
+        warmSpot.intensity = a.warmSpotInt;
+        renderer.toneMappingExposure = a.exposure;
+        viewportWrapper.style.background = a.viewportBg;
+        viewportWrapper.classList.toggle("light-arena", Boolean(a.lightMode));
+
+        cfdSkyDome.visible = isCfd;
+        nightSkyDome.visible = isNight;
+        cfdOnlyGroup.visible = isCfd;
+        nightOnlyGroup.visible = isNight;
+        cityCrowdGroup.visible = state.showCrowd;
+        cfdCyclistGroup.visible = isCfd;
+
+        // Transform the Procedural City smoothly between Crisp Jakarta Daylight & Glowing Night Metropolis!
+        for (let i = 0; i < cityBuildingSets.length; i++) {
+          const bs = cityBuildingSets[i];
+          bs.mat.color.setHex(isNight ? bs.nightColor : bs.dayColor);
+          bs.mat.emissiveIntensity = isNight ? 1.15 : 0.0;
+        }
+        if (cityAsphaltMat) cityAsphaltMat.color.setHex(isNight ? 0x525a6e : 0xffffff);
+        if (citySidewalkMat) citySidewalkMat.color.setHex(isNight ? 0x3b4254 : 0xcbd5e1);
+        if (cityUrbanBaseMat) cityUrbanBaseMat.color.setHex(isNight ? 0x111522 : 0x4b5563);
+        if (cityLampBulbMat) cityLampBulbMat.color.setHex(isNight ? 0xfef08a : 0x94a3b8);
+        if (cityJpoLedMat) cityJpoLedMat.color.setHex(isNight ? 0x00e5ff : 0x38bdf8);
+
+        squadGroup.position.y = 0;
+
+        applyColorsAndBoard();
+        syncAutoRotate();
+        updateHud();
+      }
+
+      function updateHud() {
+        const cls = CLASSES[state.classKey];
+        document.getElementById("hudClassName").textContent = cls.name;
+        document.getElementById("hudClassRole").textContent = currentLang === "en" ? cls.roleEn : cls.roleId;
+      }
+
+      // ============================================================
+      // 10. CAMERA PRESETS, WALK TRACKING & CLASS SELECTION
+      // ============================================================
+      let walkerX = 0;
+      const WALK_SPEED = 1.45; // Real human walking speed (m/s), synced to leg stride!
+      let camAnim = null;
+
+      const CAMERA_PRESETS = {
+        hero: { pos: [2.35, 1.82, 4.05], target: [0, 1.32, 0] },
+        front: { pos: [0, 1.55, 4.15], target: [0, 1.32, 0] },
+        back: { pos: [0, 1.65, -4.05], target: [0, 1.42, 0] },
+        closeup: { pos: [0.35, 1.72, -2.15], target: [0, 1.52, -0.2] },
+        squad: { pos: [0, 2.55, 6.2], target: [0, 1.25, 0] },
+      };
+
+      function getTargetFacingAngle() {
+        return state.pose === "walk" && state.formation !== "unit" ? Math.PI / 2 : 0;
+      }
+
+      function moveCameraToPreset(presetKey) {
+        const p = CAMERA_PRESETS[presetKey] || CAMERA_PRESETS.hero;
+        const isLarge = state.formation === "squad" || state.formation === "mix";
+        const scaleMult = presetKey === "closeup" ? 1 : isLarge ? 1.46 : state.formation === "trio" ? 1.2 : 1;
+
+        // Rotate preset around character facing angle so Front/Back always frame the right side!
+        const angle = getTargetFacingAngle();
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const rx = p.pos[0] * scaleMult;
+        const rz = p.pos[2] * scaleMult;
+        const worldPosX = walkerX + rx * cosA + rz * sinA;
+        const worldPosZ = -rx * sinA + rz * cosA;
+        const tx = p.target[0];
+        const tz = p.target[2];
+        const worldTgtX = walkerX + tx * cosA + tz * sinA;
+        const worldTgtZ = -tx * sinA + tz * cosA;
+
+        camAnim = {
+          startPos: camera.position.clone(),
+          endPos: new THREE.Vector3(worldPosX, p.pos[1] * (scaleMult > 1 ? 1.1 : 1), worldPosZ),
+          startTarget: controls.target.clone(),
+          endTarget: new THREE.Vector3(worldTgtX, p.target[1], worldTgtZ),
+          progress: 0,
+        };
+
+        document.querySelectorAll(".hud-pill[data-cam]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-cam") === presetKey);
+        });
+      }
+
+      function syncSwatches(containerId, hex) {
+        const lower = (hex || "").toLowerCase();
+        document.querySelectorAll("#" + containerId + " .swatch-btn").forEach((btn) => {
+          btn.classList.toggle("active", (btn.getAttribute("data-color") || "").toLowerCase() === lower);
+        });
+      }
+
+      function syncSegControl(containerId, attr, val) {
+        document.querySelectorAll("#" + containerId + " .seg-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute(attr) === val);
+        });
+      }
+
+      function selectClass(classKey, keepCustom) {
+        if (!CLASSES[classKey]) return;
+        state.classKey = classKey;
+        document.getElementById("selectClass").value = classKey;
+
+        const cls = CLASSES[classKey];
+        if (!keepCustom) {
+          state.uniformColor = cls.uniformColor;
+          state.frameColor = cls.frameColor;
+          state.neonColor = cls.neonColor;
+          state.boardType = cls.boardType;
+          state.pose = cls.pose;
+          state.arena = cls.arena;
+
+          document.getElementById("uniformColorPicker").value = state.uniformColor;
+          document.getElementById("frameColorPicker").value = state.frameColor;
+          document.getElementById("neonColorPicker").value = state.neonColor;
+          document.getElementById("poseSelect").value = state.pose;
+          document.getElementById("arenaSelect").value = state.arena;
+
+          syncSwatches("uniformSwatches", state.uniformColor);
+          syncSwatches("frameSwatches", state.frameColor);
+          syncSwatches("neonSwatches", state.neonColor);
+          syncSegControl("boardTypeControl", "data-board", state.boardType);
+          applyArena(state.arena);
+        }
+
+        document.querySelectorAll(".roster-card").forEach((card) => {
+          card.classList.toggle("active", card.getAttribute("data-class") === classKey);
+        });
+
+        updateContextualPanels();
+        rebuildSquad();
+        applyColorsAndBoard();
+        updateHud();
+      }
+
+      // ============================================================
+      // 11. MEDIA UPLOAD HANDLERS
+      // ============================================================
+      function clearMedia(targetState, statusEl) {
+        if (targetState.videoEl) {
+          targetState.videoEl.pause();
+          targetState.videoEl.removeAttribute("src");
+          targetState.videoEl = null;
+        }
+        if (targetState.objectUrl) {
+          URL.revokeObjectURL(targetState.objectUrl);
+          targetState.objectUrl = null;
+        }
+        targetState.imgEl = null;
+        targetState.mediaType = "default";
+        statusEl.classList.remove("show");
+        refreshAllScreens();
+      }
+
+      function handleFile(file, targetState, statusEl, nameEl, autoFocus) {
+        if (!file) return;
+        clearMedia(targetState, statusEl);
+
+        const url = URL.createObjectURL(file);
+        targetState.objectUrl = url;
+        nameEl.textContent = file.name;
+        statusEl.classList.add("show");
+
+        if (file.type.startsWith("video/")) {
+          const video = document.createElement("video");
+          video.src = url;
+          video.loop = true;
+          video.muted = true;
+          video.playsInline = true;
+          video.crossOrigin = "anonymous";
+          video.addEventListener("loadeddata", () => {
+            video.play().catch(() => {});
+            refreshAllScreens();
+          });
+          targetState.videoEl = video;
+          targetState.mediaType = "video";
+        } else {
+          const img = new Image();
+          img.onload = () => {
+            targetState.imgEl = img;
+            targetState.mediaType = "image";
+            refreshAllScreens();
+          };
+          img.src = url;
+        }
+
+        if (autoFocus) {
+          moveCameraToPreset(state.classKey === "golden" ? "front" : "back");
+        }
+      }
+
+      function bindDropZone(zoneId, inputId, targetState, statusId, nameId, clearBtnId, autoFocus) {
+        const zone = document.getElementById(zoneId);
+        const input = document.getElementById(inputId);
+        const statusEl = document.getElementById(statusId);
+        const nameEl = document.getElementById(nameId);
+        const clearBtn = document.getElementById(clearBtnId);
+
+        input.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleFile(file, targetState, statusEl, nameEl, autoFocus);
+          input.value = "";
+        });
+        zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("drag-over"); });
+        zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+        zone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          zone.classList.remove("drag-over");
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleFile(file, targetState, statusEl, nameEl, autoFocus);
+        });
+        clearBtn.addEventListener("click", () => clearMedia(targetState, statusEl));
+      }
+
+      bindDropZone("mainDropZone", "mainFileInput", mainScreen, "mainUploadStatus", "mainFileName", "btnClearMain", true);
+      bindDropZone("secondaryDropZone", "secondaryFileInput", secondaryScreen, "secondaryUploadStatus", "secondaryFileName", "btnClearSecondary", false);
+
+      // ============================================================
+      // 12. UI EVENTS
+      // ============================================================
+      document.querySelectorAll(".roster-card").forEach((card) => {
+        card.addEventListener("click", () => selectClass(card.getAttribute("data-class"), false));
+      });
+
+      document.querySelectorAll(".formation-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.formation = btn.getAttribute("data-squad") || "solo";
+          document.querySelectorAll(".formation-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          rebuildSquad();
+          moveCameraToPreset(state.formation === "squad" || state.formation === "mix" || state.formation === "trio" ? "squad" : "hero");
+        });
+      });
+
+      document.querySelectorAll(".hud-pill[data-cam]").forEach((btn) => {
+        btn.addEventListener("click", () => moveCameraToPreset(btn.getAttribute("data-cam")));
+      });
+
+      document.getElementById("chkSecondaryDefault").addEventListener("change", (e) => {
+        state.secondaryDefault = e.target.checked;
+        document.getElementById("secondaryUploadSection").classList.toggle("visible", !state.secondaryDefault);
+        if (state.secondaryDefault) clearMedia(secondaryScreen, document.getElementById("secondaryUploadStatus"));
+        else refreshAllScreens();
+      });
+
+      document.querySelectorAll("#fitModeControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fitMode = btn.getAttribute("data-fit");
+          syncSegControl("fitModeControl", "data-fit", state.fitMode);
+          refreshAllScreens();
+        });
+      });
+
+      document.querySelectorAll("#propShapeControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.propShape = btn.getAttribute("data-prop");
+          syncSegControl("propShapeControl", "data-prop", state.propShape);
+          rebuildSquad();
+        });
+      });
+
+      document.querySelectorAll("#costumeShapeControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.costumeShape = btn.getAttribute("data-costume");
+          syncSegControl("costumeShapeControl", "data-costume", state.costumeShape);
+          rebuildSquad();
+        });
+      });
+
+      document.querySelectorAll("#ambGearControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ambGear = btn.getAttribute("data-ambgear");
+          syncSegControl("ambGearControl", "data-ambgear", state.ambGear);
+          updateContextualPanels();
+          rebuildSquad();
+        });
+      });
+
+      document.querySelectorAll("#boardTypeControl .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.boardType = btn.getAttribute("data-board");
+          syncSegControl("boardTypeControl", "data-board", state.boardType);
+          applyColorsAndBoard();
+          updateHud();
+        });
+      });
+
+      document.getElementById("sliderBrightness").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        state.brightness = v / 100;
+        document.getElementById("brightnessVal").textContent = v + "%";
+        applyColorsAndBoard();
+      });
+
+      document.getElementById("ledGridSelect").addEventListener("change", (e) => {
+        state.ledGrid = e.target.value;
+        refreshAllScreens();
+      });
+
+      function bindColor(swatchId, pickerId, key) {
+        document.querySelectorAll("#" + swatchId + " .swatch-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state[key] = btn.getAttribute("data-color");
+            document.getElementById(pickerId).value = state[key];
+            syncSwatches(swatchId, state[key]);
+            applyColorsAndBoard();
+          });
+        });
+        document.getElementById(pickerId).addEventListener("input", (e) => {
+          state[key] = e.target.value;
+          syncSwatches(swatchId, state[key]);
+          applyColorsAndBoard();
+        });
+      }
+
+      bindColor("uniformSwatches", "uniformColorPicker", "uniformColor");
+      bindColor("frameSwatches", "frameColorPicker", "frameColor");
+      bindColor("neonSwatches", "neonColorPicker", "neonColor");
+
+      document.getElementById("poseSelect").addEventListener("change", (e) => {
+        state.pose = e.target.value === "idle" ? "idle" : "walk";
+      });
+      document.getElementById("arenaSelect").addEventListener("change", (e) => applyArena(e.target.value));
+
+      document.getElementById("sliderSpeed").addEventListener("input", (e) => {
+        state.rotateSpeed = Number(e.target.value) || 0;
+        document.getElementById("speedVal").textContent = state.rotateSpeed + "°/s";
+        syncAutoRotate();
+      });
+
+      document.getElementById("chkCrowdToggle").addEventListener("change", (e) => {
+        state.showCrowd = e.target.checked;
+        cityCrowdGroup.visible = state.showCrowd;
+      });
+
+      function downloadSnapshot() {
+        renderer.render(scene, camera);
+        const link = document.createElement("a");
+        link.download = "ming-adsman-" + state.classKey + "-" + state.formation + ".png";
+        link.href = renderer.domElement.toDataURL("image/png");
+        link.click();
+      }
+      document.getElementById("btnDownloadSnapshot").addEventListener("click", downloadSnapshot);
+      document.getElementById("btnExportPng").addEventListener("click", downloadSnapshot);
+
+      function shiftWorldX(deltaX) {
+        walkerX += deltaX;
+        turntableGroup.position.x = walkerX;
+        camera.position.x += deltaX;
+        controls.target.x += deltaX;
+        if (camAnim) {
+          camAnim.startPos.x += deltaX;
+          camAnim.endPos.x += deltaX;
+          camAnim.startTarget.x += deltaX;
+          camAnim.endTarget.x += deltaX;
+        }
+        keyLight.position.x += deltaX;
+        keyLight.target.position.x += deltaX;
+        keyLight.target.updateMatrixWorld();
+        backKeyLight.position.x += deltaX;
+        rimLight.position.x += deltaX;
+        warmSpot.position.x += deltaX;
+        if (cfdSkyDome) cfdSkyDome.position.x = walkerX;
+        if (nightSkyDome) nightSkyDome.position.x = walkerX;
+      }
+
+      document.getElementById("btnResetAll").addEventListener("click", () => {
+        clearMedia(mainScreen, document.getElementById("mainUploadStatus"));
+        clearMedia(secondaryScreen, document.getElementById("secondaryUploadStatus"));
+        state.formation = "solo";
+        state.propShape = "disc";
+        state.costumeShape = "cup";
+        state.ambGear = "none";
+        state.secondaryDefault = true;
+        state.fitMode = "cover";
+        state.brightness = 0.95;
+        state.ledGrid = "off";
+        state.rotateSpeed = 18;
+        state.showCrowd = true;
+        document.getElementById("chkCrowdToggle").checked = true;
+        document.getElementById("chkSecondaryDefault").checked = true;
+        document.getElementById("secondaryUploadSection").classList.remove("visible");
+        document.getElementById("sliderBrightness").value = "95";
+        document.getElementById("brightnessVal").textContent = "95%";
+        document.getElementById("ledGridSelect").value = "off";
+        document.getElementById("sliderSpeed").value = "18";
+        document.getElementById("speedVal").textContent = "18°/s";
+        document.querySelectorAll(".formation-btn").forEach((b) =>
+          b.classList.toggle("active", b.getAttribute("data-squad") === "solo")
+        );
+        syncSegControl("fitModeControl", "data-fit", "cover");
+        syncSegControl("propShapeControl", "data-prop", "disc");
+        syncSegControl("costumeShapeControl", "data-costume", "cup");
+        syncSegControl("ambGearControl", "data-ambgear", "none");
+        shiftWorldX(-walkerX);
+        selectClass("street", false);
+        syncAutoRotate();
+        moveCameraToPreset("hero");
+      });
+
+      window.MING_ADSMAN_API = {
+        setLocale: applyLocale,
+        applyCmsConfig: function (cfg) {
+          if (!cfg || typeof cfg !== "object") return;
+          if (typeof cfg.defaultClass === "string" && CLASSES[cfg.defaultClass]) {
+            selectClass(cfg.defaultClass, false);
+          }
+          if (typeof cfg.defaultSpeed === "number" && Number.isFinite(cfg.defaultSpeed)) {
+            const clamped = Math.min(90, Math.max(0, Math.round(cfg.defaultSpeed)));
+            state.rotateSpeed = clamped;
+            document.getElementById("sliderSpeed").value = String(clamped);
+            document.getElementById("speedVal").textContent = clamped + "°/s";
+            syncAutoRotate();
+          }
+          if (typeof cfg.defaultCabColor === "string" && /^#[0-9a-f]{6}$/i.test(cfg.defaultCabColor)) {
+            state.uniformColor = cfg.defaultCabColor;
+            document.getElementById("uniformColorPicker").value = state.uniformColor;
+            syncSwatches("uniformSwatches", state.uniformColor);
+            applyColorsAndBoard();
+          }
+          if (cfg.ledScanlines === true) {
+            state.ledGrid = "subtle";
+            document.getElementById("ledGridSelect").value = "subtle";
+            refreshAllScreens();
+          }
+        },
+      };
+
+      // ============================================================
+      // 13. ANIMATION LOOP (WALK FORWARD ALONG STREET + STAND IDLE!)
+      // ============================================================
+      const clock = new THREE.Clock();
+
+      function animateCharacter(char, elapsed) {
+        if (char.unitOnly) return;
+        const t = elapsed + (char.phase || 0);
+        const basePelvisY = char.archetype === "ambassador" ? 0.92 : 0.94;
+
+        if (state.pose === "walk") {
+          const spd = 4.6;
+          const swing = Math.sin(t * spd);
+          char.pelvis.position.y = basePelvisY + Math.abs(Math.cos(t * spd)) * 0.036;
+          char.torsoGroup.rotation.set(0.03, swing * 0.055, Math.cos(t * spd) * 0.018);
+          char.headGroup.rotation.set(0, -swing * 0.035, 0);
+
+          char.leftLeg.hip.rotation.set(swing * 0.42, 0, 0);
+          char.leftLeg.knee.rotation.x = Math.max(0, -swing * 0.52);
+          char.rightLeg.hip.rotation.set(-swing * 0.42, 0, 0);
+          char.rightLeg.knee.rotation.x = Math.max(0, swing * 0.52);
+
+          if (char.hasHandheld) {
+            char.leftArm.shoulder.rotation.set(-2.5, 0, 0.25);
+            char.leftArm.elbow.rotation.set(-0.35, 0, 0);
+            char.rightArm.shoulder.rotation.set(-2.5, 0, -0.25);
+            char.rightArm.elbow.rotation.set(-0.35, 0, 0);
+            if (char.handheldProp) char.handheldProp.position.y = 1.07 + Math.abs(Math.cos(t * spd)) * 0.015;
+          } else {
+            char.leftArm.shoulder.rotation.set(-swing * 0.34, 0, 0.13);
+            char.leftArm.elbow.rotation.set(-0.24 - Math.max(0, swing * 0.22), 0, 0);
+            char.rightArm.shoulder.rotation.set(swing * 0.34, 0, -0.13);
+            char.rightArm.elbow.rotation.set(-0.24 - Math.max(0, -swing * 0.22), 0, 0);
+          }
+          return;
+        }
+
+        // Idle / Diam (Natural standing posture with subtle breathing)
+        const breathe = Math.sin(t * 1.9);
+        char.pelvis.position.y = basePelvisY + breathe * 0.008;
+        char.torsoGroup.rotation.set(breathe * 0.01, 0, 0);
+        char.headGroup.rotation.set(breathe * 0.012, Math.sin(t * 0.65) * 0.04, 0);
+
+        char.leftLeg.hip.rotation.set(0, 0, 0.06);
+        char.leftLeg.knee.rotation.set(0.02, 0, 0);
+        char.rightLeg.hip.rotation.set(0, 0, -0.06);
+        char.rightLeg.knee.rotation.set(0.02, 0, 0);
+
+        if (char.hasHandheld) {
+          char.leftArm.shoulder.rotation.set(-2.52, 0, 0.25);
+          char.leftArm.elbow.rotation.set(-0.35, 0, 0);
+          char.rightArm.shoulder.rotation.set(-2.52, 0, -0.25);
+          char.rightArm.elbow.rotation.set(-0.35, 0, 0);
+          if (char.handheldProp) char.handheldProp.position.y = 1.07 + breathe * 0.01;
+        } else if (char.archetype === "costume") {
+          char.leftArm.shoulder.rotation.set(0.04, 0, 0.22);
+          char.leftArm.elbow.rotation.set(-0.22, 0, 0);
+          char.rightArm.shoulder.rotation.set(-0.55, 0, -0.24);
+          char.rightArm.elbow.rotation.set(-0.45, 0, 0);
+        } else {
+          char.leftArm.shoulder.rotation.set(0.03, 0, 0.14 + breathe * 0.015);
+          char.leftArm.elbow.rotation.set(-0.18, 0, 0);
+          char.rightArm.shoulder.rotation.set(0.03, 0, -0.14 - breathe * 0.015);
+          char.rightArm.elbow.rotation.set(-0.18, 0, 0);
+        }
+      }
+
+      function tick() {
+        requestAnimationFrame(tick);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+
+        // Smoothly orient character along the street when walking (+X) or toward viewer when idle (+Z)
+        const targetFacing = getTargetFacingAngle();
+        squadGroup.rotation.y += (targetFacing - squadGroup.rotation.y) * Math.min(1, dt * 6.5);
+
+        // Real physical forward walking along the procedural avenue (with seamless 72m loop!)
+        if (state.pose === "walk" && state.formation !== "unit") {
+          shiftWorldX(WALK_SPEED * dt);
+
+          // Invisible exact-period loop when passing +36m (TILE_PERIOD = 72m)
+          if (walkerX >= TILE_PERIOD / 2) {
+            shiftWorldX(-TILE_PERIOD);
+            for (let i = 0; i < cityWalkers.length; i++) cityWalkers[i].group.position.x -= TILE_PERIOD;
+            for (let i = 0; i < cfdCyclists.length; i++) cfdCyclists[i].group.position.x -= TILE_PERIOD;
+          }
+        }
+
+        if (camAnim) {
+          camAnim.progress = Math.min(1, camAnim.progress + dt * 2.8);
+          const ease = 1 - Math.pow(1 - camAnim.progress, 3);
+          camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+          controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+          if (camAnim.progress >= 1) camAnim = null;
+        }
+
+        // Cycle 4-way Intersection Traffic Lights (Red -> Green -> Yellow)
+        for (let i = 0; i < trafficSignalSets.length; i++) {
+          const ts = trafficSignalSets[i];
+          const cyc = (elapsed * 0.14 + ts.phaseOffset * 0.5) % 1;
+          const isGreen = cyc < 0.45;
+          const isYellow = cyc >= 0.45 && cyc < 0.55;
+          const isRed = cyc >= 0.55;
+          ts.redMat.color.setHex(isRed ? 0xff3b30 : 0x2a0909);
+          ts.yelMat.color.setHex(isYellow ? 0xfacc15 : 0x2a2005);
+          ts.grnMat.color.setHex(isGreen ? 0x22c55e : 0x062412);
+        }
+
+        // Animate Dense City Crowd (124 NPCs + 14 Cyclists concentrated within ±38m with distance-culled limb math!)
+        if (state.showCrowd) {
+          const isNightMode = state.arena === "night";
+          const minW = walkerX - 38, maxW = walkerX + 38;
+          const spanW = maxW - minW;
+
+          for (let i = 0; i < cityWalkers.length; i++) {
+            const w = cityWalkers[i];
+            const activeRole = w.role === "jogger" && isNightMode ? "walker" : w.role;
+
+            if (activeRole === "stander") {
+              if (w.group.position.x > maxW) w.group.position.x -= spanW;
+              if (w.group.position.x < minW) w.group.position.x += spanW;
+              if (Math.abs(w.group.position.x - walkerX) > 30) continue;
+              const sway = Math.sin(elapsed * 1.5 + w.phase);
+              w.pelvis.position.y = w.basePelvisY + sway * 0.008;
+              w.torsoGroup.rotation.set(0.02, sway * 0.05, sway * 0.015);
+              w.headGroup.rotation.set(0.02 * sway, Math.sin(elapsed * 0.8 + w.phase) * 0.22, 0);
+              w.leftLeg.rotation.x = 0.03;
+              w.leftKnee.rotation.x = 0.05;
+              w.rightLeg.rotation.x = -0.03;
+              w.rightKnee.rotation.x = 0.05;
+              w.leftArm.rotation.x = 0.05;
+              w.leftElbow.rotation.x = -0.25;
+              w.rightArm.rotation.x = -0.08 + sway * 0.05;
+              w.rightElbow.rotation.x = -0.35;
+              continue;
+            }
+
+            if (activeRole === "jogger") {
+              w.group.position.x += w.dir * w.jogSpeed * dt;
+              if (w.group.position.x > maxW) w.group.position.x = minW;
+              if (w.group.position.x < minW) w.group.position.x = maxW;
+              if (Math.abs(w.group.position.x - walkerX) > 34) continue;
+
+              const thL = elapsed * w.jogFreq + w.phase;
+              const thR = thL + Math.PI;
+              const sinL = Math.sin(thL);
+              const cosL = Math.cos(thL);
+              const sinR = -sinL;
+              const cosR = -cosL;
+
+              w.pelvis.position.y = w.basePelvisY + Math.abs(Math.sin(thL - 0.35)) * 0.095;
+              w.torsoGroup.rotation.set(0.185 + Math.abs(sinL) * 0.03, -sinL * 0.125, cosL * 0.032);
+              w.headGroup.rotation.set(-0.145, sinL * 0.1, 0);
+
+              w.leftLeg.rotation.x = -0.08 - sinL * 0.62;
+              w.leftKnee.rotation.x = 0.26 + Math.max(0, Math.cos(thL + 0.35)) * 1.05 + Math.max(0, -sinL) * 0.3;
+              w.rightLeg.rotation.x = -0.08 - sinR * 0.62;
+              w.rightKnee.rotation.x = 0.26 + Math.max(0, Math.cos(thR + 0.35)) * 1.05 + Math.max(0, -sinR) * 0.3;
+
+              w.leftArm.rotation.x = -0.05 + sinL * 0.68;
+              w.leftElbow.rotation.x = -1.56 - Math.max(0, -sinL) * 0.32;
+              w.rightArm.rotation.x = -0.05 + sinR * 0.68;
+              w.rightElbow.rotation.x = -1.56 - Math.max(0, -sinR) * 0.32;
+            } else {
+              w.group.position.x += w.dir * w.walkSpeed * dt;
+              if (w.group.position.x > maxW) w.group.position.x = minW;
+              if (w.group.position.x < minW) w.group.position.x = maxW;
+              if (Math.abs(w.group.position.x - walkerX) > 34) continue;
+
+              const thL = elapsed * w.walkFreq + w.phase;
+              const thR = thL + Math.PI;
+              const sinL = Math.sin(thL);
+              const sinR = -sinL;
+
+              w.pelvis.position.y = w.basePelvisY + Math.abs(Math.cos(thL)) * 0.028;
+              w.torsoGroup.rotation.set(0.025, -sinL * 0.05, Math.cos(thL) * 0.015);
+              w.headGroup.rotation.set(0, sinL * 0.04, 0);
+
+              w.leftLeg.rotation.x = -sinL * 0.38;
+              w.leftKnee.rotation.x = 0.06 + Math.max(0, Math.cos(thL + 0.2)) * 0.52;
+              w.rightLeg.rotation.x = -sinR * 0.38;
+              w.rightKnee.rotation.x = 0.06 + Math.max(0, Math.cos(thR + 0.2)) * 0.52;
+
+              w.leftArm.rotation.x = sinL * 0.3;
+              w.leftElbow.rotation.x = -0.22 - Math.max(0, -sinL) * 0.22;
+              w.rightArm.rotation.x = sinR * 0.3;
+              w.rightElbow.rotation.x = -0.22 - Math.max(0, -sinR) * 0.22;
+            }
+          }
+
+          if (cfdCyclistGroup.visible) {
+            const minC = walkerX - 42, maxC = walkerX + 42;
+            const hipX = -0.28, hipY = 0.815, crankX = -0.08, crankY = 0.34, crankR = 0.145;
+            const L1 = 0.4, L2 = 0.39;
+            for (let i = 0; i < cfdCyclists.length; i++) {
+              const c = cfdCyclists[i];
+              c.group.position.x += c.dir * c.speed * dt;
+              if (c.group.position.x > maxC) c.group.position.x = minC;
+              if (c.group.position.x < minC) c.group.position.x = maxC;
+              c.rearWheel.rotation.z -= dt * 8.5;
+              c.frontWheel.rotation.z -= dt * 8.5;
+
+              // Exact 2-Bone Analytical IK: glue both shoes onto the spinning crank pedals 360°!
+              const ang = -(elapsed * 7.2 + c.phase);
+              if (c.crankGroup) c.crankGroup.rotation.z = ang;
+
+              // Right pedal at angle `ang`, Left pedal at `ang + PI`
+              const legs = [
+                { a: ang, hip: c.rightLeg, knee: c.rightKnee },
+                { a: ang + Math.PI, hip: c.leftLeg, knee: c.leftKnee },
+              ];
+              for (let k = 0; k < 2; k++) {
+                const pedX = crankX + crankR * Math.cos(legs[k].a);
+                const pedY = crankY + crankR * Math.sin(legs[k].a) + 0.03;
+                const dz = pedX - hipX;
+                const dy = pedY - hipY;
+                const dist = Math.min(L1 + L2 - 0.01, Math.max(0.15, Math.hypot(dz, dy)));
+                const cosK = Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2)));
+                const kneeBend = Math.PI - Math.acos(cosK);
+                const cosA = Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)));
+                const alpha = Math.acos(cosA);
+                const targetAng = Math.atan2(dz, -dy);
+                legs[k].hip.rotation.x = -(targetAng + alpha);
+                legs[k].knee.rotation.x = kneeBend;
+              }
+            }
+          }
+        }
+
+        // Animate Night Festival Spotlight Beams & Blinking Rooftop Aviation Beacons
+        if (nightOnlyGroup.visible) {
+          for (let i = 0; i < nightBeams.length; i++) {
+            const b = nightBeams[i];
+            b.mesh.rotation.z = b.baseRot + Math.sin(elapsed * 0.7 + b.phase) * 0.14;
+          }
+        }
+        const blinkOn = Math.sin(elapsed * 3.2) > 0.1;
+        for (let i = 0; i < rooftopBeacons.length; i++) {
+          rooftopBeacons[i].visible = nightOnlyGroup.visible && blinkOn;
+        }
+
+        for (let i = 0; i < squadCharacters.length; i++) {
+          animateCharacter(squadCharacters[i], elapsed);
+        }
+
+        if (mainScreen.mediaType === "video") refreshAllScreens();
+        if (!state.secondaryDefault && secondaryScreen.mediaType === "video") refreshAllScreens();
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      function handleResize() {
+        const w = container.clientWidth;
+        const h = Math.max(1, container.clientHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      window.addEventListener("resize", handleResize);
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(handleResize).observe(container);
+
+      selectClass("street", false);
+      applyLocale("id");
+      tick();
+    })();
+  </script>
+</body>
+</html>

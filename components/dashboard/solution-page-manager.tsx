@@ -1158,7 +1158,7 @@ export function SolutionPageManager({
                                 <option value="">Media Statis / Video Biasa (Gunakan Showcase Media URL)</option>
                                 {mockupPresets.map((preset) => (
                                   <option key={preset.id} value={preset.id}>
-                                    {preset.name} [{preset.engineType === "3d_truck" || preset.engineType === "3d_showcase" ? "3D" : "2D"}]
+                                    {preset.name} [{preset.engineType === "3d_truck" || preset.engineType === "3d_showcase" || preset.engineType === "3d_adsman" ? "3D" : "2D"}]
                                   </option>
                                 ))}
                               </select>

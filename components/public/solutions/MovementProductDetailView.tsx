@@ -10,6 +10,7 @@ import { useLanguage } from "@/components/public/LanguageContext";
 import { Billboard2dMockupPreview } from "@/components/public/mockups/Billboard2dMockupPreview";
 import { Truck3dMockupPreview } from "@/components/public/mockups/Truck3dMockupPreview";
 import { Showcase3dMockupPreview } from "@/components/public/mockups/Showcase3dMockupPreview";
+import { Adsman3dMockupPreview } from "@/components/public/mockups/Adsman3dMockupPreview";
 import { BlurredInsightGateCard } from "@/components/public/solutions/BlurredInsightGateCard";
 
 type Translate = (english: string, indonesian: string) => string;
@@ -147,6 +148,13 @@ export function MovementProductDetailView({
                 />
               ) : product.mockupPreset.engineType === "3d_showcase" ? (
                 <Showcase3dMockupPreview
+                  configJson={product.mockupPreset.configJson}
+                  ledScanlines={product.mockupPreset.ledScanlines}
+                  productName={t(product.nameEn, product.nameId)}
+                  t={t}
+                />
+              ) : product.mockupPreset.engineType === "3d_adsman" ? (
+                <Adsman3dMockupPreview
                   configJson={product.mockupPreset.configJson}
                   ledScanlines={product.mockupPreset.ledScanlines}
                   productName={t(product.nameEn, product.nameId)}

@@ -47,6 +47,17 @@ export const defaultMockupPresets: Array<Omit<MockupPresetItem, "id">> = [
     order: 1,
   },
   {
+    name: "3D Adsman RPG Character (Interactive)",
+    slug: "3d-adsman-rpg",
+    engineType: "3d_adsman",
+    backgroundImageUrl: null,
+    cornersJson: null,
+    ledScanlines: true,
+    configJson: JSON.stringify({ defaultClass: "street", defaultCabColor: "#00b2be", defaultSpeed: 18 }),
+    isActive: true,
+    order: 2,
+  },
+  {
     name: "2D Roadside Billboard",
     slug: "2d-roadside-billboard",
     engineType: "2d_perspective",
@@ -55,7 +66,7 @@ export const defaultMockupPresets: Array<Omit<MockupPresetItem, "id">> = [
     ledScanlines: false,
     configJson: null,
     isActive: true,
-    order: 2,
+    order: 3,
   },
 ];
 

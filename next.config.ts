@@ -62,6 +62,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/assets/mockups/:path*.html",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, must-revalidate",
+          },
+        ],
+      },
+      {
         source: "/uploads/:path*",
         headers: [
           {

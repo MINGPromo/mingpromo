@@ -9,8 +9,8 @@ export async function fetchMockupPresets(): Promise<MockupPresetItem[]> {
   return getMockupPresets(false);
 }
 
-function normalizeEngineType(raw: string): "3d_truck" | "3d_showcase" | "2d_perspective" {
-  if (raw === "3d_truck" || raw === "3d_showcase") return raw;
+function normalizeEngineType(raw: string): "3d_truck" | "3d_showcase" | "3d_adsman" | "2d_perspective" {
+  if (raw === "3d_truck" || raw === "3d_showcase" || raw === "3d_adsman") return raw;
   return "2d_perspective";
 }
 
